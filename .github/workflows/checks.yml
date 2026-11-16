@@ -1,0 +1,28 @@
+name: Checks
+
+# Runs Biome (formatting and lint) and CheckJS (types) on every push.
+# A red X on a commit means one of them failed: open the run to see why.
+# Run the same commands locally before you push.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Biome
+        run: npx --yes @biomejs/biome@2.5.7 check .
+
+      - name: CheckJS
+        run: npx --yes -p typescript@7.0.2 tsc --project jsconfig.json --noEmit

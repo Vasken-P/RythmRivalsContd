@@ -1,0 +1,52 @@
+name: Build for itch.io
+
+# Bundles and minifies the game into build/, ready to upload to itch.io.
+# Download it from the run's "Artifacts" section: the zip has index.html at
+# its root, which is what itch.io expects for an HTML5 game.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Bundle and minify
+        run: |
+          # esbuild reads the @src/ and @lib/ aliases from jsconfig.json.
+          npx --yes esbuild@0.25.0 src/main.js --bundle --minify --format=esm --outfile=build/main.js
+
+          if [ -d assets ]; then cp -r assets build/assets; fi
+
+          # Matter.js is loaded with its own script tag, so ship it if the game uses it.
+          if grep -q '^\s*<script src="./lib/Matter.js"></script>' index.html; then
+            mkdir -p build/lib
+            cp lib/Matter.js build/lib/Matter.js
+          fi
+
+          # Point index.html at the bundle and drop the import map, which the bundle no longer needs.
+          node -e '
+            const fs = require("fs");
+            const html = fs
+              .readFileSync("index.html", "utf8")
+              .replace(/\s*<script type="importmap">[\s\S]*?<\/script>/, "")
+              .replace("./src/main.js", "./main.js");
+            fs.writeFileSync("build/index.html", html);
+          '
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: itch-build
+          path: build/

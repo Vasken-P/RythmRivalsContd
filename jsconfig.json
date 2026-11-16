@@ -1,0 +1,13 @@
+{
+	"compilerOptions": {
+		"checkJs": true,
+		"noImplicitAny": true,
+		"lib": ["ESNext", "DOM", "DOM.Iterable"],
+		"paths": {
+			"@src/*": ["./src/*"],
+			"@lib/*": ["./lib/*"]
+		}
+	},
+	"include": ["**/*.js", "**/*.d.ts"],
+	"exclude": ["lib/Matter.js", "build"]
+}

@@ -1,0 +1,10 @@
+{
+	"editor.defaultFormatter": "biomejs.biome",
+	"editor.formatOnSave": true,
+	"editor.codeActionsOnSave": {
+		"source.organizeImports.biome": "explicit",
+		"source.fixAll.biome": "explicit"
+	},
+	"js/ts.preferences.importModuleSpecifierEnding": "js",
+	"liveServer.settings.port": 5502
+}
