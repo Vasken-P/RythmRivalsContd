@@ -102,7 +102,7 @@ A rough sketch is enough for the proposal. Here's a starting point for the main 
 
 ```text
 +------------------------------------------------+
-| Song: __________      Score: ______             |
+| Song: __________      Score: ______            |
 | Health: [############--------]   Boss: ______  |
 |                                                |
 |        |      |      |      |      |           |
@@ -113,19 +113,40 @@ A rough sketch is enough for the proposal. Here's a starting point for the main 
 |        +------+------+------+------+           |
 |           A      S      D      F               |
 |                                                |
-| Optional percussion: G       Pause: P           |
+| Optional percussion: G       Pause: P          |
 +------------------------------------------------+
 ```
 
+
+
+![alt text](image-1.png)
+made with ai, the buttons and title should be left aligned
+
+![alt text](image-2.png)
+made with ai, allows the user to scroll through a list of songs. (these 2 are not the actual songs) accessed by hitting play on the title screen
+
+![alt text](image.png)
 For 1v1, you could show two smaller sets of lanes side by side.
+a boss sprite may sit on the right, with a health bar mirroring the player
+ai used in generating this image. gameplay beging when enter is hit in the song select screen
+
+
 
 ## 🎨 Assets
 
 *To be decided and credited before submission. The current song-chart candidates are "Thunderstruck" and "Through the Fire and Flames." Not monetizing the game does not by itself establish permission to share those recordings; the course README calls for an itch.io upload. Use either track only if you have the necessary permission, or choose original or appropriately licensed music instead.*
 
-- **Images:** Note sprites, backgrounds, menus, and boss art — include the creator and source link for each.
-- **Fonts:** Title and gameplay fonts — include names and source links.
-- **Music and sound effects:** Songs, note-hit sounds, miss sounds, and menu sounds — include creators and sources. Check that you have permission to use and publish them.
+
+### 🖼️ Images
+
+- Note sprites, backgrounds, menus, and boss art — include the creator and source link for each.
+
+### ✏️ Fonts
+
+- [Joystix](https://www.dafont.com/joystix.font) by Typodermic Fonts for all the text.
+
+### Music and sound effects:
+Songs, note-hit sounds, miss sounds, and menu sounds — include creators and sources. Check that you have permission to use and publish them. (we do, so long as we dont monetise the game) (plus, good kid music is free range)
 
 ## 📦 Code packages
 
@@ -133,23 +154,6 @@ For 1v1, you could show two smaller sets of lanes side by side.
 
 The level and score sit in the top corners, with the hearts next to the score, so the middle of the screen stays clear for the ball and the falling power-ups.
 
-## 🎨 Assets
-
-### 🖼️ Images
-
-- The sprite sheet, hearts, and arrows come from [CS50's Breakout](https://github.com/games50/breakout) by Colton Ogden.
-
-### ✏️ Fonts
-
-- [Joystix](https://www.dafont.com/joystix.font) by Typodermic Fonts for all the text.
-
-### 🔊 Sounds
-
-- The sound effects and music come from [CS50's Breakout](https://github.com/games50/breakout) by Colton Ogden.
-
-## 📦 Code Packages
-
-None. Everything outside `lib/` is our own code.
 
 ---
 
