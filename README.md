@@ -119,22 +119,28 @@ A rough sketch is enough for the proposal. Here's a starting point for the main 
 
 
 
-![alt text](image-1.png)
+![title screen](image-1.png)
 made with ai, the buttons and title should be left aligned
 
-![alt text](image-2.png)
+![song select](image-2.png)
 made with ai, allows the user to scroll through a list of songs. (these 2 are not the actual songs) accessed by hitting play on the title screen
 
-![alt text](image.png)
+![game screen](image.png)
 For 1v1, you could show two smaller sets of lanes side by side.
 a boss sprite may sit on the right, with a health bar mirroring the player
 ai used in generating this image. gameplay beging when enter is hit in the song select screen
+
+![pause overlay](image-3.png)
+Accessed by hitting escape mid game, this simple overlay offers the player a moment of respite
+
+![credits page](image-4.png)
+credits, accessed through the main menu. the song names are all messed up
 
 
 
 ## 🎨 Assets
 
-*To be decided and credited before submission. The current song-chart candidates are "Thunderstruck" and "Through the Fire and Flames." Not monetizing the game does not by itself establish permission to share those recordings; the course README calls for an itch.io upload. Use either track only if you have the necessary permission, or choose original or appropriately licensed music instead.*
+*To be decided and credited before submission. The current song-chart candidates are "Aloe Lite" and "Through the Fire and Flames." Not monetizing the game does not by itself establish permission to share those recordings; the course README calls for an itch.io upload. Use either track only if you have the necessary permission, or choose original or appropriately licensed music instead.*
 
 
 ### 🖼️ Images
