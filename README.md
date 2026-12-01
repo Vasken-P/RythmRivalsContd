@@ -12,6 +12,8 @@
 - [ ] Record your video in Teams and share it with Vik, fill in the Final evidence tab of the Contract Builder, download the itch.io build (see below), and upload to the game jam by December 17.
 - [ ] Good luck, you got this!
 
+Implementation tasks and ownership: [Project implementation plan](docs/implementation-plan.md).
+
 ## 🕹️ itch.io Build
 
 Every push to `main` runs the **Build for itch.io** workflow, which bundles and minifies your game. To get the build:
