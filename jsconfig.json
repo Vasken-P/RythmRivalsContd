@@ -9,5 +9,5 @@
 		}
 	},
 	"include": ["**/*.js", "**/*.d.ts"],
-	"exclude": ["lib/Matter.js", "build"]
+	"exclude": ["lib/Matter.js", "build", "Skill&Agents/Skills/agent-skills-main"]
 }
