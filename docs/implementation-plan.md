@@ -2,8 +2,8 @@
 
 This is a proposed backlog, not a list of existing GitHub issues. It follows the
 [project proposal and contract](../README.md#-contract). The current
-`src/core/`, `src/game/`, example song, and test files are placeholders, not a
-playable implementation.
+project now includes a four-lane synthesized timing demo. The full chart
+loader, song assets, and the remaining contract features are still planned.
 
 ## Ownership and workflow
 

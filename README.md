@@ -14,6 +14,26 @@
 
 Implementation tasks and ownership: [Project implementation plan](docs/implementation-plan.md).
 
+## Timing demo
+
+Open the game with a local web server, focus the canvas and press Enter. Press
+`A S D F` as notes cross the line; `P` or Escape pauses and resumes. The demo
+uses an original synthesized metronome, not a finished song. It ends with a
+score and miss count. Holds, special notes, health, song selection and the
+competitive modes are not implemented yet.
+
+The conductor reads playback time in seconds from its audio clock and exposes
+`songPosition`, `strumTime`, timing windows and BPM-change times in milliseconds.
+Its `offset` is **added** to playback time; a positive offset judges input later.
+Tempo changes are ordered `{ time, bpm }` entries, and `beat`/`step` are
+continuous positions across changes. The default hit window is ±1000/6 ms;
+within ±45 ms is perfect (350 points), otherwise a hit is good (150 points).
+One keydown hits the earliest eligible note in its lane, and empty presses
+have no penalty. Notes are judged at the key event's audio time, not at the
+next frame; the existing game loop uses delta seconds for other animation.
+
+Run the timing tests with `node --test tests/*.test.js`.
+
 ## 🕹️ itch.io Build
 
 Every push to `main` runs the **Build for itch.io** workflow, which bundles and minifies your game. To get the build:

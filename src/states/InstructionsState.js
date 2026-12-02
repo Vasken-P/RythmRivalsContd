@@ -28,9 +28,14 @@ export default class InstructionsState extends State {
 		context.textAlign = "center";
 		context.font = "16px sans-serif";
 		context.fillText(
-			"Controls and goal go here",
+			"Press A S D F as notes reach the line.",
 			CANVAS_WIDTH / 2,
-			CANVAS_HEIGHT / 2,
+			CANVAS_HEIGHT / 2 - 20,
+		);
+		context.fillText(
+			"P or Escape pauses the demo.",
+			CANVAS_WIDTH / 2,
+			CANVAS_HEIGHT / 2 + 10,
 		);
 		context.fillText(
 			"Press Escape to go back",

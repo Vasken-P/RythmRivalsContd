@@ -24,11 +24,24 @@ export default class GameOverState extends State {
 	 * @returns {void}
 	 */
 	render(context) {
+		const result = this.props;
 		context.fillStyle = "white";
 		context.textAlign = "center";
 		context.font = "40px sans-serif";
-		context.fillText("Game Over", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2);
+		context.fillText("Song complete", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 20);
 		context.font = "16px sans-serif";
+		if (
+			result &&
+			typeof result === "object" &&
+			"score" in result &&
+			"misses" in result
+		) {
+			context.fillText(
+				`Score: ${result.score}   Misses: ${result.misses}`,
+				CANVAS_WIDTH / 2,
+				CANVAS_HEIGHT / 2 + 15,
+			);
+		}
 		context.fillText(
 			"Press Enter to return to the title",
 			CANVAS_WIDTH / 2,

@@ -31,7 +31,7 @@ export default class TitleScreenState extends State {
 		context.fillStyle = "white";
 		context.textAlign = "center";
 		context.font = "40px sans-serif";
-		context.fillText("Game Name", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 3);
+		context.fillText("Rhythm Rivals", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 3);
 		context.font = "16px sans-serif";
 		context.fillText(
 			"Press Enter to play, I for instructions",
