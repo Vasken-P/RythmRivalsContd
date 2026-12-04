@@ -15,6 +15,9 @@
 The checks cover the game, not editor history in `.history/` or the bundled
 third-party skills. New `.history/` files are ignored by Git; files already
 tracked there remain tracked until explicitly removed from the index.
+Biome-checked files use LF line endings, including on Windows. If an existing
+checkout still has CRLF endings, run `npx --yes @biomejs/biome@2.5.7 format --write .`
+and review the formatting changes before committing.
 
 Implementation tasks and ownership: [Project implementation plan](docs/implementation-plan.md).
 

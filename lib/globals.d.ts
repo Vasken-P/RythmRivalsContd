@@ -1,4 +1,4 @@
-	import type Canvas from "./Canvas.js";
+import type Canvas from "./Canvas.js";
 import type Debug from "./Debug.js";
 import type Fonts from "./Fonts.js";
 import type Images from "./Images.js";
