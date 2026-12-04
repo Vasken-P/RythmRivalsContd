@@ -12,6 +12,10 @@
 - [ ] Record your video in Teams and share it with Vik, fill in the Final evidence tab of the Contract Builder, download the itch.io build (see below), and upload to the game jam by December 17.
 - [ ] Good luck, you got this!
 
+The checks cover the game, not editor history in `.history/` or the bundled
+third-party skills. New `.history/` files are ignored by Git; files already
+tracked there remain tracked until explicitly removed from the index.
+
 Implementation tasks and ownership: [Project implementation plan](docs/implementation-plan.md).
 
 ## Timing demo

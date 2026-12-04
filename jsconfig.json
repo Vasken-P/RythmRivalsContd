@@ -9,5 +9,11 @@
 		}
 	},
 	"include": ["**/*.js", "**/*.d.ts"],
-	"exclude": ["lib/Matter.js", "build", "Skill&Agents/Skills/agent-skills-main"]
+	"exclude": [
+		"lib/Matter.js",
+		"build",
+		".history",
+		"Skill&Agents/Skills/agent-skills-main",
+		"Skill&Agents/Skills/graphify-8"
+	]
 }

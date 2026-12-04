@@ -5,7 +5,9 @@
 			"**",
 			"!lib/Matter.js",
 			"!build",
-			"!Skill&Agents/Skills/agent-skills-main"
+			"!.history",
+			"!Skill&Agents/Skills/agent-skills-main",
+			"!Skill&Agents/Skills/graphify-8"
 		]
 	}
 }
