@@ -1,7 +1,5 @@
-import Input from "@lib/Input.js";
 import State from "@lib/State.js";
-import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@src/config.js";
-import { StateName } from "@src/enums.js";
+import Menu from "../game/ui/Menu.js";
 
 /**
  * Shows the title until the player starts the game or opens the instructions.
@@ -9,18 +7,32 @@ import { StateName } from "@src/enums.js";
  * @extends {State<unknown>}
  */
 export default class TitleScreenState extends State {
+	/** @type {Menu | null} */
+	menu = null;
+
+	/** @param {unknown} props Transition data. @returns {void} */
+	enter(props) {
+		super.enter(props);
+		this.menu = new Menu(
+			this.game,
+			window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+			this.game.transitions,
+		);
+	}
+
+	/** @returns {void} */
+	exit() {
+		this.menu?.dispose();
+		this.menu = null;
+		this.game.canvas.element.setAttribute("aria-label", "Rhythm Rivals game");
+		super.exit();
+	}
 	/**
 	 * @param {number} _dt Elapsed seconds.
 	 * @returns {void}
 	 */
 	update(_dt) {
-		const { input, stateMachine } = this.game;
-
-		if (input.isKeyPressed(Input.KEYS.ENTER)) {
-			stateMachine.change(StateName.Play);
-		} else if (input.isKeyPressed(Input.KEYS.I)) {
-			stateMachine.change(StateName.Instructions);
-		}
+		this.menu?.update(_dt);
 	}
 
 	/**
@@ -28,15 +40,6 @@ export default class TitleScreenState extends State {
 	 * @returns {void}
 	 */
 	render(context) {
-		context.fillStyle = "white";
-		context.textAlign = "center";
-		context.font = "40px sans-serif";
-		context.fillText("Rhythm Rivals", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 3);
-		context.font = "16px sans-serif";
-		context.fillText(
-			"Press Enter to play, I for instructions",
-			CANVAS_WIDTH / 2,
-			(CANVAS_HEIGHT * 2) / 3,
-		);
+		this.menu?.render(context);
 	}
 }

@@ -17,6 +17,7 @@ import {
 } from "./assets.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH, PIXEL_ART } from "./config.js";
 import { StateName } from "./enums.js";
+import { installFullscreen } from "./game/ui/Fullscreen.js";
 import GameOverState from "./states/GameOverState.js";
 import InstructionsState from "./states/InstructionsState.js";
 import PlayState from "./states/PlayState.js";
@@ -34,5 +35,9 @@ game.addState(StateName.Instructions, InstructionsState);
 game.addState(StateName.Play, PlayState);
 game.addState(StateName.GameOver, GameOverState);
 
-game.services.stateMachine.change(StateName.TitleScreen);
+installFullscreen(
+	() => game.services.stateMachine.currentState instanceof PlayState,
+	() => game.services.transitions.active,
+);
+game.services.transitions.change(StateName.TitleScreen);
 game.start();

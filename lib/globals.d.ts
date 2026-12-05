@@ -10,6 +10,7 @@ import type ScreenShake from "./ScreenShake.js";
 import type Sounds from "./Sounds.js";
 import type StateMachine from "./StateMachine.js";
 import type Timer from "./Timer.js";
+import type TransitionManager from "./TransitionManager.js";
 
 declare global {
 	type OverlayState<Props = unknown, Result = void> = OverlayStateClass<
@@ -38,6 +39,8 @@ declare global {
 		readonly sounds: Sounds;
 		readonly music: Music;
 		readonly stateMachine: StateMachine;
+		readonly transitions: TransitionManager;
+		animationsPaused: boolean;
 		readonly timer: Timer;
 		readonly debug: Debug;
 	};
