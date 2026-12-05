@@ -11,6 +11,13 @@
 // };
 
 declare global {
+	interface Navigator {
+		readonly keyboard?: {
+			lock: (keys: string[]) => Promise<void>;
+			unlock: () => void;
+		};
+	}
+
 	/** One frame's rectangle on a sprite sheet, used by Sprite.loadByConfig(). */
 	type SpriteFrameDefinition = {
 		x: number;

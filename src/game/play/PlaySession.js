@@ -42,9 +42,11 @@ export default class PlaySession {
 	/**
 	 * @param {HTMLCanvasElement} canvas Focused game canvas.
 	 * @param {GainNode} output Audio output.
+	 * @param {(paused: boolean) => void} [onPauseChange] Synchronize presentation immediately.
 	 */
-	constructor(canvas, output) {
+	constructor(canvas, output, onPauseChange = () => {}) {
 		this.canvas = canvas;
+		this.onPauseChange = onPauseChange;
 		this.clock = new AudioClock(output, createDemoAudio(output.context));
 		this.conductor = new Conductor(this.clock, BPM);
 		this.engine = new RhythmEngine(
@@ -106,6 +108,7 @@ export default class PlaySession {
 		this.paused = !this.paused;
 		if (this.paused) this.clock.pause();
 		else this.clock.play();
+		this.onPauseChange(this.paused);
 	}
 
 	/**

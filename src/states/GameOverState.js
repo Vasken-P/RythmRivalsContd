@@ -1,7 +1,16 @@
 import Input from "@lib/Input.js";
 import State from "@lib/State.js";
-import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@src/config.js";
-import { StateName } from "@src/enums.js";
+import { ImageName, StateName } from "@src/enums.js";
+import {
+	renderScreenBackground,
+	renderSunlight,
+} from "../game/ui/ScreenBackground.js";
+import {
+	drawButton,
+	drawHint,
+	drawMenuPanel,
+	drawText,
+} from "../game/ui/UiStyle.js";
 
 /**
  * Shows the end of the game until the player returns to the title.
@@ -9,13 +18,35 @@ import { StateName } from "@src/enums.js";
  * @extends {State<unknown>}
  */
 export default class GameOverState extends State {
+	time = 0;
+	pressed = false;
+
+	/** @param {unknown} props Transition data. @returns {void} */
+	enter(props) {
+		super.enter(props);
+		this.time = 0;
+		this.pressed = false;
+	}
 	/**
 	 * @param {number} _dt Elapsed seconds.
 	 * @returns {void}
 	 */
 	update(_dt) {
-		if (this.game.input.isKeyPressed(Input.KEYS.ENTER)) {
-			this.game.stateMachine.change(StateName.TitleScreen);
+		this.time += Math.max(0, _dt);
+		const mouse = this.game.input.getMousePosition();
+		const clicked =
+			this.game.input.isMouseButtonPressed(Input.MOUSE.LEFT) &&
+			mouse.x >= 44 &&
+			mouse.x <= 300 &&
+			mouse.y >= 268 &&
+			mouse.y < 300;
+		if (
+			this.game.input.isKeyPressed(Input.KEYS.ENTER) ||
+			this.game.input.isKeyPressed(Input.KEYS.ESCAPE) ||
+			clicked
+		) {
+			this.pressed = true;
+			this.game.transitions.change(StateName.TitleScreen, "back");
 		}
 	}
 
@@ -24,28 +55,39 @@ export default class GameOverState extends State {
 	 * @returns {void}
 	 */
 	render(context) {
+		renderScreenBackground(
+			context,
+			this.game.images,
+			ImageName.Menu,
+			this.time,
+		);
+		renderSunlight(context, this.game.images, this.time);
+		drawMenuPanel(context);
 		const result = this.props;
-		context.fillStyle = "white";
-		context.textAlign = "center";
-		context.font = "40px sans-serif";
-		context.fillText("Song complete", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 - 20);
-		context.font = "16px sans-serif";
+		drawText(context, "SONG COMPLETE", 40, 65, 24, "#fff4d6");
 		if (
 			result &&
 			typeof result === "object" &&
 			"score" in result &&
 			"misses" in result
 		) {
-			context.fillText(
+			drawText(
+				context,
 				`Score: ${result.score}   Misses: ${result.misses}`,
-				CANVAS_WIDTH / 2,
-				CANVAS_HEIGHT / 2 + 15,
+				40,
+				160,
+				16,
+				"#fff4d6",
 			);
 		}
-		context.fillText(
-			"Press Enter to return to the title",
-			CANVAS_WIDTH / 2,
-			CANVAS_HEIGHT - 40,
+		drawButton(
+			context,
+			"BACK TO TITLE",
+			40,
+			268,
+			true,
+			this.pressed && (this.game.transitions.transition?.elapsed ?? 1) < 0.1,
 		);
+		drawHint(context, "ENTER  RETURN TO TITLE    F  FULLSCREEN");
 	}
 }

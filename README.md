@@ -23,11 +23,38 @@ Implementation tasks and ownership: [Project implementation plan](docs/implement
 
 ## Timing demo
 
-Open the game with a local web server, focus the canvas and press Enter. Press
-`A S D F` as notes cross the line; `P` or Escape pauses and resumes. The demo
+Open the game with a local web server and focus the canvas. Use the arrow keys
+and Enter (or click) to choose **Play**, then **Singleplayer**. Press `A S D F`
+as notes cross the line; `P` or Escape pauses and resumes. The demo
 uses an original synthesized metronome, not a finished song. It ends with a
 score and miss count. Holds, special notes, health, song selection and the
 competitive modes are not implemented yet.
+
+The menu's multiplayer and keybinding options are UI placeholders. Exit explains
+how to close the browser tab; browsers cannot reliably close a tab they did not
+open. Press Escape to return from a submenu.
+
+The menus use layered beach, cloud and ocean backgrounds registered in
+`src/assets.js`. Options and Instructions preview their own backgrounds on
+selection, as does Multiplayer in the mode chooser. Layers are drawn at their
+native pixel size with gentle independent motion.
+The multiplayer and song-selection screens are not yet implemented.
+The candidate assets include a [CraftPix license notice](assets/Candidates/license.txt);
+check the license and source for each pack before distributing the project.
+
+The canvas renders at 640×360 and scales by a whole number of device pixels;
+a window smaller than 640×360 device pixels will crop it. UI text uses a
+built-in bitmap font drawn at whole-pixel sizes, rather than a system font.
+
+Navigation uses one transition manager. The 700 ms gameplay transition ends
+before the demo audio starts; P or Escape pauses the song, scenery, and shared
+animations together.
+
+Gameplay uses the layered beach assets with a slow, depth-dependent camera pan
+driven by playback position. The scenery freezes with the song, and a dark note
+highway keeps the notes readable. A light texture adds a subtle glow to gameplay
+and menu scenery. Check the images' licenses and credit their creators before
+distributing the game.
 
 The conductor reads playback time in seconds from its audio clock and exposes
 `songPosition`, `strumTime`, timing windows and BPM-change times in milliseconds.
