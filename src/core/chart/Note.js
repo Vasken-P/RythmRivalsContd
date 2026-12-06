@@ -1,42 +1,44 @@
 /** A tap note in one lane, scheduled in milliseconds from the start of audio. */
 export class Note {
-	/**
-	 * @param {number} lane Zero-based lane index.
-	 * @param {number} duration Duration of the note in milliseconds.
-	 */
+	/** @type {number} Original chart tick, or the scheduled time for demo notes. */
+	tick;
 
-	/** @type {number} */
-	tick = 0;
+	/** @type {number} Zero-based lane index. */
+	lane;
 
-	/** @type {number} */
-	lane = 0;
+	/** @type {number} Scheduled song time in milliseconds. */
+	strumTime;
 
-	/** @type {number} */
-	duration = 0;
+	/** @type {number} Duration in milliseconds. */
+	duration;
 
 	/** @type {"pending" | "hit" | "missed"} */
 	status = "pending";
 
 	/**
-	 * @param {number} tick Exact ms through the song a note is played
-	 * @param {number} lane Lane the note spawns
-	 * @param {number} [duration=0] Duration of the note in milliseconds.
+	 * @param {number} lane Zero-based lane index.
+	 * @param {number} strumTime Scheduled song time in milliseconds.
+	 * @param {number} [duration=0] Hold duration in milliseconds.
+	 * @param {number} [tick=strumTime] Original chart tick.
 	 */
-	constructor(tick, lane, duration = 0) {
+	constructor(lane, strumTime, duration = 0, tick = strumTime) {
 		if (
-			!Number.isFinite(tick) ||
-			tick < 0 ||
 			!Number.isInteger(lane) ||
 			lane < 0 ||
+			!Number.isFinite(strumTime) ||
+			strumTime < 0 ||
 			!Number.isFinite(duration) ||
-			duration < 0
+			duration < 0 ||
+			!Number.isFinite(tick) ||
+			tick < 0
 		) {
-			throw new RangeError("Note time and lane must be non-negative numbers.");
+			throw new RangeError(
+				"Note lane, time, duration, and tick must be non-negative numbers.",
+			);
 		}
 		this.tick = tick;
 		this.lane = lane;
+		this.strumTime = strumTime;
 		this.duration = duration;
-		/** @type {"pending" | "hit" | "missed"} */
-		this.status = "pending";
 	}
 }

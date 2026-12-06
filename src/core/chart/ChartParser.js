@@ -1,145 +1,148 @@
-// src/core/chart/ChartParser.js
-
 import { Note } from "./Note.js";
 
+/** Parses Clone Hero-style .chart files into timed gameplay notes. */
 export default class ChartParser {
-  /**
-   * Parses a .chart file and extracts note data for a specific difficulty
-   * @param {string} chartText Raw .chart file content
-   * @param {string} [difficulty="EasySingle"] Difficulty section to parse (EasySingle, MediumSingle, HardSingle, ExpertSingle)
-   * @returns {ParsedChart}
-   */
-  static parse(chartText, difficulty = "EasySingle") {
-    /** @type {ChartSections} */
-    const sections = this.splitSections(chartText);
+	/**
+	 * @param {string} chartText Raw .chart file content.
+	 * @param {string} [difficulty="EasySingle"] Difficulty section to parse.
+	 * @returns {ParsedChart}
+	 */
+	static parse(chartText, difficulty = "EasySingle") {
+		const sections = this.splitSections(chartText);
+		const metadata = this.parseSongMetadata(sections.Song);
+		const bpm = this.parseSyncTrack(sections.SyncTrack);
+		const chartNotes = this.parseNoteSection(sections[difficulty]);
 
-    /** @type {SongMetadata} */
-    const metadata = this.parseSongMetadata(sections.Song);
+		if (chartNotes.length === 0) {
+			throw new Error(`Chart difficulty "${difficulty}" has no notes.`);
+		}
 
-    /** @type {{ bpm: number }} */
-    const syncData = this.parseSyncTrack(sections.SyncTrack);
+		return {
+			notes: this.ticksToNotes(chartNotes, bpm, metadata.resolution),
+			metadata,
+			bpm,
+			resolution: metadata.resolution,
+		};
+	}
 
-    /** @type {NoteEntry[]} */
-    const chartNotes = this.parseNoteSection(sections[difficulty]);
+	/**
+	 * @param {string} text Raw chart content.
+	 * @returns {ChartSections} Parsed chart sections.
+	 */
+	static splitSections(text) {
+		/** @type {ChartSections} */
+		const sections = {};
+		const regex = /\[(\w+)\]\s*\{([\s\S]*?)\}/g;
+		let match;
 
-    // Convert chart ticks to milliseconds
-    const notes = this.ticksToNotes(chartNotes, syncData.bpm, metadata.resolution);
+		while ((match = regex.exec(text)) !== null) {
+			sections[match[1]] = match[2];
+		}
 
-    /** @type {ParsedChart} */
-    return {
-      notes,
-      metadata,
-      bpm: syncData.bpm,
-      resolution: metadata.resolution,
-    };
-  }
+		return sections;
+	}
 
-  /**
-   * Splits .chart file into sections
-   * @param {string} text Text of a section of the file
-   * @returns {ChartSections} Parsed sections
-   * 
-   * @private
-   */
-  static splitSections(text) {
-    const sections = {};
-    const regex = /\[(\w+)\]\s*\{([\s\S]*?)\}/g;
-    let match;
-    
-    while ((match = regex.exec(text)) !== null) {
-      sections[match[1]] = match[2];
-    }
-    
-    return sections;
-  }
+	/**
+	 * @param {string | undefined} sectionText Raw Song section.
+	 * @returns {SongMetadata} Parsed metadata and resolution.
+	 */
+	static parseSongMetadata(sectionText) {
+		if (!sectionText) {
+			throw new Error('Chart is missing the required "Song" section.');
+		}
 
-  /**
-   * Parses Song metadata section
-   * @param {string} sectionText Raw Song section
-   * @returns {SongMetadata}
-   * @private
-   */
-  static parseSongMetadata(sectionText) {
-    const result = {};
-    if (!sectionText) return result;
+		/** @type {Record<string, string>} */
+		const values = {};
+		for (const line of sectionText.split(/\r?\n/)) {
+			const trimmed = line.trim();
+			if (!trimmed || !trimmed.includes("=")) continue;
 
-    const lines = sectionText.split('\n');
-    for (const line of lines) {
-      const trimmed = line.trim();
-      if (!trimmed || !trimmed.includes('=')) continue;
+			const [key, ...valueParts] = trimmed.split("=");
+			values[key.trim()] = valueParts
+				.join("=")
+				.trim()
+				.replace(/^"|"$/g, "");
+		}
 
-      const [key, ...valueParts] = trimmed.split('=');
-      const value = valueParts.join('=').trim();
+		const resolution = Number(values.Resolution ?? 192);
+		if (!Number.isInteger(resolution) || resolution <= 0) {
+			throw new RangeError("Chart resolution must be a positive integer.");
+		}
 
-      result[key.trim()] = value.replace(/^"|"$/g, '').trim();
-    }
+		return { ...values, resolution };
+	}
 
-    result.resolution = parseInt(result.Resolution || 192, 10);
-    return result;
-  }
+	/**
+	 * Reads the initial BPM from the SyncTrack section.
+	 * @param {string | undefined} sectionText Raw SyncTrack section.
+	 * @returns {number} Initial beats per minute.
+	 */
+	static parseSyncTrack(sectionText) {
+		if (!sectionText) {
+			throw new Error('Chart is missing the required "SyncTrack" section.');
+		}
 
-  /**
-   * Parses SyncTrack to extract BPM
-   * @param {string} sectionText Raw SyncTrack section
-   * @returns {{ bpm: number }}
-   * @private
-   */
-  static parseSyncTrack(sectionText) {
-    if (!sectionText) return { bpm: 120 };
+		for (const line of sectionText.split(/\r?\n/)) {
+			const match = line.match(/^\s*0\s*=\s*B\s+(\d+)\s*$/);
+			if (!match) continue;
 
-    const lines = sectionText.split('\n');
-    for (const line of lines) {
-      const match = line.match(/\s*0\s*=\s*B\s+(\d+)/);
-      if (match) {
-        const millibpm = parseInt(match[1]);
-        return { bpm: millibpm / 1000 };
-      }
-    }
+			const bpm = Number(match[1]) / 1000;
+			if (Number.isFinite(bpm) && bpm > 0) return bpm;
+		}
 
-    return { bpm: 120 };
-  }
+		throw new Error("Chart SyncTrack must define a positive BPM at tick 0.");
+	}
 
-  /**
-   * Parses note data from a difficulty section
-   * @param {string} sectionText Raw difficulty section (e.g., [EasySingle])
-   * @returns {Array<{ tick: number, lane: number, duration: number }>}
-   * @private
-   */
-  static parseNoteSection(sectionText) {
-    const notes = [];
-    if (!sectionText) return notes;
+	/**
+	 * @param {string | undefined} sectionText Raw difficulty section.
+	 * @returns {NoteEntry[]} Parsed note entries.
+	 */
+	static parseNoteSection(sectionText) {
+		if (!sectionText) {
+			throw new Error("Chart is missing the selected difficulty section.");
+		}
 
-    const lines = sectionText.split('\n');
-    for (const line of lines) {
-      const match = line.match(/\s*(\d+)\s*=\s*N\s+(\d+)\s+(\d+)/);
-      if (match) {
-        const [, tick, lane, duration] = match;
-        notes.push({
-            new Note(parseInt(tick), parseInt(lane), parseInt(duration)),
-        });
-      }
-    }
+		/** @type {NoteEntry[]} */
+		const notes = [];
+		for (const line of sectionText.split(/\r?\n/)) {
+			const match = line.match(/^\s*(\d+)\s*=\s*N\s+(\d+)\s+(\d+)\s*$/);
+			if (!match) continue;
 
-    return notes;
-  }
+			const [, tickText, laneText, durationText] = match;
+			const tick = Number(tickText);
+			const lane = Number(laneText);
+			const duration = Number(durationText);
+			if (lane > 5) {
+				throw new RangeError(
+					`Chart lane ${lane} is unsupported; this game supports lanes 0-5.`,
+				);
+			}
+			notes.push({ tick, lane, duration });
+		}
 
-  /**
-   * Converts ticks to milliseconds using BPM and resolution
-   * @param {Array<{ tick: number, lane: number, duration: number }>} chartNotes Parsed note data
-   * @param {number} bpm Beats per minute
-   * @param {number} resolution Ticks per beat
-   * @returns {Note[]} Array of Note objects with strum times in milliseconds
-   * @private
-   */
-  static ticksToNotes(chartNotes, bpm, resolution) {
-    const notes = [];
-    const msPerTick = (60000 / bpm) / resolution;
+		return notes;
+	}
 
-    for (const { tick, lane, duration } of chartNotes) {
-      const strumTime = tick * msPerTick;
-      notes.push(new Note(tick, lane, duration));
-    }
+	/**
+	 * Converts chart ticks to milliseconds for a constant-tempo chart.
+	 * @param {NoteEntry[]} chartNotes Parsed note entries.
+	 * @param {number} bpm Initial beats per minute.
+	 * @param {number} resolution Ticks per beat.
+	 * @returns {Note[]} Timed notes sorted by strum time.
+	 */
+	static ticksToNotes(chartNotes, bpm, resolution) {
+		const millisecondsPerTick = 60000 / (bpm * resolution);
 
-    return notes.sort((a, b) => a.tick - b.tick);
-  }
+		return chartNotes
+			.map(
+				({ tick, lane, duration }) =>
+					new Note(
+						lane,
+						tick * millisecondsPerTick,
+						duration * millisecondsPerTick,
+						tick,
+					),
+			)
+			.sort((first, second) => first.strumTime - second.strumTime);
+	}
 }

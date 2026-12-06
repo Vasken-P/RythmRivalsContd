@@ -1,11 +1,14 @@
 import Input from "../../../lib/Input.js";
 import TransitionManager from "../../../lib/TransitionManager.js";
-import { ImageName, StateName } from "../../enums.js";
+import { ImageName, SongName, StateName } from "../../enums.js";
+import { songDefinitions } from "../../config/songs.js";
 import { toggleFullscreen } from "./Fullscreen.js";
 import { renderScreenBackground, renderSunlight } from "./ScreenBackground.js";
 import { drawButton, drawHint, drawMenuPanel, drawText } from "./UiStyle.js";
 
 /** @typedef {"home" | "play" | "options" | "credits" | "exit"} MenuPage */
+
+const SINGLEPLAYER_SONG = songDefinitions[SongName.AloeLite];
 
 const MENU_KEYS = [
 	Input.KEYS.ENTER,
@@ -109,7 +112,10 @@ export default class Menu {
 				];
 			case "play":
 				return [
-					{ label: "SINGLEPLAYER", detail: "PLAY THE TIMING DEMO" },
+					{
+						label: "SINGLEPLAYER",
+						detail: `PLAY ${SINGLEPLAYER_SONG.name.toUpperCase()}`,
+					},
 					{ label: "MULTIPLAYER", detail: "COMING SOON" },
 					{ label: "BACK", detail: "RETURN TO MAIN MENU" },
 				];
@@ -141,7 +147,7 @@ export default class Menu {
 	announce() {
 		const description =
 			this.page === "options"
-				? "Current lanes A S D F. Pause P or Escape. F toggles fullscreen. In gameplay use Shift F. Keybinding changes coming soon."
+				? "Current lanes Q W E R T Y. Pause P or Escape. F toggles fullscreen. In gameplay use Shift F. Keybinding changes coming soon."
 				: this.page === "exit"
 					? "Close the browser tab or window to exit."
 					: "";
@@ -153,10 +159,20 @@ export default class Menu {
 
 	/** @param {MenuPage | "start" | "instructions"} page Destination. @returns {void} */
 	go(page) {
-		if (page === "start" || page === "instructions") {
+		if (page === "start") {
 			this.transitions.change(
-				page === "start" ? StateName.Play : StateName.Instructions,
-				page === "start" ? "gameplay" : "forward",
+				StateName.Play,
+				"gameplay",
+				{
+					songId: SongName.AloeLite,
+				},
+			);
+			return;
+		}
+		if (page === "instructions") {
+			this.transitions.change(
+				StateName.Instructions,
+				"forward",
 			);
 			return;
 		}

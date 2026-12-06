@@ -1,6 +1,8 @@
 // @ts-nocheck -- Node's built-in test modules are not included in the browser project's types.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { songDefinitions } from "../src/config/songs.js";
+import { SongName } from "../src/enums.js";
 import Menu from "../src/game/ui/Menu.js";
 
 /** Create a menu with controllable keyboard and mouse input. */
@@ -11,6 +13,7 @@ function createMenu() {
 		getMousePosition: () => ({ x: 0, y: 0 }),
 	};
 	const destinations = [];
+	const destinationProps = [];
 	const canvas = new EventTarget();
 	canvas.setAttribute = () => {};
 	const menu = new Menu(
@@ -18,7 +21,10 @@ function createMenu() {
 			input,
 			canvas: { element: canvas },
 			stateMachine: {
-				change: (name) => destinations.push(name),
+				change: (name, props) => {
+					destinations.push(name);
+					destinationProps.push(props);
+				},
 			},
 		},
 		true,
@@ -33,11 +39,11 @@ function createMenu() {
 		menu.update(0.016);
 		menu.update(0.016);
 	};
-	return { menu, press, finish, destinations };
+	return { menu, press, finish, destinations, destinationProps };
 }
 
 test("play menu starts singleplayer and does not start multiplayer", () => {
-	const { menu, press, finish, destinations } = createMenu();
+	const { menu, press, finish, destinations, destinationProps } = createMenu();
 	press("Enter");
 	finish();
 	assert.equal(menu.page, "play");
@@ -49,6 +55,8 @@ test("play menu starts singleplayer and does not start multiplayer", () => {
 	press("Enter");
 	finish();
 	assert.deepEqual(destinations, ["play"]);
+	assert.deepEqual(destinationProps[0], { songId: SongName.AloeLite });
+	assert.equal(songDefinitions[SongName.AloeLite].audioStartOffset, 0.7);
 });
 
 test("options and exit pages return to the main menu", () => {

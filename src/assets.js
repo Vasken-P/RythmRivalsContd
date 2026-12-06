@@ -119,25 +119,7 @@ export const imageDefinitions = [
  *
  * @type {readonly SoundDefinition[]}
  */
-export const soundDefinitions = [
-	{
-    name: "Aloe Lite ",
-    path: "./assets/songs/Aloe Lite/good-kid-aloe-lite-8-bit.mp3",
-    volume: 0.8,
-    loop: true,  // For background music
-  },
-];
-
-export const songDefinitions = [
-  {
-    name: "Aloe Lite ",
-    path: "./assets/songs/Aloe Lite/",
-	difficulty: "easy",
-    volume: 1,
-	chart: "easy.chart",
-    audio: "good-kid-aloe-lite-8-bit.mp3",
-  },
-];
+export const soundDefinitions = [];
 
 /** Placeholder gameplay video. */
 export const backgroundVideos = ["./assets/Videos/GameBackground.mp4"];

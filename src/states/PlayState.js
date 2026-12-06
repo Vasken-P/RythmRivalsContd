@@ -2,45 +2,206 @@ import Input from "@lib/Input.js";
 import State from "@lib/State.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH, DEBUG_TOGGLE_KEY } from "@src/config.js";
 import { ImageName, StateName } from "@src/enums.js";
-import PlaySession from "../game/play/PlaySession.js";
+import ChartParser from "@src/core/chart/ChartParser.js";
+import { songDefinitions } from "@src/config/songs.js";
+import PlaySession from "@src/game/play/PlaySession.js";
 import {
 	renderScreenBackground,
 	renderSunlight,
-} from "../game/ui/ScreenBackground.js";
-import { drawHint, drawText } from "../game/ui/UiStyle.js";
+} from "@src/game/ui/ScreenBackground.js";
+import { drawHint, drawText } from "@src/game/ui/UiStyle.js";
 
-/** Runs the four-lane rhythm demo. @extends {State<unknown>} */
+const LANE_LABELS = ["Q", "W", "E", "R", "T", "Y"];
+const LANE_COLORS = [
+	"#ff758c",
+	"#ffcb6b",
+	"#81e6a3",
+	"#79b8ff",
+	"#c084fc",
+	"#ff9f43",
+];
+const LANE_WIDTH = 52;
+const TARGET_Y = 280;
+const NOTE_TRAVEL_TIME = 1500;
+
+/**
+ * @typedef {object} SongSelection
+ * @property {string} songId ID from the song catalog.
+ */
+
+/**
+ * @param {unknown} props Transition data.
+ * @returns {props is SongSelection} Whether the transition contains a full song selection.
+ */
+function isSongSelection(props) {
+	return (
+		typeof props === "object" &&
+		props !== null &&
+		"songId" in props &&
+		typeof props.songId === "string" &&
+		props.songId.length > 0
+	);
+}
+
+/**
+ * @param {unknown} props Transition data.
+ * @returns {boolean} Whether a partial song selection was supplied.
+ */
+function hasSongSelection(props) {
+	return (
+		typeof props === "object" &&
+		props !== null &&
+		("songId" in props || "chartPath" in props || "audioPath" in props)
+	);
+}
+
+/** Runs a chart-driven rhythm session or the built-in timing demo. */
 export default class PlayState extends State {
 	/** @type {PlaySession | null} */
 	session = null;
+
 	/** @type {string | null} */
 	error = null;
+
+	/** @type {boolean} */
+	loading = false;
+
 	/** @type {GainNode | null} */
 	output = null;
+
+	/** @type {number} */
+	loadGeneration = 0;
+
+	/** @type {string | null} */
+	difficulty = null;
 
 	/** @param {unknown} props Transition data. @returns {void} */
 	enter(props) {
 		super.enter(props);
+		this.loadGeneration++;
+		this.session = null;
+		this.loading = false;
+		this.error = null;
+		this.difficulty = null;
 		this.output = this.game.sounds.getOutput();
-		this.error = this.output
-			? null
-			: "Audio unavailable. Return to title and try again.";
+
+		if (!this.output) {
+			this.error = "Audio unavailable. Return to title and try again.";
+			return;
+		}
+
+		if (isSongSelection(props)) {
+			const song = songDefinitions[props.songId];
+			if (!song) {
+				this.error = `Song "${props.songId}" is not configured. Return to title and try again.`;
+				return;
+			}
+			this.loading = true;
+			void this.loadSong(this.output, song, this.loadGeneration);
+			return;
+		}
+
+		if (hasSongSelection(props)) {
+			this.error = "Song selection is invalid. Return to title and try again.";
+			return;
+		}
+
+		this.startSession(this.output, {});
 	}
 
 	/** @returns {void} */
 	exit() {
+		this.loadGeneration++;
 		this.session?.dispose();
 		this.session = null;
 		this.output = null;
+		this.loading = false;
+		this.difficulty = null;
 		this.game.animationsPaused = false;
-		super.exit(); 
+		super.exit();
+	}
+
+	/**
+	 * Loads the selected chart and audio, then starts gameplay once both are ready.
+	 * @param {GainNode} output Shared audio output.
+	 * @param {import("@src/config/songs.js").SongDefinition} song Selected song configuration.
+	 * @param {number} generation Current state-entry generation.
+	 * @returns {Promise<void>}
+	 */
+	async loadSong(output, song, generation) {
+		try {
+			const [chartResponse, audioResponse] = await Promise.all([
+				fetch(song.chartPath),
+				fetch(song.audioPath),
+			]);
+			if (!chartResponse.ok) {
+				throw new Error(
+					`Chart request failed (${chartResponse.status} ${chartResponse.statusText}).`,
+				);
+			}
+			if (!audioResponse.ok) {
+				throw new Error(
+					`Audio request failed (${audioResponse.status} ${audioResponse.statusText}).`,
+				);
+			}
+
+			const [chartText, audioData] = await Promise.all([
+				chartResponse.text(),
+				audioResponse.arrayBuffer(),
+			]);
+			const chart = ChartParser.parse(chartText, song.difficulty);
+			const audioBuffer = await output.context.decodeAudioData(audioData);
+
+			if (generation !== this.loadGeneration) return;
+			const firstNoteTime = (chart.notes[0]?.strumTime ?? 0) / 1000;
+			this.difficulty = song.difficulty.replace(/Single$/, "");
+			this.startSession(output, {
+				notes: chart.notes,
+				bpm: chart.bpm,
+				audioBuffer,
+				audioStartDelay: Math.max(
+					0,
+					firstNoteTime - (song.audioStartOffset ?? 0),
+				),
+				timer: this.game.timer,
+			});
+		} catch (error) {
+			if (generation !== this.loadGeneration) return;
+			this.loading = false;
+			this.error =
+				error instanceof Error
+					? `Could not load song: ${error.message}`
+					: "Could not load song. Check the chart and audio files.";
+			console.error("Could not load selected song:", error);
+		}
+	}
+
+	/**
+	 * Creates a session from the prepared song data or demo defaults.
+	 * @param {GainNode} output Shared audio output.
+	 * @param {{ notes?: import("@src/core/chart/Note.js").Note[], bpm?: number, audioBuffer?: AudioBuffer, audioStartDelay?: number, timer?: import("@lib/Timer.js").default }} options Prepared gameplay data.
+	 * @returns {void}
+	 */
+	startSession(output, options) {
+		this.session = new PlaySession(
+			this.game.canvas.element,
+			output,
+			options,
+			(paused) => {
+				this.game.animationsPaused = paused;
+			},
+		);
+		this.loading = false;
+		this.error = null;
 	}
 
 	/** @param {number} _dt Elapsed seconds. @returns {void} */
 	update(_dt) {
 		const { debug, input, transitions } = this.game;
-		if (input.isKeyPressed(DEBUG_TOGGLE_KEY))
+		if (input.isKeyPressed(DEBUG_TOGGLE_KEY)) {
 			debug.setVisible(!debug.isVisible);
+		}
+
 		if (
 			this.error &&
 			(input.isKeyPressed(Input.KEYS.ESCAPE) ||
@@ -49,16 +210,7 @@ export default class PlayState extends State {
 			transitions.change(StateName.TitleScreen, "back");
 			return;
 		}
-		if (!this.session && this.output) {
-			const output = this.output;
-			this.session = new PlaySession(
-				this.game.canvas.element,
-				output,
-				(paused) => {
-					this.game.animationsPaused = paused;
-				},
-			);
-		}
+
 		if (!this.session) return;
 		this.session.update();
 		if (this.session.done) {
@@ -71,80 +223,121 @@ export default class PlayState extends State {
 
 	/** @param {CanvasRenderingContext2D} context Rendering context. @returns {void} */
 	render(context) {
+		const songTime = Math.max(
+			0,
+			(this.session?.conductor.songPosition ?? 0) / 1000,
+		);
 		renderScreenBackground(
 			context,
 			this.game.images,
 			ImageName.Menu,
-			this.session?.clock.currentTime ?? 0,
+			songTime,
 			true,
 		);
-		renderSunlight(
-			context,
-			this.game.images,
-			this.session?.clock.currentTime ?? 0,
-		);
-		const session = this.session;
-		if (!session && this.error) {
-			drawText(context, this.error, 40, CANVAS_HEIGHT / 2, 16, "#fff4d6");
-			drawHint(context, "ENTER  RETURN    SHIFT+F  FULLSCREEN");
+		renderSunlight(context, this.game.images, songTime);
+
+		if (!this.session) {
+			if (this.error) {
+				drawText(context, this.error, 24, CANVAS_HEIGHT / 2, 8, "#fff4d6");
+				drawHint(context, "ENTER OR ESCAPE  RETURN TO TITLE");
+			} else {
+				drawText(
+					context,
+					this.loading ? "LOADING SONG..." : "PREPARING AUDIO...",
+					40,
+					CANVAS_HEIGHT / 2,
+					16,
+					"#fff4d6",
+				);
+			}
 			return;
+		}
+
+		const session = this.session;
+		const laneLeft = (CANVAS_WIDTH - LANE_WIDTH * LANE_LABELS.length) / 2;
+		if (this.difficulty) {
+			drawText(
+				context,
+				`DIFFICULTY: ${this.difficulty.toUpperCase()}`,
+				12,
+				12,
+				8,
+				"#fff4d6",
+			);
 		}
 		drawText(
 			context,
-			`Score: ${session?.engine.score ?? 0}    Combo: ${session?.engine.combo ?? 0}    Misses: ${session?.engine.misses ?? 0}`,
+			`Score: ${session.engine.score}    Combo: ${session.engine.combo}    Misses: ${session.engine.misses}`,
 			12,
 			25,
 			16,
 			"#fff4d6",
 		);
-		const laneWidth = 65;
-		const left = (CANVAS_WIDTH - laneWidth * 4) / 2;
-		const targetY = 280;
+
 		context.fillStyle = "rgba(0, 0, 0, 0.82)";
-		context.fillRect(left, 39, laneWidth * 4, targetY + 31 - 39);
-		for (let lane = 0; lane < 4; lane++) {
+		context.fillRect(
+			laneLeft,
+			39,
+			LANE_WIDTH * LANE_LABELS.length,
+			TARGET_Y + 31 - 39,
+		);
+		for (let lane = 0; lane < LANE_LABELS.length; lane++) {
+			const x = laneLeft + lane * LANE_WIDTH;
 			context.strokeStyle = "#555";
-			context.strokeRect(
-				left + lane * laneWidth,
-				39,
-				laneWidth,
-				targetY + 31 - 39,
-			);
+			context.strokeRect(x, 39, LANE_WIDTH, TARGET_Y + 31 - 39);
 			drawText(
 				context,
-				["A", "S", "D", "F"][lane],
-				Math.round(left + (lane + 0.5) * laneWidth - 5),
+				LANE_LABELS[lane],
+				Math.round(x + LANE_WIDTH / 2 - 5),
 				307,
 				16,
 				"#fff4d6",
 			);
 		}
+
+		context.save();
+		context.globalAlpha = 0.2;
+		for (let lane = 0; lane < LANE_LABELS.length; lane++) {
+			context.fillStyle = LANE_COLORS[lane];
+			context.fillRect(
+				laneLeft + lane * LANE_WIDTH + 6,
+				TARGET_Y - 8,
+				LANE_WIDTH - 12,
+				16,
+			);
+		}
+		context.restore();
+
 		context.fillStyle = "#ffffff";
-		context.fillRect(left, targetY - 2, laneWidth * 4, 4);
-		for (const note of session?.engine.notes ?? []) {
+		context.fillRect(
+			laneLeft,
+			TARGET_Y - 2,
+			LANE_WIDTH * LANE_LABELS.length,
+			4,
+		);
+		for (const note of session.engine.notes) {
 			if (note.status !== "pending") continue;
 			const y =
-				targetY -
-				((note.strumTime - (session?.conductor.songPosition ?? 0)) / 1500) *
-					(targetY - 45);
-			if (y < 45 || y > targetY + 25) continue;
-			context.fillStyle = ["#ff758c", "#ffcb6b", "#81e6a3", "#79b8ff"][
-				note.lane
-			];
+				TARGET_Y -
+				((note.strumTime - session.conductor.songPosition) /
+					NOTE_TRAVEL_TIME) *
+					(TARGET_Y - 45);
+			if (y < 45 || y > TARGET_Y + 25) continue;
+
+			context.fillStyle = LANE_COLORS[note.lane] ?? "#ffffff";
 			context.fillRect(
-				left + note.lane * laneWidth + 8,
+				laneLeft + note.lane * LANE_WIDTH + 8,
 				Math.round(y - 6),
-				laneWidth - 16,
+				LANE_WIDTH - 16,
 				12,
 			);
 		}
-		const feedback = !session
-			? "Preparing audio..."
-			: session.paused
-				? "PAUSED - P or Escape to resume"
-				: session.feedback;
+
+		const feedback = session.paused
+			? "PAUSED - P OR ESCAPE TO RESUME"
+			: session.feedback;
 		drawHint(context, `${feedback}    SHIFT+F FULLSCREEN`);
-		if (session && session.clock.output.context.state !== "running") {
+		if (session.clock.output.context.state !== "running") {
 			drawText(
 				context,
 				"Audio is suspended; pause and resume to retry.",
