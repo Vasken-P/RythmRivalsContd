@@ -33,7 +33,7 @@ export default class PlayState extends State {
 		this.session = null;
 		this.output = null;
 		this.game.animationsPaused = false;
-		super.exit();
+		super.exit(); 
 	}
 
 	/** @param {number} _dt Elapsed seconds. @returns {void} */

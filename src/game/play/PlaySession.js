@@ -1,6 +1,6 @@
 import AudioClock from "../../core/audio/AudioClock.js";
 import Conductor from "../../core/audio/Conductor.js";
-import { Note } from "../../core/chart/Chart.js";
+import { Note } from "../../core/chart/Note.js";
 import RhythmEngine from "../../core/engine/RhythmEngine.js";
 
 const LANES = ["KeyA", "KeyS", "KeyD", "KeyF"];

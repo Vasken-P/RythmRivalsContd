@@ -1,4 +1,4 @@
-import { Note } from "../chart/Chart.js";
+import { Note } from "../chart/Note.js";
 
 /** Rendering-independent tap-note judgement. */
 export default class RhythmEngine {
