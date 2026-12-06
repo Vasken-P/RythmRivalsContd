@@ -6,17 +6,33 @@ import { SongName } from "../enums.js";
  * @property {string} chartPath Chart file URL.
  * @property {string} audioPath Audio file URL.
  * @property {string} difficulty Chart difficulty section.
- * @property {number} audioStartOffset Seconds subtracted from the first note time.
+ * @property {number} audioStartOffset Seconds added to the first note time; positive values make the chart lead the audio.
  */
 
 /** @type {Readonly<Record<string, SongDefinition>>} */
 export const songDefinitions = Object.freeze({
 	[SongName.AloeLite]: Object.freeze({
 		name: "Aloe Lite",
+		coverPath: "./assets/songs/Aloe Lite/album.jpg",
 		chartPath: "./assets/songs/Aloe Lite/notes.chart",
 		audioPath: "./assets/songs/Aloe Lite/good-kid-aloe-lite-8-bit.mp3",
-		//audioPath: "./assets/songs/Aloe Lite/song.opus",
 		difficulty: "EasySingle",
-		audioStartOffset: 0.7,
+		audioStartOffset: -.65,
+	}),
+	[SongName.TMYK]: Object.freeze({
+		name: "Tell Me You Know",
+		coverPath: "./assets/songs/TMYK/album.jpg",
+		chartPath: "./assets/songs/TMYK/notes.chart",
+		audioPath: "./assets/songs/TMYK/good-kid-tmyk-8-bit.mp3",
+		difficulty: "ExpertSingle",
+		audioStartOffset: -3.1,
+	}),
+	[SongName.Cicada]: Object.freeze({
+		name: "Cicada",
+		coverPath: "./assets/songs/Cicada/album.jpg",
+		chartPath: "./assets/songs/Cicada/notes.chart",
+		audioPath: "./assets/songs/Cicada/song.opus",
+		difficulty: "MediumSingle",
+		audioStartOffset: -2.7,
 	}),
 });

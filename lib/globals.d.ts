@@ -107,9 +107,10 @@ declare global {
 		readonly height: number;
 	};
 
-	/** Exposes a way to cancel and check progress of a timer task. */
+	/** Exposes cancellation, elapsed time, and completion state for a timer task. */
 	type TimerHandle = {
 		cancel: () => void;
 		isDone: boolean;
+		totalTime: number;
 	};
 }

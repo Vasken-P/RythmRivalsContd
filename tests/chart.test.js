@@ -26,6 +26,7 @@ test("chart parser converts note ticks and durations to audio milliseconds", () 
 	assert.equal(chart.resolution, 192);
 	assert.equal(chart.metadata.Name, "Test Song");
 	assert.ok(note instanceof Note);
+	assert.equal(chart.maxLane, 2);
 	assert.equal(note.tick, 192);
 	assert.equal(note.lane, 2);
 	assert.equal(note.strumTime, 500);
@@ -42,10 +43,22 @@ test("chart parser reports missing difficulties and unsupported lanes", () => {
 		"EasySingle",
 	);
 	assert.equal(sixthLaneChart.notes[0].lane, 5);
+	assert.equal(sixthLaneChart.maxLane, 5);
+	const seventhLaneChart = ChartParser.parse(
+		CHART.replace("192 = N 2 96", "192 = N 6 96"),
+		"EasySingle",
+	);
+	assert.equal(seventhLaneChart.notes[0].lane, 6);
+	const eighthLaneChart = ChartParser.parse(
+		CHART.replace("192 = N 2 96", "192 = N 7 96"),
+		"EasySingle",
+	);
+	assert.equal(eighthLaneChart.notes[0].lane, 7);
+	assert.equal(eighthLaneChart.maxLane, 7);
 	assert.throws(
 		() =>
 			ChartParser.parse(
-				CHART.replace("192 = N 2 96", "192 = N 6 96"),
+				CHART.replace("192 = N 2 96", "192 = N 8 96"),
 				"EasySingle",
 			),
 		/unsupported/,

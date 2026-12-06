@@ -11,14 +11,16 @@ import {
 } from "@src/game/ui/ScreenBackground.js";
 import { drawHint, drawText } from "@src/game/ui/UiStyle.js";
 
-const LANE_LABELS = ["Q", "W", "E", "R", "T", "Y"];
+const LANE_LABELS = ["Q", "W", "E", "R", "T", "Y", "U", "I"];
 const LANE_COLORS = [
-	"#ff758c",
-	"#ffcb6b",
-	"#81e6a3",
-	"#79b8ff",
-	"#c084fc",
-	"#ff9f43",
+	"#ff0000",
+	"#ff7f00",
+	"#ffff00",
+	"#00c853",
+	"#0066ff",
+	"#4b0082",
+	"#8f00ff",
+	"#a6a6a6",
 ];
 const LANE_WIDTH = 52;
 const TARGET_Y = 280;
@@ -75,6 +77,9 @@ export default class PlayState extends State {
 	/** @type {string | null} */
 	difficulty = null;
 
+	/** @type {number} */
+	laneCount = LANE_LABELS.length;
+
 	/** @param {unknown} props Transition data. @returns {void} */
 	enter(props) {
 		super.enter(props);
@@ -83,6 +88,7 @@ export default class PlayState extends State {
 		this.loading = false;
 		this.error = null;
 		this.difficulty = null;
+		this.laneCount = LANE_LABELS.length;
 		this.output = this.game.sounds.getOutput();
 
 		if (!this.output) {
@@ -117,6 +123,7 @@ export default class PlayState extends State {
 		this.output = null;
 		this.loading = false;
 		this.difficulty = null;
+		this.laneCount = LANE_LABELS.length;
 		this.game.animationsPaused = false;
 		super.exit();
 	}
@@ -155,14 +162,12 @@ export default class PlayState extends State {
 			if (generation !== this.loadGeneration) return;
 			const firstNoteTime = (chart.notes[0]?.strumTime ?? 0) / 1000;
 			this.difficulty = song.difficulty.replace(/Single$/, "");
+			this.laneCount = chart.maxLane + 1;
 			this.startSession(output, {
 				notes: chart.notes,
 				bpm: chart.bpm,
 				audioBuffer,
-				audioStartDelay: Math.max(
-					0,
-					firstNoteTime - (song.audioStartOffset ?? 0),
-				),
+				audioStartDelay: firstNoteTime + (song.audioStartOffset ?? 0),
 				timer: this.game.timer,
 			});
 		} catch (error) {
@@ -254,7 +259,7 @@ export default class PlayState extends State {
 		}
 
 		const session = this.session;
-		const laneLeft = (CANVAS_WIDTH - LANE_WIDTH * LANE_LABELS.length) / 2;
+		const laneLeft = (CANVAS_WIDTH - LANE_WIDTH * this.laneCount) / 2;
 		if (this.difficulty) {
 			drawText(
 				context,
@@ -269,7 +274,7 @@ export default class PlayState extends State {
 			context,
 			`Score: ${session.engine.score}    Combo: ${session.engine.combo}    Misses: ${session.engine.misses}`,
 			12,
-			25,
+			30,
 			16,
 			"#fff4d6",
 		);
@@ -278,10 +283,10 @@ export default class PlayState extends State {
 		context.fillRect(
 			laneLeft,
 			39,
-			LANE_WIDTH * LANE_LABELS.length,
+			LANE_WIDTH * this.laneCount,
 			TARGET_Y + 31 - 39,
 		);
-		for (let lane = 0; lane < LANE_LABELS.length; lane++) {
+		for (let lane = 0; lane < this.laneCount; lane++) {
 			const x = laneLeft + lane * LANE_WIDTH;
 			context.strokeStyle = "#555";
 			context.strokeRect(x, 39, LANE_WIDTH, TARGET_Y + 31 - 39);
@@ -296,8 +301,8 @@ export default class PlayState extends State {
 		}
 
 		context.save();
-		context.globalAlpha = 0.2;
-		for (let lane = 0; lane < LANE_LABELS.length; lane++) {
+		context.globalAlpha = 0.50;
+		for (let lane = 0; lane < this.laneCount; lane++) {
 			context.fillStyle = LANE_COLORS[lane];
 			context.fillRect(
 				laneLeft + lane * LANE_WIDTH + 6,
@@ -312,7 +317,7 @@ export default class PlayState extends State {
 		context.fillRect(
 			laneLeft,
 			TARGET_Y - 2,
-			LANE_WIDTH * LANE_LABELS.length,
+			LANE_WIDTH * this.laneCount,
 			4,
 		);
 		for (const note of session.engine.notes) {
@@ -325,12 +330,15 @@ export default class PlayState extends State {
 			if (y < 45 || y > TARGET_Y + 25) continue;
 
 			context.fillStyle = LANE_COLORS[note.lane] ?? "#ffffff";
-			context.fillRect(
+			context.beginPath();
+			context.roundRect(
 				laneLeft + note.lane * LANE_WIDTH + 8,
 				Math.round(y - 6),
 				LANE_WIDTH - 16,
 				12,
+				4,
 			);
+			context.fill();
 		}
 
 		const feedback = session.paused

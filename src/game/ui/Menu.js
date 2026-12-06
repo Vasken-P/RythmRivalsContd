@@ -8,7 +8,7 @@ import { drawButton, drawHint, drawMenuPanel, drawText } from "./UiStyle.js";
 
 /** @typedef {"home" | "play" | "options" | "credits" | "exit"} MenuPage */
 
-const SINGLEPLAYER_SONG = songDefinitions[SongName.AloeLite];
+const SINGLEPLAYER_SONG = songDefinitions[SongName.Cicada]; //change for new song
 
 const MENU_KEYS = [
 	Input.KEYS.ENTER,
@@ -147,7 +147,7 @@ export default class Menu {
 	announce() {
 		const description =
 			this.page === "options"
-				? "Current lanes Q W E R T Y. Pause P or Escape. F toggles fullscreen. In gameplay use Shift F. Keybinding changes coming soon."
+				? "Current lanes Q W E R T Y U I. Pause P or Escape. F toggles fullscreen. In gameplay use Shift F. Keybinding changes coming soon."
 				: this.page === "exit"
 					? "Close the browser tab or window to exit."
 					: "";
@@ -164,7 +164,7 @@ export default class Menu {
 				StateName.Play,
 				"gameplay",
 				{
-					songId: SongName.AloeLite,
+					songId: SongName.Cicada,
 				},
 			);
 			return;

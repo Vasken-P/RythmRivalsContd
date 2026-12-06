@@ -17,8 +17,14 @@ export default class ChartParser {
 			throw new Error(`Chart difficulty "${difficulty}" has no notes.`);
 		}
 
+		const maxLane = chartNotes.reduce(
+			(maximum, note) => Math.max(maximum, note.lane),
+			0,
+		);
+
 		return {
 			notes: this.ticksToNotes(chartNotes, bpm, metadata.resolution),
+			maxLane,
 			metadata,
 			bpm,
 			resolution: metadata.resolution,
@@ -112,9 +118,9 @@ export default class ChartParser {
 			const tick = Number(tickText);
 			const lane = Number(laneText);
 			const duration = Number(durationText);
-			if (lane > 5) {
+			if (lane > 7) {
 				throw new RangeError(
-					`Chart lane ${lane} is unsupported; this game supports lanes 0-5.`,
+					`Chart lane ${lane} is unsupported; this game supports lanes 0-7.`,
 				);
 			}
 			notes.push({ tick, lane, duration });

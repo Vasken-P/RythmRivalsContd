@@ -25,11 +25,13 @@ Implementation tasks and ownership: [Project implementation plan](docs/implement
 
 Open the game with a local web server and focus the canvas. Use the arrow keys
 and Enter (or click) to choose **Play**, then **Singleplayer**. This starts the
-Aloe Lite audio and its `EasySingle` through "ExpertSingle" charts. Press `Q W E R T Y` as notes cross
+Aloe Lite audio and its charts. Press `Q W E R T Y U I` as notes cross
 the line; `P` or Escape pauses and resumes. It ends with a score and miss
 count. If Play is entered without song data, it uses the built-in synthesized
 timing demo. Holds, special notes, health, song selection and the competitive
 modes are not implemented yet.
+The highway shows only the lanes needed by the selected chart, up to eight
+supported lanes.
 
 The menu's multiplayer and keybinding options are UI placeholders. Exit explains
 how to close the browser tab; browsers cannot reliably close a tab they did not
@@ -51,9 +53,11 @@ Navigation uses one transition manager. The selected chart and audio are loaded
 after the 700 ms gameplay transition and gameplay begins once both are ready.
 Song metadata lives in `src/config/songs.js`; menu transitions pass a song ID,
 and gameplay loads that song's chart and audio. The chart clock starts first.
-Each song's `audioStartOffset` is subtracted from the first note's hit time to
-determine when its audio starts; Aloe Lite uses 0.7 seconds, so its audio begins
-0.7 seconds before the first note reaches the hit line.
+Each song's `audioStartOffset` is added to the first note's hit time to determine
+when its audio starts. A positive offset makes the chart lead the audio; a
+negative offset makes the audio lead the chart. If the calculated delay is
+negative, audio starts immediately and the chart waits by the corresponding
+amount before its clock begins, without changing note timestamps.
 P or Escape pauses the song, chart, scenery, and shared animations together.
 
 Gameplay uses the layered beach assets with a slow, depth-dependent camera pan

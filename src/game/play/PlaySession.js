@@ -3,7 +3,16 @@ import Conductor from "../../core/audio/Conductor.js";
 import { Note } from "../../core/chart/Note.js";
 import RhythmEngine from "../../core/engine/RhythmEngine.js";
 
-const LANES = ["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY"];
+const LANES = [
+	"KeyQ",
+	"KeyW",
+	"KeyE",
+	"KeyR",
+	"KeyT",
+	"KeyY",
+	"KeyU",
+	"KeyI",
+];
 const BPM = 120;
 const DURATION = 11;
 
@@ -12,7 +21,7 @@ const DURATION = 11;
  * @property {Note[]} [notes] Notes to use instead of the demo pattern.
  * @property {number} [bpm] Song tempo.
  * @property {AudioBuffer} [audioBuffer] Song audio to play instead of demo audio.
- * @property {number} [audioStartDelay] Seconds from chart start until audio starts.
+ * @property {number} [audioStartDelay] Seconds from chart start until audio starts; negative values wait before the chart starts.
  * @property {import("@lib/Timer.js").default} [timer] Timer used for delayed audio.
  */
 
@@ -83,14 +92,23 @@ export default class PlaySession {
 	/** @type {TimerHandle | null} */
 	audioStartTimer = null;
 
+	/** @type {TimerHandle | null} */
+	chartStartTimer = null;
+
 	/** @type {boolean} */
 	audioStarted = false;
+
+	/** @type {boolean} */
+	chartStarted = false;
 
 	/** @type {boolean} */
 	disposed = false;
 
 	/** @type {number} */
 	audioStartRemaining = 0;
+
+	/** @type {number} */
+	chartStartRemaining = 0;
 
 	/** @type {number | null} */
 	audioStartDeadline = null;
@@ -120,13 +138,29 @@ export default class PlaySession {
 			options.notes ??
 			Array.from(
 				{ length: 16 },
-				(_, index) => new Note(index % 6, 1500 + index * 500),
+				(_, index) => new Note(index % 8, 1500 + index * 500),
 			);
 
 		this.engine = new RhythmEngine(notes, this.conductor.safeZoneOffset);
+		this.lastNoteTime = notes.reduce(
+			(latest, note) => Math.max(latest, note.strumTime),
+			0,
+		);
 		this.paused = false;
 		this.timer = options.timer ?? null;
-		this.audioStartRemaining = Math.max(0, options.audioStartDelay ?? 0);
+		const audioStartDelay = options.audioStartDelay ?? 0;
+		this.audioStartRemaining = Math.max(0, audioStartDelay);
+		this.chartStartRemaining = Math.max(0, -audioStartDelay);
+		if (this.chartStartRemaining > 0) {
+			if (!this.timer) {
+				throw new Error("A timer is required to delay chart playback.");
+			}
+			this.chartClock.pause();
+			this.scheduleChartStart(this.chartStartRemaining);
+		} else {
+			this.chartClock.play();
+			this.chartStarted = true;
+		}
 		if (this.audioStartRemaining > 0) {
 			if (!this.timer) {
 				throw new Error("A timer is required to delay audio playback.");
@@ -136,9 +170,9 @@ export default class PlaySession {
 			this.startAudio();
 		}
 		/** @type {string} */
-		this.feedback = this.audioStarted
+		this.feedback = this.chartStarted
 			? "Hit the notes at the line!"
-			: "Chart is starting; music begins at the first note.";
+			: "Chart is starting...";
 		/** @param {KeyboardEvent} event Key press. */
 		this.onKeyDown = (event) => {
 			if (event.repeat) return;
@@ -161,6 +195,7 @@ export default class PlaySession {
 			if (
 				lane < 0 ||
 				this.paused ||
+				!this.chartStarted ||
 				this.done ||
 				output.context.state !== "running"
 			)
@@ -204,9 +239,40 @@ export default class PlaySession {
 		this.feedback = "Hit the notes at the line!";
 	}
 
+	/**
+	 * Schedule the chart clock to begin after its pre-roll.
+	 * @param {number} delay Seconds until the chart starts.
+	 * @returns {void}
+	 */
+	scheduleChartStart(delay) {
+		if (delay <= 0) {
+			this.startChart();
+			return;
+		}
+		if (!this.timer) {
+			throw new Error("A timer is required to delay chart playback.");
+		}
+		this.chartStartTimer = this.timer.after(delay, () => this.startChart());
+	}
+
+	/** @returns {void} Start the chart timeline. */
+	startChart() {
+		this.chartStartTimer = null;
+		if (this.disposed || this.paused || this.chartStarted) return;
+		this.chartClock.play();
+		this.chartStarted = true;
+		this.chartStartRemaining = 0;
+		this.feedback = "Hit the notes at the line!";
+	}
+
 	/** @returns {boolean} Whether playback has finished. */
 	get done() {
-		return this.clock.currentTime >= this.clock.buffer.duration;
+		return (
+			this.chartStarted &&
+			this.clock.currentTime >= this.clock.buffer.duration &&
+			this.conductor.songPosition >=
+				this.lastNoteTime + this.conductor.safeZoneOffset
+		);
 	}
 
 	/** @returns {void} Freeze or resume both song and gameplay. */
@@ -216,6 +282,14 @@ export default class PlaySession {
 		if (this.paused) {
 			this.chartClock.pause();
 			if (this.audioStarted) this.clock.pause();
+			if (this.chartStartTimer) {
+				this.chartStartRemaining = Math.max(
+					0,
+					this.chartStartRemaining - this.chartStartTimer.totalTime,
+				);
+				this.chartStartTimer.cancel();
+				this.chartStartTimer = null;
+			}
 			if (this.audioStartTimer) {
 				this.audioStartTimer.cancel();
 				this.audioStartTimer = null;
@@ -227,7 +301,8 @@ export default class PlaySession {
 				this.audioStartDeadline = null;
 			}
 		} else {
-			this.chartClock.play();
+			if (this.chartStarted) this.chartClock.play();
+			else this.scheduleChartStart(this.chartStartRemaining);
 			if (this.audioStarted) this.clock.play();
 			else this.scheduleAudioStart(this.audioStartRemaining);
 		}
@@ -246,7 +321,9 @@ export default class PlaySession {
 	dispose() {
 		this.disposed = true;
 		this.audioStartTimer?.cancel();
+		this.chartStartTimer?.cancel();
 		this.audioStartTimer = null;
+		this.chartStartTimer = null;
 		this.chartClock.pause();
 		this.canvas.removeEventListener("keydown", this.onKeyDown);
 		this.canvas.removeEventListener("blur", this.onBlur);

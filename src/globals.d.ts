@@ -68,6 +68,7 @@ declare global {
 	/** Parsed chart data return value */
 	type ParsedChart = {
 		readonly notes: Note[];
+		readonly maxLane: number;
 		readonly metadata: SongMetadata;
 		readonly bpm: number;
 		readonly resolution: number;
