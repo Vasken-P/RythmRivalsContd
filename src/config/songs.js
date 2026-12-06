@@ -35,4 +35,12 @@ export const songDefinitions = Object.freeze({
 		difficulty: "MediumSingle",
 		audioStartOffset: -2.7,
 	}),
+	[SongName.Witches]: Object.freeze({
+		name: "Witches",
+		coverPath: "./assets/songs/Witches/album.jpg",
+		chartPath: "./assets/songs/Witches/notes.chart",
+		audioPath: "./assets/songs/Witches/good-kid-witches-8-bit.mp3",
+		difficulty: "EasySingle",
+		audioStartOffset: -.6,
+	}),
 });
