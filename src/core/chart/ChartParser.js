@@ -1,17 +1,17 @@
 import { Note } from "./Note.js";
 
 /** Parses Clone Hero-style .chart files into timed gameplay notes. */
-export default class ChartParser {
+const ChartParser = {
 	/**
 	 * @param {string} chartText Raw .chart file content.
 	 * @param {string} [difficulty="EasySingle"] Difficulty section to parse.
 	 * @returns {ParsedChart}
 	 */
-	static parse(chartText, difficulty = "EasySingle") {
-		const sections = this.splitSections(chartText);
-		const metadata = this.parseSongMetadata(sections.Song);
-		const bpm = this.parseSyncTrack(sections.SyncTrack);
-		const chartNotes = this.parseNoteSection(sections[difficulty]);
+	parse(chartText, difficulty = "EasySingle") {
+		const sections = ChartParser.splitSections(chartText);
+		const metadata = ChartParser.parseSongMetadata(sections.Song);
+		const bpm = ChartParser.parseSyncTrack(sections.SyncTrack);
+		const chartNotes = ChartParser.parseNoteSection(sections[difficulty]);
 
 		if (chartNotes.length === 0) {
 			throw new Error(`Chart difficulty "${difficulty}" has no notes.`);
@@ -23,36 +23,36 @@ export default class ChartParser {
 		);
 
 		return {
-			notes: this.ticksToNotes(chartNotes, bpm, metadata.resolution),
+			notes: ChartParser.ticksToNotes(chartNotes, bpm, metadata.resolution),
 			maxLane,
 			metadata,
 			bpm,
 			resolution: metadata.resolution,
 		};
-	}
+	},
 
 	/**
 	 * @param {string} text Raw chart content.
 	 * @returns {ChartSections} Parsed chart sections.
 	 */
-	static splitSections(text) {
+	splitSections(text) {
 		/** @type {ChartSections} */
 		const sections = {};
 		const regex = /\[(\w+)\]\s*\{([\s\S]*?)\}/g;
-		let match;
-
-		while ((match = regex.exec(text)) !== null) {
+		while (true) {
+			const match = regex.exec(text);
+			if (!match) break;
 			sections[match[1]] = match[2];
 		}
 
 		return sections;
-	}
+	},
 
 	/**
 	 * @param {string | undefined} sectionText Raw Song section.
 	 * @returns {SongMetadata} Parsed metadata and resolution.
 	 */
-	static parseSongMetadata(sectionText) {
+	parseSongMetadata(sectionText) {
 		if (!sectionText) {
 			throw new Error('Chart is missing the required "Song" section.');
 		}
@@ -61,13 +61,10 @@ export default class ChartParser {
 		const values = {};
 		for (const line of sectionText.split(/\r?\n/)) {
 			const trimmed = line.trim();
-			if (!trimmed || !trimmed.includes("=")) continue;
+			if (!trimmed.includes("=")) continue;
 
 			const [key, ...valueParts] = trimmed.split("=");
-			values[key.trim()] = valueParts
-				.join("=")
-				.trim()
-				.replace(/^"|"$/g, "");
+			values[key.trim()] = valueParts.join("=").trim().replace(/^"|"$/g, "");
 		}
 
 		const resolution = Number(values.Resolution ?? 192);
@@ -76,14 +73,14 @@ export default class ChartParser {
 		}
 
 		return { ...values, resolution };
-	}
+	},
 
 	/**
 	 * Reads the initial BPM from the SyncTrack section.
 	 * @param {string | undefined} sectionText Raw SyncTrack section.
 	 * @returns {number} Initial beats per minute.
 	 */
-	static parseSyncTrack(sectionText) {
+	parseSyncTrack(sectionText) {
 		if (!sectionText) {
 			throw new Error('Chart is missing the required "SyncTrack" section.');
 		}
@@ -97,13 +94,13 @@ export default class ChartParser {
 		}
 
 		throw new Error("Chart SyncTrack must define a positive BPM at tick 0.");
-	}
+	},
 
 	/**
 	 * @param {string | undefined} sectionText Raw difficulty section.
 	 * @returns {NoteEntry[]} Parsed note entries.
 	 */
-	static parseNoteSection(sectionText) {
+	parseNoteSection(sectionText) {
 		if (!sectionText) {
 			throw new Error("Chart is missing the selected difficulty section.");
 		}
@@ -127,7 +124,7 @@ export default class ChartParser {
 		}
 
 		return notes;
-	}
+	},
 
 	/**
 	 * Converts chart ticks to milliseconds for a constant-tempo chart.
@@ -136,7 +133,7 @@ export default class ChartParser {
 	 * @param {number} resolution Ticks per beat.
 	 * @returns {Note[]} Timed notes sorted by strum time.
 	 */
-	static ticksToNotes(chartNotes, bpm, resolution) {
+	ticksToNotes(chartNotes, bpm, resolution) {
 		const millisecondsPerTick = 60000 / (bpm * resolution);
 
 		return chartNotes
@@ -150,5 +147,7 @@ export default class ChartParser {
 					),
 			)
 			.sort((first, second) => first.strumTime - second.strumTime);
-	}
-}
+	},
+};
+
+export default ChartParser;

@@ -56,7 +56,7 @@ test("play menu starts singleplayer and does not start multiplayer", () => {
 	finish();
 	assert.deepEqual(destinations, ["play"]);
 	assert.deepEqual(destinationProps[0], { songId: SongName.Witches });
-	assert.equal(songDefinitions[SongName.Witches].audioStartOffset, 0);
+	assert.equal(songDefinitions[SongName.Witches].audioStartOffset, -0.6);
 });
 
 test("options and exit pages return to the main menu", () => {

@@ -1,9 +1,9 @@
 import Input from "@lib/Input.js";
 import State from "@lib/State.js";
-import { CANVAS_HEIGHT, CANVAS_WIDTH, DEBUG_TOGGLE_KEY } from "@src/config.js";
-import { ImageName, StateName } from "@src/enums.js";
-import ChartParser from "@src/core/chart/ChartParser.js";
 import { songDefinitions } from "@src/config/songs.js";
+import { CANVAS_HEIGHT, CANVAS_WIDTH, DEBUG_TOGGLE_KEY } from "@src/config.js";
+import ChartParser from "@src/core/chart/ChartParser.js";
+import { ImageName, StateName } from "@src/enums.js";
 import PlaySession from "@src/game/play/PlaySession.js";
 import {
 	renderScreenBackground,
@@ -301,7 +301,7 @@ export default class PlayState extends State {
 		}
 
 		context.save();
-		context.globalAlpha = 0.50;
+		context.globalAlpha = 0.5;
 		for (let lane = 0; lane < this.laneCount; lane++) {
 			context.fillStyle = LANE_COLORS[lane];
 			context.fillRect(
@@ -314,18 +314,12 @@ export default class PlayState extends State {
 		context.restore();
 
 		context.fillStyle = "#ffffff";
-		context.fillRect(
-			laneLeft,
-			TARGET_Y - 2,
-			LANE_WIDTH * this.laneCount,
-			4,
-		);
+		context.fillRect(laneLeft, TARGET_Y - 2, LANE_WIDTH * this.laneCount, 4);
 		for (const note of session.engine.notes) {
 			if (note.status !== "pending") continue;
 			const y =
 				TARGET_Y -
-				((note.strumTime - session.conductor.songPosition) /
-					NOTE_TRAVEL_TIME) *
+				((note.strumTime - session.conductor.songPosition) / NOTE_TRAVEL_TIME) *
 					(TARGET_Y - 45);
 			if (y < 45 || y > TARGET_Y + 25) continue;
 

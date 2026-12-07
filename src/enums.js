@@ -12,7 +12,7 @@ export const SongName = {
 	AloeLite: "aloe-lite",
 	TMYK: "tmyk",
 	Cicada: "cicada",
-	Witches: "witches"
+	Witches: "witches",
 };
 
 export const FontName = {};

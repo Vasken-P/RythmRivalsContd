@@ -17,7 +17,7 @@ export const songDefinitions = Object.freeze({
 		chartPath: "./assets/songs/Aloe Lite/notes.chart",
 		audioPath: "./assets/songs/Aloe Lite/good-kid-aloe-lite-8-bit.mp3",
 		difficulty: "EasySingle",
-		audioStartOffset: -.65,
+		audioStartOffset: -0.65,
 	}),
 	[SongName.TMYK]: Object.freeze({
 		name: "Tell Me You Know",
@@ -41,6 +41,6 @@ export const songDefinitions = Object.freeze({
 		chartPath: "./assets/songs/Witches/notes.chart",
 		audioPath: "./assets/songs/Witches/good-kid-witches-8-bit.mp3",
 		difficulty: "EasySingle",
-		audioStartOffset: -.6,
+		audioStartOffset: -0.6,
 	}),
 });

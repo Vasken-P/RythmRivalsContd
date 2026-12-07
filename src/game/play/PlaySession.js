@@ -3,16 +3,7 @@ import Conductor from "../../core/audio/Conductor.js";
 import { Note } from "../../core/chart/Note.js";
 import RhythmEngine from "../../core/engine/RhythmEngine.js";
 
-const LANES = [
-	"KeyQ",
-	"KeyW",
-	"KeyE",
-	"KeyR",
-	"KeyT",
-	"KeyY",
-	"KeyU",
-	"KeyI",
-];
+const LANES = ["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY", "KeyU", "KeyI"];
 const BPM = 120;
 const DURATION = 11;
 

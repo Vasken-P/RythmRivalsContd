@@ -111,12 +111,16 @@ test("negative audio delay starts audio immediately and waits before chart time"
 			return source;
 		},
 	};
-	const session = new PlaySession(canvas, { context }, {
-		notes: [new Note(0, 500), new Note(1, 0)],
-		audioBuffer: { duration: 2 },
-		audioStartDelay: -0.5,
-		timer,
-	});
+	const session = new PlaySession(
+		canvas,
+		{ context },
+		{
+			notes: [new Note(0, 500), new Note(1, 0)],
+			audioBuffer: { duration: 2 },
+			audioStartDelay: -0.5,
+			timer,
+		},
+	);
 
 	assert.equal(sources.length, 1);
 	assert.equal(session.clock.currentTime, 0);
@@ -173,12 +177,16 @@ test("pausing and disposing cancel the pending audio start", () => {
 		},
 	};
 	const timer = new Timer();
-	const session = new PlaySession(canvas, { context }, {
-		notes: [new Note(0, 2000)],
-		audioBuffer: { duration: 5 },
-		audioStartDelay: 2,
-		timer,
-	});
+	const session = new PlaySession(
+		canvas,
+		{ context },
+		{
+			notes: [new Note(0, 2000)],
+			audioBuffer: { duration: 5 },
+			audioStartDelay: 2,
+			timer,
+		},
+	);
 
 	context.currentTime = 1;
 	timer.update(1);
@@ -211,12 +219,16 @@ test("disposing a session cancels its pending audio start", () => {
 		},
 	};
 	const timer = new Timer();
-	const session = new PlaySession(canvas, { context }, {
-		notes: [new Note(0, 2000)],
-		audioBuffer: { duration: 5 },
-		audioStartDelay: 2,
-		timer,
-	});
+	const session = new PlaySession(
+		canvas,
+		{ context },
+		{
+			notes: [new Note(0, 2000)],
+			audioBuffer: { duration: 5 },
+			audioStartDelay: 2,
+			timer,
+		},
+	);
 
 	session.dispose();
 	timer.update(2);

@@ -1,7 +1,7 @@
 import Input from "../../../lib/Input.js";
 import TransitionManager from "../../../lib/TransitionManager.js";
-import { ImageName, SongName, StateName } from "../../enums.js";
 import { songDefinitions } from "../../config/songs.js";
+import { ImageName, SongName, StateName } from "../../enums.js";
 import { toggleFullscreen } from "./Fullscreen.js";
 import { renderScreenBackground, renderSunlight } from "./ScreenBackground.js";
 import { drawButton, drawHint, drawMenuPanel, drawText } from "./UiStyle.js";
@@ -161,20 +161,13 @@ export default class Menu {
 	/** @param {MenuPage | "start" | "instructions"} page Destination. @returns {void} */
 	go(page) {
 		if (page === "start") {
-			this.transitions.change(
-				StateName.Play,
-				"gameplay",
-				{
-					songId: SINGLEPLAYER_SONG_ID,
-				},
-			);
+			this.transitions.change(StateName.Play, "gameplay", {
+				songId: SINGLEPLAYER_SONG_ID,
+			});
 			return;
 		}
 		if (page === "instructions") {
-			this.transitions.change(
-				StateName.Instructions,
-				"forward",
-			);
+			this.transitions.change(StateName.Instructions, "forward");
 			return;
 		}
 		this.transitions.run(
