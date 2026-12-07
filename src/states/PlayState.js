@@ -57,7 +57,11 @@ function hasSongSelection(props) {
 	);
 }
 
-/** Runs a chart-driven rhythm session or the built-in timing demo. */
+/**
+ * Runs a chart-driven rhythm session or the built-in timing demo.
+ *
+ * @extends {State<unknown>}
+ */
 export default class PlayState extends State {
 	/** @type {PlaySession | null} */
 	session = null;
