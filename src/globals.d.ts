@@ -26,6 +26,54 @@ declare global {
 		height: number;
 	};
 
+	/** Raw chart file sections before parsing */
+	type ChartSections = {
+		[section: string]: string | undefined;
+		Song?: string;
+		SyncTrack?: string;
+		Events?: string;
+		EasySingle?: string;
+		MediumSingle?: string;
+		HardSingle?: string;
+		ExpertSingle?: string;
+	};
+
+	/** Song metadata from [Song] section */
+	type SongMetadata = {
+		readonly [key: string]: string | number | undefined;
+		readonly resolution: number;
+	};
+
+	/** Single entry in [SyncTrack] section */
+	type SyncTrackEntry = {
+		readonly tick: string;
+		readonly type: string;
+		readonly value: string;
+	};
+
+	/** Single entry in [Events] section */
+	type EventEntry = {
+		readonly tick: string;
+		readonly type: string;
+		readonly value: string;
+	};
+
+	/** Single note from difficulty section ([EasySingle], etc.) */
+	type NoteEntry = {
+		readonly tick: number;
+		readonly lane: number;
+		readonly duration: number;
+	};
+
+	/** Parsed chart data return value */
+	type ParsedChart = {
+		readonly notes: Note[];
+		readonly maxLane: number;
+		readonly metadata: SongMetadata;
+		readonly bpm: number;
+		readonly resolution: number;
+	};
+
 	// Uncomment if you load lib/Matter.js in index.html.
 	// // biome-ignore lint/suspicious/noExplicitAny: this copy of Matter ships without types.
 	// const Matter: any;

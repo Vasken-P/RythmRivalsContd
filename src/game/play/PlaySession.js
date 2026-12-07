@@ -1,11 +1,20 @@
 import AudioClock from "../../core/audio/AudioClock.js";
 import Conductor from "../../core/audio/Conductor.js";
-import { Note } from "../../core/chart/Chart.js";
+import { Note } from "../../core/chart/Note.js";
 import RhythmEngine from "../../core/engine/RhythmEngine.js";
 
-const LANES = ["KeyA", "KeyS", "KeyD", "KeyF"];
+const LANES = ["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY", "KeyU", "KeyI"];
 const BPM = 120;
 const DURATION = 11;
+
+/**
+ * @typedef {object} PlaySessionOptions
+ * @property {Note[]} [notes] Notes to use instead of the demo pattern.
+ * @property {number} [bpm] Song tempo.
+ * @property {AudioBuffer} [audioBuffer] Song audio to play instead of demo audio.
+ * @property {number} [audioStartDelay] Seconds from chart start until audio starts; negative values wait before the chart starts.
+ * @property {import("@lib/Timer.js").default} [timer] Timer used for delayed audio.
+ */
 
 /**
  * Creates a short original metronome track for the playable timing demo.
@@ -37,28 +46,124 @@ function createDemoAudio(context) {
 	return buffer;
 }
 
+/** A pausable chart timeline that can advance before the audio transport starts. */
+class ChartClock {
+	/** @param {BaseAudioContext} context Audio context used as the time source. */
+	constructor(context) {
+		this.context = context;
+		this.position = 0;
+		this.startedAt = context.currentTime;
+		this.paused = false;
+	}
+
+	/** @returns {number} Chart position in seconds. */
+	get currentTime() {
+		return this.paused
+			? this.position
+			: this.position + this.context.currentTime - this.startedAt;
+	}
+
+	/** @returns {void} Freeze chart time at its current position. */
+	pause() {
+		if (this.paused) return;
+		this.position = this.currentTime;
+		this.paused = true;
+	}
+
+	/** @returns {void} Resume chart time without including paused time. */
+	play() {
+		if (!this.paused) return;
+		this.startedAt = this.context.currentTime;
+		this.paused = false;
+	}
+}
+
 /** Coordinates the audio clock, keyboard events, and note judgement. */
 export default class PlaySession {
+	/** @type {TimerHandle | null} */
+	audioStartTimer = null;
+
+	/** @type {TimerHandle | null} */
+	chartStartTimer = null;
+
+	/** @type {boolean} */
+	audioStarted = false;
+
+	/** @type {boolean} */
+	chartStarted = false;
+
+	/** @type {boolean} */
+	disposed = false;
+
+	/** @type {number} */
+	audioStartRemaining = 0;
+
+	/** @type {number} */
+	chartStartRemaining = 0;
+
+	/** @type {number | null} */
+	audioStartDeadline = null;
+
+	/** @type {import("@lib/Timer.js").default | null} */
+	timer = null;
+
 	/**
 	 * @param {HTMLCanvasElement} canvas Focused game canvas.
 	 * @param {GainNode} output Audio output.
+	 * @param {PlaySessionOptions | ((paused: boolean) => void)} [options] Session data or legacy pause callback.
 	 * @param {(paused: boolean) => void} [onPauseChange] Synchronize presentation immediately.
 	 */
-	constructor(canvas, output, onPauseChange = () => {}) {
+	constructor(canvas, output, options = {}, onPauseChange = () => {}) {
+		if (typeof options === "function") {
+			onPauseChange = options;
+			options = {};
+		}
+
 		this.canvas = canvas;
 		this.onPauseChange = onPauseChange;
-		this.clock = new AudioClock(output, createDemoAudio(output.context));
-		this.conductor = new Conductor(this.clock, BPM);
-		this.engine = new RhythmEngine(
+		const audioBuffer = options.audioBuffer ?? createDemoAudio(output.context);
+		this.clock = new AudioClock(output, audioBuffer);
+		this.chartClock = new ChartClock(output.context);
+		this.conductor = new Conductor(this.chartClock, options.bpm ?? BPM);
+		const notes =
+			options.notes ??
 			Array.from(
 				{ length: 16 },
-				(_, index) => new Note(index % 4, 1500 + index * 500),
-			),
-			this.conductor.safeZoneOffset,
+				(_, index) => new Note(index % 8, 1500 + index * 500),
+			);
+
+		this.engine = new RhythmEngine(notes, this.conductor.safeZoneOffset);
+		this.lastNoteTime = notes.reduce(
+			(latest, note) => Math.max(latest, note.strumTime),
+			0,
 		);
 		this.paused = false;
+		this.timer = options.timer ?? null;
+		const audioStartDelay = options.audioStartDelay ?? 0;
+		this.audioStartRemaining = Math.max(0, audioStartDelay);
+		this.chartStartRemaining = Math.max(0, -audioStartDelay);
+		if (this.chartStartRemaining > 0) {
+			if (!this.timer) {
+				throw new Error("A timer is required to delay chart playback.");
+			}
+			this.chartClock.pause();
+			this.scheduleChartStart(this.chartStartRemaining);
+		} else {
+			this.chartClock.play();
+			this.chartStarted = true;
+		}
+		if (this.audioStartRemaining > 0) {
+			if (!this.timer) {
+				throw new Error("A timer is required to delay audio playback.");
+			}
+			this.scheduleAudioStart(this.audioStartRemaining);
+		} else {
+			this.startAudio();
+		}
 		/** @type {string} */
-		this.feedback = "Hit the notes at the line!";
+		this.feedback = this.chartStarted
+			? "Hit the notes at the line!"
+			: "Chart is starting...";
 		/** @param {KeyboardEvent} event Key press. */
 		this.onKeyDown = (event) => {
 			if (event.repeat) return;
@@ -81,6 +186,7 @@ export default class PlaySession {
 			if (
 				lane < 0 ||
 				this.paused ||
+				!this.chartStarted ||
 				this.done ||
 				output.context.state !== "running"
 			)
@@ -94,25 +200,108 @@ export default class PlaySession {
 		};
 		canvas.addEventListener("keydown", this.onKeyDown);
 		canvas.addEventListener("blur", this.onBlur);
+	}
+
+	/**
+	 * Schedule the audio to begin after the chart's pre-roll.
+	 * @param {number} delay Seconds until audio playback begins.
+	 * @returns {void}
+	 */
+	scheduleAudioStart(delay) {
+		if (delay <= 0) {
+			this.startAudio();
+			return;
+		}
+		if (!this.timer) {
+			throw new Error("A timer is required to delay audio playback.");
+		}
+		this.audioStartDeadline = this.chartClock.currentTime + delay;
+		this.audioStartTimer = this.timer.after(delay, () => this.startAudio());
+	}
+
+	/** @returns {void} Start the song once the chart reaches its first note. */
+	startAudio() {
+		this.audioStartTimer = null;
+		if (this.disposed || this.paused || this.audioStarted) return;
 		this.clock.play();
+		this.audioStarted = true;
+		this.audioStartRemaining = 0;
+		this.audioStartDeadline = null;
+		this.feedback = "Hit the notes at the line!";
+	}
+
+	/**
+	 * Schedule the chart clock to begin after its pre-roll.
+	 * @param {number} delay Seconds until the chart starts.
+	 * @returns {void}
+	 */
+	scheduleChartStart(delay) {
+		if (delay <= 0) {
+			this.startChart();
+			return;
+		}
+		if (!this.timer) {
+			throw new Error("A timer is required to delay chart playback.");
+		}
+		this.chartStartTimer = this.timer.after(delay, () => this.startChart());
+	}
+
+	/** @returns {void} Start the chart timeline. */
+	startChart() {
+		this.chartStartTimer = null;
+		if (this.disposed || this.paused || this.chartStarted) return;
+		this.chartClock.play();
+		this.chartStarted = true;
+		this.chartStartRemaining = 0;
+		this.feedback = "Hit the notes at the line!";
 	}
 
 	/** @returns {boolean} Whether playback has finished. */
 	get done() {
-		return this.clock.currentTime >= this.clock.buffer.duration;
+		return (
+			this.chartStarted &&
+			this.clock.currentTime >= this.clock.buffer.duration &&
+			this.conductor.songPosition >=
+				this.lastNoteTime + this.conductor.safeZoneOffset
+		);
 	}
 
 	/** @returns {void} Freeze or resume both song and gameplay. */
 	togglePause() {
 		if (this.done) return;
 		this.paused = !this.paused;
-		if (this.paused) this.clock.pause();
-		else this.clock.play();
+		if (this.paused) {
+			this.chartClock.pause();
+			if (this.audioStarted) this.clock.pause();
+			if (this.chartStartTimer) {
+				this.chartStartRemaining = Math.max(
+					0,
+					this.chartStartRemaining - this.chartStartTimer.totalTime,
+				);
+				this.chartStartTimer.cancel();
+				this.chartStartTimer = null;
+			}
+			if (this.audioStartTimer) {
+				this.audioStartTimer.cancel();
+				this.audioStartTimer = null;
+				this.audioStartRemaining = Math.max(
+					0,
+					(this.audioStartDeadline ?? this.chartClock.currentTime) -
+						this.chartClock.currentTime,
+				);
+				this.audioStartDeadline = null;
+			}
+		} else {
+			if (this.chartStarted) this.chartClock.play();
+			else this.scheduleChartStart(this.chartStartRemaining);
+			if (this.audioStarted) this.clock.play();
+			else this.scheduleAudioStart(this.audioStartRemaining);
+		}
 		this.onPauseChange(this.paused);
 	}
 
 	/**
-	 * Advance misses using audio time, never accumulated frame delta.
+	 * Advance misses using the chart clock, never accumulated frame delta.
 	 * @returns {void}
 	 */
 	update() {
@@ -121,6 +310,12 @@ export default class PlaySession {
 
 	/** @returns {void} Remove session listeners and stop playback. */
 	dispose() {
+		this.disposed = true;
+		this.audioStartTimer?.cancel();
+		this.chartStartTimer?.cancel();
+		this.audioStartTimer = null;
+		this.chartStartTimer = null;
+		this.chartClock.pause();
 		this.canvas.removeEventListener("keydown", this.onKeyDown);
 		this.canvas.removeEventListener("blur", this.onBlur);
 		this.clock.pause();

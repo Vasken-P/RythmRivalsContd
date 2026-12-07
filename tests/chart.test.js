@@ -1,1 +1,66 @@
-// Future chart parser tests.
+// @ts-nocheck -- Node's built-in test modules are not included in the browser project's types.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import ChartParser from "../src/core/chart/ChartParser.js";
+import { Note } from "../src/core/chart/Note.js";
+
+const CHART = `[Song]
+{
+  Name = "Test Song"
+  Resolution = 192
+}
+[SyncTrack]
+{
+  0 = B 120000
+}
+[EasySingle]
+{
+  192 = N 2 96
+}`;
+
+test("chart parser converts note ticks and durations to audio milliseconds", () => {
+	const chart = ChartParser.parse(CHART, "EasySingle");
+	const [note] = chart.notes;
+
+	assert.equal(chart.bpm, 120);
+	assert.equal(chart.resolution, 192);
+	assert.equal(chart.metadata.Name, "Test Song");
+	assert.ok(note instanceof Note);
+	assert.equal(chart.maxLane, 2);
+	assert.equal(note.tick, 192);
+	assert.equal(note.lane, 2);
+	assert.equal(note.strumTime, 500);
+	assert.equal(note.duration, 250);
+});
+
+test("chart parser reports missing difficulties and unsupported lanes", () => {
+	assert.throws(
+		() => ChartParser.parse(CHART, "ExpertSingle"),
+		/selected difficulty section/,
+	);
+	const sixthLaneChart = ChartParser.parse(
+		CHART.replace("192 = N 2 96", "192 = N 5 96"),
+		"EasySingle",
+	);
+	assert.equal(sixthLaneChart.notes[0].lane, 5);
+	assert.equal(sixthLaneChart.maxLane, 5);
+	const seventhLaneChart = ChartParser.parse(
+		CHART.replace("192 = N 2 96", "192 = N 6 96"),
+		"EasySingle",
+	);
+	assert.equal(seventhLaneChart.notes[0].lane, 6);
+	const eighthLaneChart = ChartParser.parse(
+		CHART.replace("192 = N 2 96", "192 = N 7 96"),
+		"EasySingle",
+	);
+	assert.equal(eighthLaneChart.notes[0].lane, 7);
+	assert.equal(eighthLaneChart.maxLane, 7);
+	assert.throws(
+		() =>
+			ChartParser.parse(
+				CHART.replace("192 = N 2 96", "192 = N 8 96"),
+				"EasySingle",
+			),
+		/unsupported/,
+	);
+});

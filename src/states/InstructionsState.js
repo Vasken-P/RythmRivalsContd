@@ -64,8 +64,9 @@ export default class InstructionsState extends State {
 		renderSunlight(context, this.game.images, this.time);
 		drawMenuPanel(context);
 		drawText(context, "INSTRUCTIONS", 40, 65, 24, "#fff4d6");
-		drawText(context, "PRESS A S D F AT THE LINE.", 40, 145, 16, "#fff4d6");
-		drawText(context, "P OR ESC PAUSES.", 40, 175, 16, "#fff4d6");
+		drawText(context, "PRESS Q W E R T Y U I", 40, 145, 16, "#fff4d6");
+		drawText(context, "AT THE HIT LINE.", 40, 165, 16, "#fff4d6");
+		drawText(context, "P OR ESC PAUSES.", 40, 195, 16, "#fff4d6");
 		drawButton(
 			context,
 			"BACK",

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import Conductor from "../src/core/audio/Conductor.js";
-import { Note } from "../src/core/chart/Chart.js";
+import { Note } from "../src/core/chart/Note.js";
 import RhythmEngine from "../src/core/engine/RhythmEngine.js";
 
 test("conductor follows audio time, calibration and tempo changes", () => {

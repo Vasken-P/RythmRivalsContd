@@ -7,6 +7,14 @@ export const StateName = {
 	GameOver: "game-over",
 };
 
+/** Stable IDs for entries in the song catalog. */
+export const SongName = {
+	AloeLite: "aloe-lite",
+	TMYK: "tmyk",
+	Cicada: "cicada",
+	Witches: "witches",
+};
+
 export const FontName = {};
 
 export const ImageName = {
