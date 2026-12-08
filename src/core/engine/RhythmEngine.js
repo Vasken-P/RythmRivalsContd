@@ -193,6 +193,6 @@ export default class RhythmEngine {
 		if (note.optional) return;
 		this.combo = 0;
 		this.misses++;
-		this.health = Math.max(0, this.health - 10);
+		this.health = Math.max(0, this.health - 5);
 	}
 }

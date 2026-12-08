@@ -349,7 +349,7 @@ export default class Menu {
 			const lines =
 				this.page === "options"
 					? [
-							"LANES     A  S  D  F",
+							"LANES     Q W E R... I",
 							"PAUSE     P  /  ESC",
 							"REBINDING COMING SOON.",
 						]
