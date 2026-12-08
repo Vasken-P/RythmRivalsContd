@@ -61,6 +61,41 @@ test("input is judged at audio time and pause freezes the transport", () => {
 	assert.equal(session.engine.score, 1750);
 });
 
+test("lane key state follows press, release, and focus loss", () => {
+	const canvas = new EventTarget();
+	const context = {
+		currentTime: 0,
+		state: "running",
+		createBufferSource: () => ({
+			connect() {},
+			disconnect() {},
+			start() {},
+			stop() {},
+		}),
+	};
+	const session = new PlaySession(
+		canvas,
+		{ context },
+		{
+			notes: [new Note(0, 1000)],
+			audioBuffer: { duration: 5 },
+		},
+	);
+	const key = (type, code) => {
+		const event = new Event(type, { cancelable: true });
+		Object.assign(event, { code, repeat: false });
+		canvas.dispatchEvent(event);
+	};
+	key("keydown", "KeyQ");
+	assert.equal(session.heldLanes.has(0), true);
+	key("keyup", "KeyQ");
+	assert.equal(session.heldLanes.has(0), false);
+	key("keydown", "KeyQ");
+	canvas.dispatchEvent(new Event("blur"));
+	assert.equal(session.heldLanes.has(0), false);
+	session.dispose();
+});
+
 test("chart time advances before audio starts at the first note hit", () => {
 	const canvas = new EventTarget();
 	const sources = [];
@@ -233,4 +268,236 @@ test("disposing a session cancels its pending audio start", () => {
 	session.dispose();
 	timer.update(2);
 	assert.equal(sources.length, 0);
+});
+
+test("hold key releases and pause use chart time, including end of song", () => {
+	const canvas = new EventTarget();
+	const context = {
+		currentTime: 0,
+		state: "running",
+		createBufferSource: () => ({
+			connect() {},
+			disconnect() {},
+			start() {},
+			stop() {},
+		}),
+	};
+	const note = new Note(0, 1000, 2000);
+	const session = new PlaySession(
+		canvas,
+		{ context },
+		{ notes: [note], audioBuffer: { duration: 1 } },
+	);
+	const key = (type, code, shiftKey = false) => {
+		const event = new Event(type, { cancelable: true });
+		Object.assign(event, { code, repeat: false, shiftKey });
+		canvas.dispatchEvent(event);
+	};
+	context.currentTime = 1;
+	key("keydown", "KeyQ");
+	key("keydown", "KeyP");
+	key("keyup", "KeyQ");
+	context.currentTime = 4;
+	assert.equal(note.status, "holding");
+	key("keydown", "KeyQ");
+	key("keydown", "KeyP");
+	context.currentTime = 6;
+	assert.equal(session.done, false);
+	key("keyup", "KeyQ");
+	assert.equal(note.status, "hit");
+	context.currentTime = 6.3;
+	assert.equal(session.done, true);
+	session.dispose();
+});
+
+test("delayed key events use their timestamp and trigger feedback only on hits", () => {
+	const canvas = new EventTarget();
+	const context = {
+		currentTime: 0,
+		state: "running",
+		createBufferSource: () => ({
+			connect() {},
+			disconnect() {},
+			start() {},
+			stop() {},
+		}),
+	};
+	const hits = [];
+	const note = new Note(0, 1000);
+	const session = new PlaySession(
+		canvas,
+		{ context },
+		{
+			notes: [note],
+			audioBuffer: { duration: 5 },
+			onHit: (judgement) => hits.push(judgement),
+		},
+	);
+	context.currentTime = 1.2;
+	session.update();
+	assert.equal(note.status, "pending");
+	const event = new Event("keydown", { cancelable: true });
+	Object.assign(event, { code: "KeyQ", repeat: false, shiftKey: false });
+	Object.defineProperty(event, "timeStamp", { value: performance.now() - 90 });
+	canvas.dispatchEvent(event);
+	assert.equal(note.status, "hit");
+	assert.deepEqual(hits, ["good"]);
+	assert.equal(session.recentHits[0].judgement, "good");
+	const empty = new Event("keydown", { cancelable: true });
+	Object.assign(empty, { code: "KeyW", repeat: false, shiftKey: false });
+	canvas.dispatchEvent(empty);
+	assert.deepEqual(hits, ["good"]);
+	session.dispose();
+});
+
+test("a delayed release does not incorrectly hit sustain pieces after release", () => {
+	const canvas = new EventTarget();
+	const context = {
+		currentTime: 0,
+		state: "running",
+		createBufferSource: () => ({
+			connect() {},
+			disconnect() {},
+			start() {},
+			stop() {},
+		}),
+	};
+	const note = new Note(0, 1000, 200);
+	const session = new PlaySession(
+		canvas,
+		{ context },
+		{
+			notes: [note],
+			audioBuffer: { duration: 5 },
+		},
+	);
+	context.currentTime = 1;
+	const press = new Event("keydown", { cancelable: true });
+	Object.assign(press, { code: "KeyQ", repeat: false, shiftKey: false });
+	canvas.dispatchEvent(press);
+	context.currentTime = 1.2;
+	session.update();
+	assert.equal(note.status, "holding");
+	const release = new Event("keyup", { cancelable: true });
+	Object.assign(release, { code: "KeyQ" });
+	Object.defineProperty(release, "timeStamp", {
+		value: performance.now() - 90,
+	});
+	canvas.dispatchEvent(release);
+	context.currentTime = 1.5;
+	session.update();
+	assert.equal(note.status, "missed");
+	assert.equal(session.engine.misses, 1);
+	session.dispose();
+});
+
+test("releasing and re-pressing a hold can recover sustain pieces", () => {
+	const canvas = new EventTarget();
+	const context = {
+		currentTime: 0,
+		state: "running",
+		createBufferSource: () => ({
+			connect() {},
+			disconnect() {},
+			start() {},
+			stop() {},
+		}),
+	};
+	const notes = [new Note(0, 1000, 1000), new Note(0, 1800)];
+	const session = new PlaySession(
+		canvas,
+		{ context },
+		{
+			notes,
+			audioBuffer: { duration: 5 },
+		},
+	);
+	const key = (type) => {
+		const event = new Event(type, { cancelable: true });
+		Object.assign(event, { code: "KeyQ", repeat: false, shiftKey: false });
+		canvas.dispatchEvent(event);
+	};
+	context.currentTime = 1;
+	key("keydown");
+	context.currentTime = 1.1;
+	key("keyup");
+	context.currentTime = 1.2;
+	key("keydown");
+	assert.equal(notes[0].status, "holding");
+	context.currentTime = 1.76;
+	key("keyup");
+	assert.equal(notes[0].status, "holding");
+	context.currentTime = 1.8;
+	key("keydown");
+	assert.equal(notes[1].status, "hit");
+	context.currentTime = 1.99;
+	session.update();
+	assert.equal(notes[0].status, "hit");
+	assert.equal(session.engine.misses, 0);
+	assert.equal(session.engine.combo, 2);
+	session.dispose();
+});
+
+test("session applies octave shift and early release after pause", () => {
+	const canvas = new EventTarget();
+	const context = {
+		currentTime: 0,
+		state: "running",
+		createBufferSource: () => ({
+			connect() {},
+			disconnect() {},
+			start() {},
+			stop() {},
+		}),
+	};
+	const notes = [new Note(0, 1000, 1000, 1000, true)];
+	const session = new PlaySession(
+		canvas,
+		{ context },
+		{ notes, audioBuffer: { duration: 5 } },
+	);
+	const key = (type, code, shiftKey = false) => {
+		const event = new Event(type, { cancelable: true });
+		Object.assign(event, { code, repeat: false, shiftKey });
+		canvas.dispatchEvent(event);
+	};
+	context.currentTime = 1;
+	key("keydown", "KeyQ", true);
+	assert.equal(session.engine.score, 550);
+	key("keydown", "KeyP");
+	key("keyup", "KeyQ");
+	key("keydown", "KeyP");
+	context.currentTime = 1.6;
+	session.update();
+	assert.equal(session.engine.misses, 2);
+	assert.equal(session.engine.health, 80);
+	session.dispose();
+});
+
+test("missing notes exhausts health and ends the session", () => {
+	const canvas = new EventTarget();
+	const context = {
+		currentTime: 0,
+		state: "running",
+		createBufferSource: () => ({
+			connect() {},
+			disconnect() {},
+			start() {},
+			stop() {},
+		}),
+	};
+	const notes = Array.from(
+		{ length: 10 },
+		(_, index) => new Note(0, 1000 + index * 100),
+	);
+	const session = new PlaySession(
+		canvas,
+		{ context },
+		{ notes, audioBuffer: { duration: 30 } },
+	);
+	context.currentTime = 3;
+	session.update();
+	assert.equal(session.engine.health, 0);
+	assert.equal(session.done, true);
+	session.dispose();
 });

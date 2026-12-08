@@ -8,7 +8,7 @@ import { drawButton, drawHint, drawMenuPanel, drawText } from "./UiStyle.js";
 
 /** @typedef {"home" | "play" | "options" | "credits" | "exit"} MenuPage */
 
-const SINGLEPLAYER_SONG_ID = SongName.Witches;
+const SINGLEPLAYER_SONG_ID = SongName.AloeLite;
 const SINGLEPLAYER_SONG = songDefinitions[SINGLEPLAYER_SONG_ID];
 
 const MENU_KEYS = [

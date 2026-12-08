@@ -1,7 +1,9 @@
 # Rhythm Game Song Setup Guide
 
 ## Overview
+
 Your rhythm game uses a **chart-based system** where each song has:
+
 - **Audio file** (`.mp3`) - The music to play
 - **Chart files** (`.chart`) - Note patterns and timing for different difficulties
 - **Metadata** - Song info, BPM, timing offset
@@ -84,6 +86,7 @@ The `.chart` file contains timing and difficulty data. Here's the format:
 ```
 
 **Key Fields:**
+
 - `Offset` = Time delay (in ms) before notes appear. Use 0 if audio and chart are synced.
 - `Resolution` = Chart precision (192 = standard, higher = more precise)
 - `Difficulty` = 0 (easy) to 6 (expert)
@@ -91,9 +94,11 @@ The `.chart` file contains timing and difficulty data. Here's the format:
 - `[Easy]` = Note data section (can also be `[Medium]`, `[Hard]`, etc.)
 
 **Note Format:**
+
 ```
 <tick> = N <lane> <duration>
 ```
+
 - `<tick>` = Position in ticks (depends on BPM and Resolution)
 - `<lane>` = 0-3 (four playable lanes: A, S, D, F keys)
 - `<duration>` = How long the note holds (in ticks, usually 192 = one beat)
@@ -104,20 +109,20 @@ In `src/assets.js`, add your song to the registry:
 
 ```javascript
 export const songDefinitions = [
-  {
-    name: "aloe-lite",
-    path: "./assets/songs/Aloe Lite/",
-    difficulty: "easy",
-    chart: "vocals-easy.chart",
-    audio: "song.mp3",
-  },
-  {
-    name: "my-new-song",
-    path: "./assets/songs/My New Song/",
-    difficulty: "easy",
-    chart: "easy.chart",
-    audio: "song.mp3",
-  },
+	{
+		name: "aloe-lite",
+		path: "./assets/songs/Aloe Lite/",
+		difficulty: "easy",
+		chart: "vocals-easy.chart",
+		audio: "song.mp3",
+	},
+	{
+		name: "my-new-song",
+		path: "./assets/songs/My New Song/",
+		difficulty: "easy",
+		chart: "easy.chart",
+		audio: "song.mp3",
+	},
 ];
 ```
 
@@ -131,84 +136,88 @@ The `ChartParser` needs to parse your `.chart` files. Here's the basic structure
 import { Note } from "./Chart.js";
 
 export default class ChartParser {
-  /**
-   * Parses a .chart file and extracts note data
-   * @param {string} chartText Raw .chart file content
-   * @param {number} [sampleRate=48000] Audio context sample rate
-   * @returns {{ notes: Note[], metadata: Object }}
-   */
-  static parse(chartText, sampleRate = 48000) {
-    const sections = this.splitSections(chartText);
-    const metadata = this.parseSection(sections.Song);
-    const syncTrack = this.parseSection(sections.SyncTrack);
-    const easyChart = this.parseSection(sections.Easy);
-    
-    // Convert chart ticks to milliseconds
-    const notes = this.ticksToNotes(easyChart, syncTrack, metadata);
-    
-    return { notes, metadata, syncTrack };
-  }
+	/**
+	 * Parses a .chart file and extracts note data
+	 * @param {string} chartText Raw .chart file content
+	 * @param {number} [sampleRate=48000] Audio context sample rate
+	 * @returns {{ notes: Note[], metadata: Object }}
+	 */
+	static parse(chartText, sampleRate = 48000) {
+		const sections = this.splitSections(chartText);
+		const metadata = this.parseSection(sections.Song);
+		const syncTrack = this.parseSection(sections.SyncTrack);
+		const easyChart = this.parseSection(sections.Easy);
 
-  /**
-   * Splits .chart file into sections
-   * @private
-   */
-  static splitSections(text) {
-    const sections = {};
-    const regex = /\[(\w+)\]\s*\{([\s\S]*?)\}/g;
-    let match;
-    
-    while ((match = regex.exec(text)) !== null) {
-      sections[match[1]] = match[2];
-    }
-    
-    return sections;
-  }
+		// Convert chart ticks to milliseconds
+		const notes = this.ticksToNotes(easyChart, syncTrack, metadata);
 
-  /**
-   * Parses a section into key-value pairs
-   * @private
-   */
-  static parseSection(sectionText) {
-    const result = {};
-    if (!sectionText) return result;
-    
-    const lines = sectionText.split('\n');
-    for (const line of lines) {
-      const match = line.match(/(\d+)\s*=\s*([NE])\s+(\d+)\s+(\d+)?/);
-      if (match) {
-        const [, tick, type, val1, val2] = match;
-        if (!result[tick]) result[tick] = [];
-        result[tick].push({ type, val1: parseInt(val1), val2: val2 ? parseInt(val2) : 0 });
-      }
-    }
-    
-    return result;
-  }
+		return { notes, metadata, syncTrack };
+	}
 
-  /**
-   * Converts ticks to milliseconds using BPM and resolution
-   * @private
-   */
-  static ticksToNotes(chartData, syncTrack, metadata) {
-    const notes = [];
-    const resolution = parseInt(metadata.Resolution) || 192;
-    
-    // Get initial BPM (in millibpm)
-    const initialBpm = syncTrack[0]?.[0]?.val1 / 1000 || 120;
-    
-    for (const [tick, events] of Object.entries(chartData)) {
-      for (const event of events) {
-        if (event.type === 'N') {
-          // Convert tick to milliseconds
-          const ms = (parseInt(tick) / resolution) * (60000 / initialBpm);
-          notes.push(new Note(event.val1, ms));
-        }
-      }
-    }
-    
-    return notes.sort((a, b) => a.strumTime - b.strumTime);
-  }
+	/**
+	 * Splits .chart file into sections
+	 * @private
+	 */
+	static splitSections(text) {
+		const sections = {};
+		const regex = /\[(\w+)\]\s*\{([\s\S]*?)\}/g;
+		let match;
+
+		while ((match = regex.exec(text)) !== null) {
+			sections[match[1]] = match[2];
+		}
+
+		return sections;
+	}
+
+	/**
+	 * Parses a section into key-value pairs
+	 * @private
+	 */
+	static parseSection(sectionText) {
+		const result = {};
+		if (!sectionText) return result;
+
+		const lines = sectionText.split("\n");
+		for (const line of lines) {
+			const match = line.match(/(\d+)\s*=\s*([NE])\s+(\d+)\s+(\d+)?/);
+			if (match) {
+				const [, tick, type, val1, val2] = match;
+				if (!result[tick]) result[tick] = [];
+				result[tick].push({
+					type,
+					val1: parseInt(val1),
+					val2: val2 ? parseInt(val2) : 0,
+				});
+			}
+		}
+
+		return result;
+	}
+
+	/**
+	 * Converts ticks to milliseconds using BPM and resolution
+	 * @private
+	 */
+	static ticksToNotes(chartData, syncTrack, metadata) {
+		const notes = [];
+		const resolution = parseInt(metadata.Resolution) || 192;
+
+		// Get initial BPM (in millibpm)
+		const initialBpm = syncTrack[0]?.[0]?.val1 / 1000 || 120;
+
+		for (const [tick, events] of Object.entries(chartData)) {
+			for (const event of events) {
+				if (event.type === "N") {
+					// Convert tick to milliseconds
+					const ms = (parseInt(tick) / resolution) * (60000 / initialBpm);
+					notes.push(new Note(event.val1, ms));
+				}
+			}
+		}
+
+		return notes.sort((a, b) => a.strumTime - b.strumTime);
+	}
 }
 ```
 
@@ -218,48 +227,49 @@ Modify `src/game/play/PlaySession.js` to load actual songs:
 
 ```javascript
 export default class PlaySession {
-  /**
-   * @param {HTMLCanvasElement} canvas
-   * @param {GainNode} output
-   * @param {string} songName Song identifier from registry
-   * @param {Object} onPauseChange
-   */
-  static async loadSong(canvas, output, songName, onPauseChange = () => {}) {
-    const songDef = songDefinitions.find(s => s.name === songName);
-    if (!songDef) throw new Error(`Song not found: ${songName}`);
-    
-    // Fetch and parse chart
-    const chartResponse = await fetch(songDef.path + songDef.chart);
-    const chartText = await chartResponse.text();
-    const { notes, metadata } = ChartParser.parse(chartText);
-    
-    // Load audio
-    const audioResponse = await fetch(songDef.path + songDef.audio);
-    const audioBuffer = await output.context.decodeAudioData(
-      await audioResponse.arrayBuffer()
-    );
-    
-    // Create session
-    return new PlaySession(canvas, output, notes, audioBuffer, onPauseChange);
-  }
+	/**
+	 * @param {HTMLCanvasElement} canvas
+	 * @param {GainNode} output
+	 * @param {string} songName Song identifier from registry
+	 * @param {Object} onPauseChange
+	 */
+	static async loadSong(canvas, output, songName, onPauseChange = () => {}) {
+		const songDef = songDefinitions.find((s) => s.name === songName);
+		if (!songDef) throw new Error(`Song not found: ${songName}`);
 
-  constructor(canvas, output, notes, audioBuffer, onPauseChange = () => {}) {
-    this.canvas = canvas;
-    this.onPauseChange = onPauseChange;
-    this.clock = new AudioClock(output, audioBuffer);
-    this.conductor = new Conductor(this.clock, 120); // Extract BPM from chart
-    this.engine = new RhythmEngine(notes, this.conductor.safeZoneOffset);
-    this.paused = false;
-    this.feedback = "Hit the notes at the line!";
-    
-    // ... rest of constructor
-  }
+		// Fetch and parse chart
+		const chartResponse = await fetch(songDef.path + songDef.chart);
+		const chartText = await chartResponse.text();
+		const { notes, metadata } = ChartParser.parse(chartText);
+
+		// Load audio
+		const audioResponse = await fetch(songDef.path + songDef.audio);
+		const audioBuffer = await output.context.decodeAudioData(
+			await audioResponse.arrayBuffer(),
+		);
+
+		// Create session
+		return new PlaySession(canvas, output, notes, audioBuffer, onPauseChange);
+	}
+
+	constructor(canvas, output, notes, audioBuffer, onPauseChange = () => {}) {
+		this.canvas = canvas;
+		this.onPauseChange = onPauseChange;
+		this.clock = new AudioClock(output, audioBuffer);
+		this.conductor = new Conductor(this.clock, 120); // Extract BPM from chart
+		this.engine = new RhythmEngine(notes, this.conductor.safeZoneOffset);
+		this.paused = false;
+		this.feedback = "Hit the notes at the line!";
+
+		// ... rest of constructor
+	}
 }
 ```
 
 ## Example: Complete Setup
 
 ### File Structure:
+
 ```
 assets/songs/
   My Song/
@@ -268,6 +278,7 @@ assets/songs/
 ```
 
 ### My Song/easy.chart:
+
 ```ini
 [Song]
 {
@@ -307,53 +318,55 @@ assets/songs/
 ```
 
 ### src/assets.js:
+
 ```javascript
 export const songDefinitions = [
-  {
-    name: "my-song",
-    path: "./assets/songs/My Song/",
-    difficulty: "easy",
-    chart: "easy.chart",
-    audio: "song.mp3",
-  },
+	{
+		name: "my-song",
+		path: "./assets/songs/My Song/",
+		difficulty: "easy",
+		chart: "easy.chart",
+		audio: "song.mp3",
+	},
 ];
 ```
 
 ### Usage in a State:
+
 ```javascript
 import PlaySession from "./PlaySession.js";
 
 export default class PlayState extends State {
-  async enter() {
-    const session = await PlaySession.loadSong(
-      this.game.canvas,
-      this.game.sounds.getOutput(),
-      "my-song"
-    );
-    this.session = session;
-  }
+	async enter() {
+		const session = await PlaySession.loadSong(
+			this.game.canvas,
+			this.game.sounds.getOutput(),
+			"my-song",
+		);
+		this.session = session;
+	}
 
-  update() {
-    this.session?.update();
-  }
+	update() {
+		this.session?.update();
+	}
 
-  dispose() {
-    this.session?.dispose();
-  }
+	dispose() {
+		this.session?.dispose();
+	}
 }
 ```
 
 ## Key Differences from Original Setup
 
-| Aspect | Background Music | Rhythm Game Songs |
-|--------|------------------|-------------------|
-| **Storage** | `assets/songs/filename.mp3` | `assets/songs/SongName/song.mp3` |
-| **Audio Format** | .mp3, .ogg, .wav | Usually .mp3 or .ogg |
-| **Chart Files** | None | `.chart` files (`.easy.chart`, `.hard.chart`, etc.) |
-| **Registration** | `soundDefinitions` in assets.js | `songDefinitions` in assets.js |
-| **Loading** | `music.play("name")` | `PlaySession.loadSong("name")` |
-| **Parsing** | Web Audio API (built-in) | Custom `ChartParser` |
-| **Timing** | Audio loop points | Chart tick → milliseconds |
+| Aspect           | Background Music                | Rhythm Game Songs                                   |
+| ---------------- | ------------------------------- | --------------------------------------------------- |
+| **Storage**      | `assets/songs/filename.mp3`     | `assets/songs/SongName/song.mp3`                    |
+| **Audio Format** | .mp3, .ogg, .wav                | Usually .mp3 or .ogg                                |
+| **Chart Files**  | None                            | `.chart` files (`.easy.chart`, `.hard.chart`, etc.) |
+| **Registration** | `soundDefinitions` in assets.js | `songDefinitions` in assets.js                      |
+| **Loading**      | `music.play("name")`            | `PlaySession.loadSong("name")`                      |
+| **Parsing**      | Web Audio API (built-in)        | Custom `ChartParser`                                |
+| **Timing**       | Audio loop points               | Chart tick → milliseconds                           |
 
 ## Tips
 

@@ -107,7 +107,17 @@ const ChartParser = {
 
 		/** @type {NoteEntry[]} */
 		const notes = [];
+		/** @type {{tick: number, lane: number}[]} */
+		const octaveMarkers = [];
 		for (const line of sectionText.split(/\r?\n/)) {
+			const marker = line.match(/^\s*(\d+)\s*=\s*E\s+"octave\s+(\d+)"\s*$/);
+			if (marker) {
+				octaveMarkers.push({
+					tick: Number(marker[1]),
+					lane: Number(marker[2]),
+				});
+				continue;
+			}
 			const match = line.match(/^\s*(\d+)\s*=\s*N\s+(\d+)\s+(\d+)\s*$/);
 			if (!match) continue;
 
@@ -120,9 +130,21 @@ const ChartParser = {
 					`Chart lane ${lane} is unsupported; this game supports lanes 0-7.`,
 				);
 			}
-			notes.push({ tick, lane, duration });
+			notes.push({ tick, lane, duration, octave: false });
 		}
 
+		for (const marker of octaveMarkers) {
+			const matching = notes.filter(
+				(note) => note.tick === marker.tick && note.lane === marker.lane,
+			);
+			if (matching.length !== 1 || matching[0].octave) {
+				throw new Error(
+					`Octave marker at tick ${marker.tick}, lane ${marker.lane} must match exactly one unmarked note.`,
+				);
+			}
+			const index = notes.indexOf(matching[0]);
+			notes[index] = { ...matching[0], octave: true };
+		}
 		return notes;
 	},
 
@@ -138,12 +160,13 @@ const ChartParser = {
 
 		return chartNotes
 			.map(
-				({ tick, lane, duration }) =>
+				({ tick, lane, duration, octave }) =>
 					new Note(
 						lane,
 						tick * millisecondsPerTick,
 						duration * millisecondsPerTick,
 						tick,
+						octave,
 					),
 			)
 			.sort((first, second) => first.strumTime - second.strumTime);

@@ -32,7 +32,7 @@ loader, song assets, and the remaining contract features are still planned.
 - [ ] Parse and validate chart files; show a useful error when data is invalid.
 - [ ] Add a sample chart and appropriately licensed or original audio.
 - [ ] Verify parsing and invalid-data cases with unit tests; adding another
-  song must not require changing gameplay logic.
+      song must not require changing gameplay logic.
 
 ### Issue 02: Build the audio clock
 
@@ -53,9 +53,9 @@ loader, song assets, and the remaining contract features are still planned.
 **Likely files:** `src/core/input/`, `src/game/play/`
 
 - [ ] Define configurable lane bindings and capture presses and releases
-  with song timestamps.
+      with song timestamps.
 - [ ] Verify rapid presses, simultaneous lanes, and held keys are handled
-  without relying on frame duration.
+      without relying on frame duration.
 
 ### Issue 04: Implement hit detection and scoring
 
@@ -76,10 +76,10 @@ loader, song assets, and the remaining contract features are still planned.
 **Likely files:** `src/game/play/`, `src/game/highway/`, `src/states/`
 
 - [ ] Connect audio, chart, input, scoring, and a four-lane highway to the
-  existing state machine.
+      existing state machine.
 - [ ] Position notes from audio playback time, not accumulated frame delta.
 - [ ] Verify a player can hit and miss notes through a complete sample song,
-  including at different frame rates.
+      including at different frame rates.
 
 **Checkpoint:** The sample song plays end to end; parsing and engine tests pass.
 
@@ -93,10 +93,10 @@ loader, song assets, and the remaining contract features are still planned.
 **Likely files:** `src/game/ui/`, `src/states/`, `src/main.js`
 
 - [ ] Connect title, instructions, song select, play, and results using the
-  transitions in the README state diagram.
+      transitions in the README state diagram.
 - [ ] Explain controls, health, scoring, and special notes in instructions.
 - [ ] Manually exercise every transition, including returning to title and
-  playing again.
+      playing again.
 
 ### Issue 07: Add difficulty and lane controls
 
@@ -106,7 +106,7 @@ loader, song assets, and the remaining contract features are still planned.
 **Likely files:** `src/core/input/`, `src/game/highway/`, `src/game/ui/`
 
 - [ ] Allow selection of standard (four note lanes and two optional percussion
-  keys) or hard (seven note lanes and two optional percussion keys).
+      keys) or hard (seven note lanes and two optional percussion keys).
 - [ ] Verify each displayed lane responds to its matching key in both modes.
 
 ### Issue 08: Create note types and special notes
@@ -119,7 +119,7 @@ loader, song assets, and the remaining contract features are still planned.
 - [ ] Create a base note and at least two subclasses with distinct behavior.
 - [ ] Require held notes to stay pressed until their end.
 - [ ] Award octave-up bonuses for Shift plus the matching lane; apply health
-  loss when an octave note is missed.
+      loss when an octave note is missed.
 - [ ] Test successful and failed holds and octave notes.
 
 ### Issue 09: Save and display high scores
@@ -150,7 +150,7 @@ loader, song assets, and the remaining contract features are still planned.
 **Likely files:** `src/game/highway/`, `src/game/ui/`, `src/assets.js`, `assets/`
 
 - [ ] Show score, health, star gauge, and the current objective; use a
-  separate title font.
+      separate title font.
 - [ ] Add UI and gameplay sound effects for at least three actions.
 - [ ] Verify assets are credited and permitted for the planned itch.io release.
 
@@ -203,11 +203,11 @@ from start to results.
 **Likely files:** `src/`, `tests/`, `src/globals.d.ts`
 
 - [ ] Document every function and class with JSDoc; put shared typedefs in
-  `src/globals.d.ts`.
+      `src/globals.d.ts`.
 - [ ] Run the test suite and the same Biome and CheckJS commands as the
-  [Checks workflow](../.github/workflows/checks.yml).
+      [Checks workflow](../.github/workflows/checks.yml).
 - [ ] Verify the itch.io build includes song assets and works without the
-  development server.
+      development server.
 
 ### Issue 16: Playtest and ship
 
@@ -217,11 +217,11 @@ from start to results.
 **Likely files:** `README.md`, game and assets as needed
 
 - [ ] Push the slice tag before class on December 8, as the README specifies.
-  The slice is an earlier milestone and does not depend on full completion.
+      The slice is an earlier milestone and does not depend on full completion.
 - [ ] Record playtest feedback, amend the contract, and update the README by
-  December 11.
+      December 11.
 - [ ] Complete the final evidence, record the video, credit assets, and
-  upload the itch.io build by December 17.
+      upload the itch.io build by December 17.
 
 ## Decisions to make during implementation
 

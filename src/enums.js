@@ -18,6 +18,22 @@ export const SongName = {
 export const FontName = {};
 
 export const ImageName = {
+	MusicNoteBlue: "music-note-blue",
+	MusicNoteBrown: "music-note-brown",
+	MusicNoteCharcoal: "music-note-charcoal",
+	MusicNoteForest: "music-note-forest",
+	MusicNoteLavender: "music-note-lavender",
+	MusicNoteMaroon: "music-note-maroon",
+	MusicNoteNavy: "music-note-navy",
+	MusicNoteSlate: "music-note-slate",
+	MusicNoteBlueDisabled: "music-note-blue-disabled",
+	MusicNoteBrownDisabled: "music-note-brown-disabled",
+	MusicNoteCharcoalDisabled: "music-note-charcoal-disabled",
+	MusicNoteForestDisabled: "music-note-forest-disabled",
+	MusicNoteLavenderDisabled: "music-note-lavender-disabled",
+	MusicNoteMaroonDisabled: "music-note-maroon-disabled",
+	MusicNoteNavyDisabled: "music-note-navy-disabled",
+	MusicNoteSlateDisabled: "music-note-slate-disabled",
 	Menu: "menu-background",
 	Multiplayer: "multiplayer-background",
 	Options: "options-background",
