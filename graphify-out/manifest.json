@@ -1,0 +1,581 @@
+{
+  ".github/workflows/checks.yml": {
+    "mtime": 1796135982.3942144,
+    "seen": 1796692102.4827683,
+    "ast_hash": "38a78c75817049b53bbefc24e1811e63",
+    "semantic_hash": "38a78c75817049b53bbefc24e1811e63"
+  },
+  ".github/workflows/itch-build.yml": {
+    "mtime": 1796135982.3942144,
+    "seen": 1796692102.4837697,
+    "ast_hash": "63f07fe80add758c7603b3280904555a",
+    "semantic_hash": "63f07fe80add758c7603b3280904555a"
+  },
+  ".history/mcp_20261201100432.json": {
+    "mtime": 1796137645.2989023,
+    "seen": 1796692102.4837697,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "ast_empty": true
+  },
+  ".history/mcp_20261201100725.json": {
+    "mtime": 1796137645.5043669,
+    "seen": 1796692102.4837697,
+    "ast_hash": "785bbbfd87211ea000b379fc8f3dff2d",
+    "semantic_hash": "785bbbfd87211ea000b379fc8f3dff2d",
+    "ast_empty": true
+  },
+  ".history/mcp_20261201100731.json": {
+    "mtime": 1796137651.3172002,
+    "seen": 1796692102.4837697,
+    "ast_hash": "1b08dc52092de2705bdb6b429f7fc5d2",
+    "semantic_hash": "1b08dc52092de2705bdb6b429f7fc5d2",
+    "ast_empty": true
+  },
+  ".history/mcp_20261201100800.json": {
+    "mtime": 1796137680.9313788,
+    "seen": 1796692102.4837697,
+    "ast_hash": "123a767870363b35506f02811d10f8b5",
+    "semantic_hash": "123a767870363b35506f02811d10f8b5",
+    "ast_empty": true
+  },
+  ".history/mcp_20261201103321.json": {
+    "mtime": 1796139201.4923568,
+    "seen": 1796692102.4837697,
+    "ast_hash": "2bee94eab6a146a01057eb5c32133a53",
+    "semantic_hash": "2bee94eab6a146a01057eb5c32133a53",
+    "ast_empty": true
+  },
+  ".vscode/settings.json": {
+    "mtime": 1796398793.8158488,
+    "seen": 1796692102.4837697,
+    "ast_hash": "af689b3035e787662e3c5d3132da79d8",
+    "semantic_hash": "af689b3035e787662e3c5d3132da79d8",
+    "ast_empty": true
+  },
+  "assets/songs/Aloe Lite/AloeLite-easyChart.json": {
+    "mtime": 1796609000.4460478,
+    "seen": 1796692102.4837697,
+    "ast_hash": "85bd268431769829ae2e3d23d0e0bb64",
+    "semantic_hash": "85bd268431769829ae2e3d23d0e0bb64",
+    "ast_empty": true
+  },
+  "assets/songs/example-song/chart.json": {
+    "mtime": 1796140142.3737912,
+    "seen": 1796692102.4837697,
+    "ast_hash": "8a80554c91d9fca8acb82f023de02f11",
+    "semantic_hash": "8a80554c91d9fca8acb82f023de02f11",
+    "ast_empty": true
+  },
+  "assets/songs/example-song/metadata.json": {
+    "mtime": 1796140142.3737912,
+    "seen": 1796692102.4837697,
+    "ast_hash": "8a80554c91d9fca8acb82f023de02f11",
+    "semantic_hash": "8a80554c91d9fca8acb82f023de02f11",
+    "ast_empty": true
+  },
+  "biome.json": {
+    "mtime": 1796398315.5560505,
+    "seen": 1796692102.4837697,
+    "ast_hash": "00ac4eba133f85d8eb5132f53bf811cc",
+    "semantic_hash": "00ac4eba133f85d8eb5132f53bf811cc"
+  },
+  "jsconfig.json": {
+    "mtime": 1796398315.5560505,
+    "seen": 1796692102.4837697,
+    "ast_hash": "c4b4b2c89f58baa014e2a22c1bec776e",
+    "semantic_hash": "c4b4b2c89f58baa014e2a22c1bec776e"
+  },
+  "lib/Animation.js": {
+    "mtime": 1796398793.816855,
+    "seen": 1796692102.4847696,
+    "ast_hash": "6522cfcf484c440d4e3b4f4a5b5c0e71",
+    "semantic_hash": "6522cfcf484c440d4e3b4f4a5b5c0e71"
+  },
+  "lib/Canvas.js": {
+    "mtime": 1796608997.9433374,
+    "seen": 1796692102.4847696,
+    "ast_hash": "5593790ce8470bc65f1dd344179a5627",
+    "semantic_hash": "5593790ce8470bc65f1dd344179a5627"
+  },
+  "lib/Collision.js": {
+    "mtime": 1796398793.8176894,
+    "seen": 1796692102.4847696,
+    "ast_hash": "608456bb3ba3f296946eb1a47b7a6f02",
+    "semantic_hash": "608456bb3ba3f296946eb1a47b7a6f02"
+  },
+  "lib/Debug.js": {
+    "mtime": 1796398793.816855,
+    "seen": 1796692102.4847696,
+    "ast_hash": "4e8b71f04ee4c5d01db74f9d36b7bbec",
+    "semantic_hash": "4e8b71f04ee4c5d01db74f9d36b7bbec"
+  },
+  "lib/Easing.js": {
+    "mtime": 1796398793.8176894,
+    "seen": 1796692102.4847696,
+    "ast_hash": "5959ad0753247d392d4085c949b78e86",
+    "semantic_hash": "5959ad0753247d392d4085c949b78e86"
+  },
+  "lib/Fonts.js": {
+    "mtime": 1796398793.8176894,
+    "seen": 1796692102.4862769,
+    "ast_hash": "2555f30a90ad58252dbf9207d5ace04e",
+    "semantic_hash": "2555f30a90ad58252dbf9207d5ace04e"
+  },
+  "lib/Game.js": {
+    "mtime": 1796569988.8982155,
+    "seen": 1796692102.4862769,
+    "ast_hash": "ff08688592526f4cc6620596b33bcfdc",
+    "semantic_hash": "ff08688592526f4cc6620596b33bcfdc"
+  },
+  "lib/Graphic.js": {
+    "mtime": 1796398793.8186934,
+    "seen": 1796692102.4862769,
+    "ast_hash": "70f7fc0aa3663f6262f2c89bd294dca3",
+    "semantic_hash": "70f7fc0aa3663f6262f2c89bd294dca3"
+  },
+  "lib/Images.js": {
+    "mtime": 1796398793.8186934,
+    "seen": 1796692102.4872837,
+    "ast_hash": "15911f3223836e2133bb978df56cd7b0",
+    "semantic_hash": "15911f3223836e2133bb978df56cd7b0"
+  },
+  "lib/Input.js": {
+    "mtime": 1796569988.9012165,
+    "seen": 1796692102.487789,
+    "ast_hash": "a87075ae46eaba7bfd16b1d74821faa0",
+    "semantic_hash": "a87075ae46eaba7bfd16b1d74821faa0"
+  },
+  "lib/Matter.js": {
+    "mtime": 1796135982.4809358,
+    "seen": 1796692102.487789,
+    "ast_hash": "3fe407d50b938556f7f3bed5ddff717f",
+    "semantic_hash": "3fe407d50b938556f7f3bed5ddff717f"
+  },
+  "lib/Music.js": {
+    "mtime": 1796398793.8196993,
+    "seen": 1796692102.488798,
+    "ast_hash": "d02b02daba87792923a597eb0646a050",
+    "semantic_hash": "d02b02daba87792923a597eb0646a050"
+  },
+  "lib/OverlayState.js": {
+    "mtime": 1796398793.8186934,
+    "seen": 1796692102.488798,
+    "ast_hash": "66bb6ae74876aa00b8f9364660bd543e",
+    "semantic_hash": "66bb6ae74876aa00b8f9364660bd543e"
+  },
+  "lib/Particle.js": {
+    "mtime": 1796398793.8196993,
+    "seen": 1796692102.488798,
+    "ast_hash": "52fdb79783484ff81b3d6ee43a9883a6",
+    "semantic_hash": "52fdb79783484ff81b3d6ee43a9883a6"
+  },
+  "lib/ParticleSystem.js": {
+    "mtime": 1796398793.8206992,
+    "seen": 1796692102.488798,
+    "ast_hash": "afea62099861cd54ea04b66f1919c49a",
+    "semantic_hash": "afea62099861cd54ea04b66f1919c49a"
+  },
+  "lib/Random.js": {
+    "mtime": 1796398793.823205,
+    "seen": 1796692102.488798,
+    "ast_hash": "d9731542d67426463ba4d35167fbeb26",
+    "semantic_hash": "d9731542d67426463ba4d35167fbeb26"
+  },
+  "lib/ScreenShake.js": {
+    "mtime": 1796398793.823205,
+    "seen": 1796692102.4903052,
+    "ast_hash": "c9c55031caf568a1ce73d1b682669f5e",
+    "semantic_hash": "c9c55031caf568a1ce73d1b682669f5e"
+  },
+  "lib/Sounds.js": {
+    "mtime": 1796398793.823205,
+    "seen": 1796692102.4903052,
+    "ast_hash": "b2f211cb6f6afdf76327217d2b36bf89",
+    "semantic_hash": "b2f211cb6f6afdf76327217d2b36bf89"
+  },
+  "lib/Sprite.js": {
+    "mtime": 1796398793.825216,
+    "seen": 1796692102.4903052,
+    "ast_hash": "455906fbd0579069a813aabcb95897df",
+    "semantic_hash": "455906fbd0579069a813aabcb95897df"
+  },
+  "lib/State.js": {
+    "mtime": 1796398793.8262174,
+    "seen": 1796692102.4903052,
+    "ast_hash": "ed600981abf967b26f36675f79b82b33",
+    "semantic_hash": "ed600981abf967b26f36675f79b82b33"
+  },
+  "lib/StateMachine.js": {
+    "mtime": 1796398793.825216,
+    "seen": 1796692102.4903052,
+    "ast_hash": "68f95a7619531ce8e0230c4b7e537a94",
+    "semantic_hash": "68f95a7619531ce8e0230c4b7e537a94"
+  },
+  "lib/StateStack.js": {
+    "mtime": 1796398793.8272166,
+    "seen": 1796692102.4903052,
+    "ast_hash": "0069cd38d729a4654df95b7bae62acb6",
+    "semantic_hash": "0069cd38d729a4654df95b7bae62acb6"
+  },
+  "lib/Timer.js": {
+    "mtime": 1796398793.8272166,
+    "seen": 1796692102.4918132,
+    "ast_hash": "1d9b0b31be11310baf6f718621b62f6b",
+    "semantic_hash": "1d9b0b31be11310baf6f718621b62f6b"
+  },
+  "lib/TransitionManager.js": {
+    "mtime": 1796569988.9022183,
+    "seen": 1796692102.4918132,
+    "ast_hash": "4c418bf7ef987a548165c9a0613a5416",
+    "semantic_hash": "4c418bf7ef987a548165c9a0613a5416"
+  },
+  "lib/Vector.js": {
+    "mtime": 1796398793.8272166,
+    "seen": 1796692102.4918132,
+    "ast_hash": "8665d7d7df1428976cb08d5d0a79d8a0",
+    "semantic_hash": "8665d7d7df1428976cb08d5d0a79d8a0"
+  },
+  "lib/globals.d.ts": {
+    "mtime": 1796609002.2535012,
+    "seen": 1796692102.4928193,
+    "ast_hash": "10fb593dd2c3d0771c5301741375ac15",
+    "semantic_hash": "10fb593dd2c3d0771c5301741375ac15"
+  },
+  "src/assets.js": {
+    "mtime": 1796689966.2508557,
+    "seen": 1796692102.4928193,
+    "ast_hash": "45a72b0e6a6797b18d76c7f872b156a8",
+    "semantic_hash": "45a72b0e6a6797b18d76c7f872b156a8"
+  },
+  "src/config.js": {
+    "mtime": 1796569988.9082172,
+    "seen": 1796692102.4928193,
+    "ast_hash": "f644fe936473c4483c30c20aa688afbe",
+    "semantic_hash": "f644fe936473c4483c30c20aa688afbe"
+  },
+  "src/config/songs.js": {
+    "mtime": 1796690763.6134129,
+    "seen": 1796692102.4928193,
+    "ast_hash": "533ab1793d468c107014444e971813b0",
+    "semantic_hash": "533ab1793d468c107014444e971813b0"
+  },
+  "src/core/audio/AudioClock.js": {
+    "mtime": 1796245072.0727384,
+    "seen": 1796692102.49382,
+    "ast_hash": "ad5da010e8bc0059903942c24d00543d",
+    "semantic_hash": "ad5da010e8bc0059903942c24d00543d"
+  },
+  "src/core/audio/Conductor.js": {
+    "mtime": 1796245072.0727384,
+    "seen": 1796692102.49382,
+    "ast_hash": "e1bd831dc000f8c55bcf9d30b4d6c796",
+    "semantic_hash": "e1bd831dc000f8c55bcf9d30b4d6c796"
+  },
+  "src/core/audio/HitSound.js": {
+    "mtime": 1796689483.1170688,
+    "seen": 1796692102.49382,
+    "ast_hash": "3587db4f83788913425f7a559ac8ed20",
+    "semantic_hash": "3587db4f83788913425f7a559ac8ed20"
+  },
+  "src/core/chart/ChartParser.js": {
+    "mtime": 1796685651.001534,
+    "seen": 1796692102.4948218,
+    "ast_hash": "1fb5c417347eab21f061786f833c1ab5",
+    "semantic_hash": "1fb5c417347eab21f061786f833c1ab5"
+  },
+  "src/core/chart/Note.js": {
+    "mtime": 1796689405.5264182,
+    "seen": 1796692102.4948218,
+    "ast_hash": "e2cc07fd53e0c7edc72f08cb6454342c",
+    "semantic_hash": "e2cc07fd53e0c7edc72f08cb6454342c"
+  },
+  "src/core/chart/OptionalNotes.js": {
+    "mtime": 1796689483.1160629,
+    "seen": 1796692102.4948218,
+    "ast_hash": "09343dee9b1e41d35b6d80bb28d3edb9",
+    "semantic_hash": "09343dee9b1e41d35b6d80bb28d3edb9"
+  },
+  "src/core/engine/RhythmEngine.js": {
+    "mtime": 1796691842.2557313,
+    "seen": 1796692102.4948218,
+    "ast_hash": "beeb26b91a8dcb63a4053cf33685da66",
+    "semantic_hash": "beeb26b91a8dcb63a4053cf33685da66"
+  },
+  "src/core/input/LaneInput.js": {
+    "mtime": 1796140142.3737912,
+    "seen": 1796692102.4948218,
+    "ast_hash": "8d2ed30fbe9e90c055b9bc36c6db76ec",
+    "semantic_hash": "8d2ed30fbe9e90c055b9bc36c6db76ec"
+  },
+  "src/core/saving/Storage.js": {
+    "mtime": 1796140142.3737912,
+    "seen": 1796692102.496327,
+    "ast_hash": "e9ff4296e8a4b473ef1135591eec2b18",
+    "semantic_hash": "e9ff4296e8a4b473ef1135591eec2b18"
+  },
+  "src/enums.js": {
+    "mtime": 1796689965.6995845,
+    "seen": 1796692102.496327,
+    "ast_hash": "12ec2c1186e9b088227fb0521c22b1d5",
+    "semantic_hash": "12ec2c1186e9b088227fb0521c22b1d5"
+  },
+  "src/game/highway/Highway.js": {
+    "mtime": 1796140142.3737912,
+    "seen": 1796692102.496327,
+    "ast_hash": "e918d5142671c523a94e67f33d065336",
+    "semantic_hash": "e918d5142671c523a94e67f33d065336"
+  },
+  "src/game/play/BackgroundVideo.js": {
+    "mtime": 1796569988.9112177,
+    "seen": 1796692102.497334,
+    "ast_hash": "18046d47a99e7f39c752f5a624e85ca9",
+    "semantic_hash": "18046d47a99e7f39c752f5a624e85ca9"
+  },
+  "src/game/play/NoteRenderer.js": {
+    "mtime": 1796690013.5571997,
+    "seen": 1796692102.497334,
+    "ast_hash": "c8bc5ceba8ce78a0422e1e1432392ac7",
+    "semantic_hash": "c8bc5ceba8ce78a0422e1e1432392ac7"
+  },
+  "src/game/play/PlaySession.js": {
+    "mtime": 1796691722.5770283,
+    "seen": 1796692102.4978397,
+    "ast_hash": "e5734aa583f010a11bb9847aec138698",
+    "semantic_hash": "e5734aa583f010a11bb9847aec138698"
+  },
+  "src/game/ui/Fullscreen.js": {
+    "mtime": 1796569988.913217,
+    "seen": 1796692102.4978397,
+    "ast_hash": "25cb56c3169ffcda2a5bc5c7d7ffae7c",
+    "semantic_hash": "25cb56c3169ffcda2a5bc5c7d7ffae7c"
+  },
+  "src/game/ui/Menu.js": {
+    "mtime": 1796690762.9319787,
+    "seen": 1796692102.4978397,
+    "ast_hash": "f9498781c773f4f57807853978e10d13",
+    "semantic_hash": "f9498781c773f4f57807853978e10d13"
+  },
+  "src/game/ui/PauseOverlay.js": {
+    "mtime": 1796140142.3737912,
+    "seen": 1796692102.4988475,
+    "ast_hash": "fb8522f23d3f594b907105511fbcfedb",
+    "semantic_hash": "fb8522f23d3f594b907105511fbcfedb"
+  },
+  "src/game/ui/PixelFont.js": {
+    "mtime": 1796569988.9162178,
+    "seen": 1796692102.4988475,
+    "ast_hash": "4c5974cf91c73ed3aaf1ee75cf817741",
+    "semantic_hash": "4c5974cf91c73ed3aaf1ee75cf817741"
+  },
+  "src/game/ui/ResultsScreen.js": {
+    "mtime": 1796140142.3747911,
+    "seen": 1796692102.4988475,
+    "ast_hash": "321e215330ad86ef67ac3a8c1e128737",
+    "semantic_hash": "321e215330ad86ef67ac3a8c1e128737"
+  },
+  "src/game/ui/ScreenBackground.js": {
+    "mtime": 1796569988.9172168,
+    "seen": 1796692102.5003545,
+    "ast_hash": "e8f32f5f51ab25bcfcf63b039782b832",
+    "semantic_hash": "e8f32f5f51ab25bcfcf63b039782b832"
+  },
+  "src/game/ui/ScreenFade.js": {
+    "mtime": 1796569988.9172168,
+    "seen": 1796692102.5003545,
+    "ast_hash": "119e2ed87e91a0d0343dfada6143303c",
+    "semantic_hash": "119e2ed87e91a0d0343dfada6143303c"
+  },
+  "src/game/ui/SongSelectScreen.js": {
+    "mtime": 1796140142.3747911,
+    "seen": 1796692102.5003545,
+    "ast_hash": "9c43026a8c9da5e975b62ec56c6299e2",
+    "semantic_hash": "9c43026a8c9da5e975b62ec56c6299e2"
+  },
+  "src/game/ui/TitleScreen.js": {
+    "mtime": 1796140142.3757918,
+    "seen": 1796692102.5018635,
+    "ast_hash": "1e786f22eeee5a2108aede8032524fa6",
+    "semantic_hash": "1e786f22eeee5a2108aede8032524fa6"
+  },
+  "src/game/ui/UiStyle.js": {
+    "mtime": 1796569988.9182167,
+    "seen": 1796692102.5018635,
+    "ast_hash": "51b321aceb5b53cad58edf0c4ae37c69",
+    "semantic_hash": "51b321aceb5b53cad58edf0c4ae37c69"
+  },
+  "src/game/util/AssetLoader.js": {
+    "mtime": 1796140142.3747911,
+    "seen": 1796692102.5028718,
+    "ast_hash": "d1c5d67a524ea6b89c7d925c660f1826",
+    "semantic_hash": "d1c5d67a524ea6b89c7d925c660f1826"
+  },
+  "src/game/util/Math.js": {
+    "mtime": 1796140142.3747911,
+    "seen": 1796692102.5028718,
+    "ast_hash": "d00fbacba41351c79c2d20bb9357ef4c",
+    "semantic_hash": "d00fbacba41351c79c2d20bb9357ef4c"
+  },
+  "src/globals.d.ts": {
+    "mtime": 1796685572.53922,
+    "seen": 1796692102.5028718,
+    "ast_hash": "e0b551ad0a61263f66f2aa14271fa65a",
+    "semantic_hash": "e0b551ad0a61263f66f2aa14271fa65a"
+  },
+  "src/main.js": {
+    "mtime": 1796569988.9222174,
+    "seen": 1796692102.5038738,
+    "ast_hash": "fca3238df2a3da9435798340c7167ad0",
+    "semantic_hash": "fca3238df2a3da9435798340c7167ad0"
+  },
+  "src/states/GameOverState.js": {
+    "mtime": 1796685650.995533,
+    "seen": 1796692102.5038738,
+    "ast_hash": "d4bfacbbe1b49de6102d1a3ccd769ec9",
+    "semantic_hash": "d4bfacbbe1b49de6102d1a3ccd769ec9"
+  },
+  "src/states/InstructionsState.js": {
+    "mtime": 1796689442.1647327,
+    "seen": 1796692102.5038738,
+    "ast_hash": "801392b32c842328e3aafac3a4cdc6db",
+    "semantic_hash": "801392b32c842328e3aafac3a4cdc6db"
+  },
+  "src/states/PlayState.js": {
+    "mtime": 1796691723.1269078,
+    "seen": 1796692102.504872,
+    "ast_hash": "97beef090fad58676f97de58246e26d9",
+    "semantic_hash": "97beef090fad58676f97de58246e26d9"
+  },
+  "src/states/TitleScreenState.js": {
+    "mtime": 1796569988.9282174,
+    "seen": 1796692102.504872,
+    "ast_hash": "42d696cfa8732d74a633e910452ce076",
+    "semantic_hash": "42d696cfa8732d74a633e910452ce076"
+  },
+  "tests/background-video.test.js": {
+    "mtime": 1796569988.9322174,
+    "seen": 1796692102.504872,
+    "ast_hash": "898a8bc5dc81eeee0aaf1bee551a7440",
+    "semantic_hash": "898a8bc5dc81eeee0aaf1bee551a7440"
+  },
+  "tests/beach-parallax.test.js": {
+    "mtime": 1796569988.9332156,
+    "seen": 1796692102.504872,
+    "ast_hash": "2795b3e84b0e67d341c5043d2d62f541",
+    "semantic_hash": "2795b3e84b0e67d341c5043d2d62f541"
+  },
+  "tests/chart.test.js": {
+    "mtime": 1796685650.997534,
+    "seen": 1796692102.504872,
+    "ast_hash": "a8213c04c85e5950e32b7a721b97551b",
+    "semantic_hash": "a8213c04c85e5950e32b7a721b97551b"
+  },
+  "tests/cinematic-transitions.test.js": {
+    "mtime": 1796569988.934217,
+    "seen": 1796692102.5063794,
+    "ast_hash": "a0535e56b1615e4e6875b724c404b884",
+    "semantic_hash": "a0535e56b1615e4e6875b724c404b884"
+  },
+  "tests/engine.test.js": {
+    "mtime": 1796691884.7507536,
+    "seen": 1796692102.5063794,
+    "ast_hash": "4530708c02f0b5bcab81acc436731639",
+    "semantic_hash": "4530708c02f0b5bcab81acc436731639"
+  },
+  "tests/hit-sound.test.js": {
+    "mtime": 1796689483.1185758,
+    "seen": 1796692102.5073864,
+    "ast_hash": "76d1f73db4a18f60a216ef2b4ef16249",
+    "semantic_hash": "76d1f73db4a18f60a216ef2b4ef16249"
+  },
+  "tests/input-buffer.test.js": {
+    "mtime": 1796569988.9362173,
+    "seen": 1796692102.5073864,
+    "ast_hash": "91e00ab3eddc199bf68eb317eb74c044",
+    "semantic_hash": "91e00ab3eddc199bf68eb317eb74c044"
+  },
+  "tests/menu-visuals.test.js": {
+    "mtime": 1796569988.9372165,
+    "seen": 1796692102.5078921,
+    "ast_hash": "39429791c597292fd485831dd45932e6",
+    "semantic_hash": "39429791c597292fd485831dd45932e6"
+  },
+  "tests/menu.test.js": {
+    "mtime": 1796690764.1006348,
+    "seen": 1796692102.5078921,
+    "ast_hash": "1219cd376c1c3f93dcf092a88881a37e",
+    "semantic_hash": "1219cd376c1c3f93dcf092a88881a37e"
+  },
+  "tests/note-renderer.test.js": {
+    "mtime": 1796689990.7606404,
+    "seen": 1796692102.5088985,
+    "ast_hash": "f1423e70ba2aa109c1382a0df151e754",
+    "semantic_hash": "f1423e70ba2aa109c1382a0df151e754"
+  },
+  "tests/optional-notes.test.js": {
+    "mtime": 1796689491.0525136,
+    "seen": 1796692102.5088985,
+    "ast_hash": "0a43d04d09e59f3a47e363ceabcc7fd5",
+    "semantic_hash": "0a43d04d09e59f3a47e363ceabcc7fd5"
+  },
+  "tests/pause-presentation.test.js": {
+    "mtime": 1796569988.9402168,
+    "seen": 1796692102.5088985,
+    "ast_hash": "997b4a4904224a2d97522473a4bffd2e",
+    "semantic_hash": "997b4a4904224a2d97522473a4bffd2e"
+  },
+  "tests/screen-background.test.js": {
+    "mtime": 1796569988.9412153,
+    "seen": 1796692102.5088985,
+    "ast_hash": "fdc25adc3c989a8bc7ba9eddcd06db4a",
+    "semantic_hash": "fdc25adc3c989a8bc7ba9eddcd06db4a"
+  },
+  "tests/session.test.js": {
+    "mtime": 1796691781.280808,
+    "seen": 1796692102.5088985,
+    "ast_hash": "0bc18bc62fd6ffbb4c4eba011f869e00",
+    "semantic_hash": "0bc18bc62fd6ffbb4c4eba011f869e00"
+  },
+  "tests/sunlight.test.js": {
+    "mtime": 1796569988.942217,
+    "seen": 1796692102.5104065,
+    "ast_hash": "655cf9c7587c7a8046f0a94aab7fbb4b",
+    "semantic_hash": "655cf9c7587c7a8046f0a94aab7fbb4b"
+  },
+  "tests/transition-manager.test.js": {
+    "mtime": 1796569988.9432156,
+    "seen": 1796692102.5104065,
+    "ast_hash": "b0ef2087df69f4316fa4a375bfa75b39",
+    "semantic_hash": "b0ef2087df69f4316fa4a375bfa75b39"
+  },
+  "assets/Videos/GameBackground.mp4": {
+    "mtime": 1796569988.8922172,
+    "seen": 1796692102.5104065,
+    "ast_hash": "d2d8d5db934745edbb0f9707226300d6",
+    "semantic_hash": "d2d8d5db934745edbb0f9707226300d6"
+  },
+  "assets/songs/Aloe Lite/good-kid-aloe-lite-8-bit.mp3": {
+    "mtime": 1796609000.5553167,
+    "seen": 1796692102.5104065,
+    "ast_hash": "04062527a4aa3f0665bcc563c41aabaa",
+    "semantic_hash": "04062527a4aa3f0665bcc563c41aabaa"
+  },
+  "assets/songs/Cicada/video.webm": {
+    "mtime": 1796609001.938379,
+    "seen": 1796692102.5119145,
+    "ast_hash": "e0c54e2de564a3bb5770d95170ae7452",
+    "semantic_hash": "e0c54e2de564a3bb5770d95170ae7452"
+  },
+  "assets/songs/TMYK/good-kid-tmyk-8-bit.mp3": {
+    "mtime": 1796609002.022717,
+    "seen": 1796692102.5119145,
+    "ast_hash": "fb7dbc690bf950f664120f6c7bfcbd5c",
+    "semantic_hash": "fb7dbc690bf950f664120f6c7bfcbd5c"
+  },
+  "assets/songs/Witches/good-kid-witches-8-bit.mp3": {
+    "mtime": 1796609002.2158608,
+    "seen": 1796692102.5129216,
+    "ast_hash": "4f7e01fbf768181926f6dda3b82aa303",
+    "semantic_hash": "4f7e01fbf768181926f6dda3b82aa303"
+  }
+}

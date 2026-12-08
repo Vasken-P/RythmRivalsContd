@@ -64,7 +64,19 @@ export default class GameOverState extends State {
 		renderSunlight(context, this.game.images, this.time);
 		drawMenuPanel(context);
 		const result = this.props;
-		drawText(context, "SONG COMPLETE", 40, 65, 24, "#fff4d6");
+		const failed =
+			result &&
+			typeof result === "object" &&
+			"failed" in result &&
+			result.failed === true;
+		drawText(
+			context,
+			failed ? "OUT OF HEALTH" : "SONG COMPLETE",
+			40,
+			65,
+			24,
+			"#fff4d6",
+		);
 		if (
 			result &&
 			typeof result === "object" &&

@@ -64,3 +64,27 @@ test("chart parser reports missing difficulties and unsupported lanes", () => {
 		/unsupported/,
 	);
 });
+
+test("octave markers attach to exactly one note regardless of event order", () => {
+	const chart = ChartParser.parse(
+		CHART.replace("192 = N 2 96", '192 = E "octave 2"\n  192 = N 2 96'),
+	);
+	assert.equal(chart.notes[0].octave, true);
+	assert.throws(
+		() =>
+			ChartParser.parse(
+				CHART.replace("192 = N 2 96", '192 = E "octave 1"\n  192 = N 2 96'),
+			),
+		/Octave marker/,
+	);
+	assert.throws(
+		() =>
+			ChartParser.parse(
+				CHART.replace(
+					"192 = N 2 96",
+					'192 = N 2 96\n  192 = E "octave 2"\n  192 = E "octave 2"',
+				),
+			),
+		/Octave marker/,
+	);
+});

@@ -1,12 +1,12 @@
 # Final Project
 
-- [ ] Read the [project requirements](http://game.singh.gg/docs/project/requirements).
-- [ ] Replace the sample proposal below with the one for your game idea.
-- [ ] Submit your proposal by November 17 @ 23:59 and get it greenlit by Vik.
-- [ ] Place any assets in `assets/` and add them to `src/assets.js`.
-- [ ] Decide on a width and height inside `src/config.js`. They will most likely be determined by the size of the assets you find. Pixel-art game? Set `PIXEL_ART` to `true`.
-- [ ] Build one feature per branch, constantly referring to your contract to keep yourself on track.
-- [ ] Keep the **Checks** workflow green: write JSDoc as you go, and put shared typedefs in `src/globals.d.ts`.
+- [x] Read the [project requirements](http://game.singh.gg/docs/project/requirements).
+- [x] Replace the sample proposal below with the one for your game idea.
+- [x] Submit your proposal by November 17 @ 23:59 and get it greenlit by Vik.
+- [x] Place any assets in `assets/` and add them to `src/assets.js`.
+- [x] Decide on a width and height inside `src/config.js`. They will most likely be determined by the size of the assets you find. Pixel-art game? Set `PIXEL_ART` to `true`.
+- [x] Build one feature per branch, constantly referring to your contract to keep yourself on track.
+- [x] Keep the **Checks** workflow green: write JSDoc as you go, and put shared typedefs in `src/globals.d.ts`.
 - [ ] Push the `slice` tag before class on December 8.
 - [ ] Amend your contract and add the Playtest section by December 11.
 - [ ] Record your video in Teams and share it with Vik, fill in the Final evidence tab of the Contract Builder, download the itch.io build (see below), and upload to the game jam by December 17.
@@ -25,13 +25,30 @@ Implementation tasks and ownership: [Project implementation plan](docs/implement
 
 Open the game with a local web server and focus the canvas. Use the arrow keys
 and Enter (or click) to choose **Play**, then **Singleplayer**. This starts the
-Aloe Lite audio and its charts. Press `Q W E R T Y U I` as notes cross
+Aloe Lite audio and its Medium chart. Press `Q W E R T Y U I` as notes cross
 the line; `P` or Escape pauses and resumes. It ends with a score and miss
 count. If Play is entered without song data, it uses the built-in synthesized
-timing demo. Holds, special notes, health, song selection and the competitive
-modes are not implemented yet.
+timing demo. Song selection, boss battle and multiplayer are not implemented yet.
 The highway shows only the lanes needed by the selected chart, up to eight
 supported lanes.
+
+Each lane uses its own colored music-note sprite for both notes and targets;
+the target lights up while its lane key is held. Muted bonus-note sprites
+match their lanes and appear only in sparse gaps and empty lanes; hit them for
+extra points, or ignore them without losing health or combo. There may be no
+bonus notes in very dense sections.
+Hold notes with tails as they pass the line. A brief release can be recovered
+by pressing again before the missed sustain pieces expire. Press Shift with an
+octave note whose border flashes white and pink for a 200-point bonus; without Shift it remains hittable
+until its timing window expires. Each missed note or sustain piece costs 10
+health and resets combo; a successful required-note press or sustain piece
+restores 2 health, up to 100. At zero health the solo run ends. Pausing
+freezes holds; keep or re-press their lanes when resuming.
+
+To mark an existing chart note as an octave note, add an event in the same
+difficulty section at the same tick, for example `1536 = E "octave 1"` for lane
+1. The marker must match exactly one note. Tell Me You Know's Expert chart
+includes a few example octave markers.
 
 The menu's multiplayer and keybinding options are UI placeholders. Exit explains
 how to close the browser tab; browsers cannot reliably close a tab they did not
@@ -59,6 +76,12 @@ negative offset makes the audio lead the chart. If the calculated delay is
 negative, audio starts immediately and the chart waits by the corresponding
 amount before its clock begins, without changing note timestamps.
 P or Escape pauses the song, chart, scenery, and shared animations together.
+
+Successful hits produce a short synthesized click and a lane flash. Input is
+judged against the chart clock at the key event's timestamp, with up to 100 ms
+of allowance for delayed browser events. Like [Psych Engine's input handling](https://github.com/ShadowMario/FNF-PsychEngine/blob/main/source/states/PlayState.hx),
+the game selects the earliest hittable note in that lane and permits harmless
+empty presses; it does not copy Psych Engine's scoring or timing settings.
 
 Gameplay uses the layered beach assets with a slow, depth-dependent camera pan
 driven by playback position. The scenery freezes with the song, and a dark note
@@ -94,26 +117,28 @@ Using Matter.js? Uncomment its `<script>` tag in `index.html` and the build will
 
 ## ✒️ Pitch
 
-**Rhythm Rivals** is a rhythm game inspired by Guitar Hero. Notes move toward a target in time with a song, and players press the matching keys to earn points and keep their health up. Players can challenge a computer-controlled boss or compete against a friend on the same keyboard. The boss can send a special attack note: the player counters it by hitting it, or risks a penalty such as health damage or inverted notes. Held notes, optional percussion notes, and bonus octave-up notes add variety to the gameplay.
+**Rhythm Rivals** is a rhythm game inspired by Guitar Hero. Notes move toward a target in time with a song, and players press the matching keys to earn points and keep their health up. Players can challenge a computer-controlled boss or play cooperatively with a friend. The boss can send a special attack note: the player counters it by hitting it, or risks a penalty such as health damage or inverted notes. Held notes, optional percussion notes, and bonus octave-up notes add variety to the gameplay.
 
 ## 🎮 How the game works
 
 - **Standard difficulty:** Play with four note keys and two optional percussion keys.
 - **Hard difficulty:** Play with seven note keys and two optional percussion keys.
-- **Health:** Missing required notes lowers health; hitting notes restores it. In solo play, reaching zero ends the run and the player must restart the chart. In 1v1, both players continue until the song ends, even if one reaches zero.
-- **Held notes:** Press and hold the matching key until the note ends.
+- **Health:** Missing required notes lowers health; hitting notes restores it. In solo play, reaching zero ends the run and the player must restart the chart. Health rules for multiplayer are still to be decided.
+- **Held notes:** Hold the matching key as the tail passes; briefly released sustain pieces can be recovered within their hit window.
 - **Octave-up notes:** Optional notes flash a different color. Hold `Shift` while pressing the matching key to earn bonus points. Missing an octave-up note causes health loss.
 - **Star gauge:** Accumulate a star meter during gameplay. When full, activate it for brief immunity to damage from missed notes.
 - **Boss mode:** Compete against a computer opponent's score. Beat its score to win. The boss can send special attack notes that the player counters by hitting them; the penalty for missing one is still undecided.
-- **Local 1v1 mode:** Two players use the same keyboard to play the same song. Both continue through the chart even if one reaches zero health; the player with the higher score at the end wins.
+- **Co-op multiplayer:** Two players work together to play the same song. Controls and connection details are still to be decided.
 
-**Controls:** For solo play, use `A S D F` for standard notes, `G` for percussion, and `A S D F G H J` for hard difficulty. For local 1v1, Player 1 uses `A S D F` and Player 2 uses `J K L ;`. Online multiplayer is a possible nice-to-have, not part of the planned contract.
+**Controls:** For solo play, use `A S D F` for standard notes, `G` for percussion, and `A S D F G H J` for hard difficulty. Multiplayer controls are still to be decided.
 
 ## 📜 Contract
 
 [Open in the contract builder](https://game.singh.gg/docs/project/contract#c=rVjbcuS2Ef2VLj7tVqiR9Co9eeNUdlNZ27VaO6mK_dAEmiQsEKDRwIxllz_Kv5AvSzUAci6Sox2t36Qh0ABOd59zgF-bLQU23jU3120TTbTU3DQfTN9ffMA-Nm0z0dRR4ObmP82_cWsowHs_4jSRbtrmO-R7cvCNNzEgNz-0zdZo8s1N07RN8DuZ9mtjIk3NTTPw1LSNw4nKd79zFJqbi-u2mb1xkZubq7bZjRRkAAd1yREj8WXTNto7-tdIrrlp_ral8AAxoGMTjXdgHMSRIA8GbXAIOIFCBx1BDGYYKJDeNG0zY4gGbXPTfO3oKALDZJiNG2RYNBNxxGku21Re1w0z2V7--q1dz2Qcv-xM7xzHkJQsz3fy0-ZHPj7nNxYfKHA-iZ9JzrmfAvTzbNE444Z8eOVdDN5yCyOhjWMLrHwwbmgBnQaeSRm04HwkPobicCPAo99Bh2zUGhG6FGXe4xjn4DSYeAZOx0BIsrqATo0wU4CeMKZAMFEYSINx0cOExrWwM3EE5afJRAbvACNYQo5wfQXa9D0FchE0PpxA8CYHJwYMBIlJt_nQk-e4hpNPtdCshNwR3Z9fLOOZxeK7H0lFvvzKP1Eg38cvJFeUMwLKIksCMRCXXzoacWt8uN0DEXceOHV5rJxX6wNglvHH4Hw8nkI_G44FH-8ItC-rgZlmS5OEEbS04WicOo55DlTxYX5xvXwcCf46krpn2Plw31u_g7ns3pcM9sahraltgTKh9MnlJsj9UsAckQHhH3dfegWd9eq-NFN8mElTX8HW0D3A5ANBHKVTnYS3BNZsc8VIGgfrO7S80Zt4Unp_vNeCMfuJ1q0x-ABLIkbcSuYPt3cuyLWT9kB_afreqGTjQz5oriKLjnifgavniO3Ou-GOLKm40FoLz5aywDBnvst0p0bvOTO60xg0vOp9CoV44C-5iGcKKrEI12sBZcyjmLbk_nCYnGg0sX5PvFDnhFGN8s89nRLD3bKByWvKCappGdcfDUNyuEVjsbP02Rm4OyTZT0F9gfWtt7pCe4z31yrilp5E_S1ZXeEI9FMyuYZJcIDoRT1HGZBcNBYCCYPQBkq8izTXmbgTLDrvEkPZI-xGchnqTMh3o-ljaZwTtG8X1ZUvItkpF3YWMLCeT7JxsF1JRSWhvB3QOOFAMJNDqd6Flj47H288M3QYxRet2XhW3EW6n65-ifdk9XeyEGFwQjlbw6azlDWcioCT0_JlJVaMEdV9hmMDb02MSzkffADlk4viIUzcY23i4ookIOdWJb1A1wInNQKueajI-gDGbSnI0OIAQLYdiJON0gViHbLkyibIafB9sWW-uKpjzsvH3R9PxtdQ-9Q-Og06UZoHEllZzlac3Wfl-J9eoYXr7fX38U_JcTFuj7MsfFQ9XRJ2oxkDxr13W9SJccpN2HnprFhm7b-oEYOAE3waRvlcAW-BKTewCQVZLnIVSJFoEcLOOEdBUhnNmjpxEFqWznNOjJGP47pnIeY9f-ailBltNYhLdJPVP086OzUaz3GJORneDXz5CQojssR7VYtmMvKD9aihD34CjRGzcvOt-CLpFMzFWwFfnc5ClQNOdCHHkQFuOPXV4lrLTFmDyyK4X6bgtqzkfBwpLLEZTuOe5bU9vuxOcnZJv6-UUre9FxOd1MrkrVRNpqflK0epThDvVQoUiyT8QsEvtFP5jr31EJLbwDsnLdpCd1iTvXGGx3IDEqxvD-xdYRdNkcJkHHH-VIr0VFfyihXtvKX_s5OSt7Lwwrm5TMQtOl_b6tycsfIvvBqsqSkZeyKVJ42QlCLmPtmlk7VeBaesVdJSlfVQ5bHo_DF8H2hIFhd7JhL2KNyBUOcAxKB9biZh-3Oxms9-Rshs-AiJN8SxMmW-3jFuSRdii8ba9RTYRwqAMIsOBpJ2PrGJJYbMr10dMm57IqwxyuQXPDPMmD6_pY9P_wXM4rey2-sD0S_12sitkCOFWgVTYqNuc1ULY2axMi7VdsqFv5AqQ_QDCY8dw_NV_lbWqDdrCVp0aMrSUoOe3TVOnwmL3J2ilELetVB4FteC1lOKkT_rJE8p6_D60vDtO2CfMjuIhel76UfofTi4b4-BaL8MlmvcMTzvMxgHl4uedhTKbfJkfl5uXeklvTOmcxF7nlCKC1jfnSIGGDAN1K6mX6WQXxgKZ2UzEmjpr4om7g1R713MOMrc_Cb5RL-V-1yh6KNoAmFdf12vLcUWbQ3-8gc_5e2fDWDpD6xilc14vkHV56ZykXLa7-AVbYZNC__9_frqauLFYUcMA8XXG_iYTQ2gUimgejjUviKGr2YKUjuXg_f6UhB4_VSrBhoMC1_57PiqG8_BL4pdrI-LguPR409-FD4LzsTRH_D5nVTP3yV7T2N7_ZwKnpJcLseJMoMrlaZkJRtLR0tXbUAGQ5-sbTOeBw8R0rBbKUlTCrILhnow05ScifmWXK9H2d0JoOv16PQhYdlFb6ytjb7GWb3lst6nVeUPv_0P) · Fingerprint `00cc8b`
 
 **Team**: Xavier Mohammed, Vasken Poitras · **Total**: 140 / 130
+
+The linked contract builder reflects the earlier proposal and needs to be updated to match the changes below.
 
 | Type | Item | Pts | Owner | Where | Done when | Partial |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -122,12 +147,12 @@ Using Matter.js? Uncomment its `<script>` tag in `index.html` and the build will
 | Core | Git usage | 5 |  |  | One branch per feature merged into main, with commits on at least 10 different days. | Branches are used, but most commits are in the last week. |
 | Core | Inheritance | 10 |  | `src/objects/Note.js` | A base note class shares note behavior; at least two subclasses add different behavior. | Two subclasses exist, but one does not implement its distinct behavior. |
 | Core | Types & JSDoc | 10 |  |  | The Checks workflow passes on the final commit, every function and class has a JSDoc block, and typedefs shared by more than one file live in src/globals.d.ts. | The Checks workflow passes, but some functions or classes have no JSDoc block. |
-| Feature | Difficulty and note lanes | 10 | Xavier Mohammed | `src/states/SongSelectState.js, src/objects/Note.js` | The player can choose standard (four notes + two percussion) or hard (seven notes + two percussion) and hit notes using the matching keys. | Standard mode works, but hard mode is unavailable. |
+| Feature | Difficulty and note lanes | 10 | Vasken Poitras | `src/states/SongSelectState.js, src/objects/Note.js` | The player can choose standard (four notes + two percussion) or hard (seven notes + two percussion) and hit notes using the matching keys. | Standard mode works, but hard mode is unavailable. |
 | Feature | Special notes | 10 | Xavier Mohammed | `src/objects/HoldNote.js, src/objects/OctaveNote.js` | Held notes require the key to be held until release. Octave-up notes award bonus points when hit with Shift and the matching key; missing them causes health loss. | Held notes work, but octave damage penalty does not. |
-| Feature | Boss battle | 10 | Vasken Poitras | `src/states/PlayState.js, src/objects/Boss.js` | The boss earns a visible score and sends a distinct attack note. Hitting the attack note counters it; missing it triggers a selected penalty, such as health damage or inverted notes. The result is shown at the end of the song. | The boss score and end result work, but the attack note cannot yet be countered. |
-| Feature | Local 1v1 | 10 | Vasken Poitras | `src/states/PlayState.js, src/objects/Player.js` | Two players use separate controls on the same keyboard to play the same chart through to the end, see their scores, and receive a winner or tie result based on score. | Both players can hit notes and score, but no winner is displayed. |
+| Feature | Boss battle | 10 | Xavier Mohammed and Vasken Poitras | `src/states/PlayState.js, src/objects/Boss.js` | The boss earns a visible score and sends a distinct attack note. Hitting the attack note counters it; missing it triggers a selected penalty, such as health damage or inverted notes. The result is shown at the end of the song. | The boss score and end result work, but the attack note cannot yet be countered. |
+| Feature | Co-op multiplayer | 10 | Xavier Mohammed and Vasken Poitras | `src/states/PlayState.js, src/objects/Player.js` | Two players play the same chart cooperatively through to the end and see their scores and a shared result. | Both players can hit notes and score, but no shared result is displayed. |
 | Technique | Data-driven content | 10 |  | `src/songs/, src/objects/Note.js` | Songs and note timings load from data files; adding a song chart does not require game-code changes. | One chart loads from a data file, but adding another requires code changes. |
-| Technique | Goal structure | 5 |  | `src/states/PlayState.js, src/objects/Player.js` | Missing required notes reduces health, hitting notes restores it, and reaching zero health ends a solo run. In 1v1, both players finish the chart; the final score determines the winner. | Health changes and zero health ends a solo run, but finishing the song has no result. |
+| Technique | Goal structure | 5 |  | `src/states/PlayState.js, src/objects/Player.js` | Missing required notes reduces health, hitting notes restores it, and reaching zero health ends a solo run. Co-op players work together and receive a shared result. | Health changes and zero health ends a solo run, but finishing the song has no result. |
 | Technique | Scoring / rewards | 5 |  | `src/objects/Player.js, src/states/PlayState.js` | Successful notes add visible points, and octave notes award a bonus. | Regular notes earn visible points, but octave bonuses do not work. |
 | Technique | Persistence, minimal | 5 |  | `src/scores.js` | Best scores are saved and still visible after a page reload. | Scores save, but are not displayed after reloading. |
 | Technique | Pause | 5 |  | `src/states/PlayState.js` | A pause key freezes notes, timers, and music; resuming continues the song and notes together. | Notes freeze, but music or timers continue. |
@@ -159,7 +184,7 @@ The pause menu could be an overlay during `Play` rather than a separate game sta
 | Thing with types | Base class | Subclasses | What the base class shares |
 |---|---|---|---|
 | Note | `Note` | `TapNote`, `HoldNote`, `OctaveNote` | Lane, timing, position, drawing, and common hit-checking behavior |
-| Player | — | — | Solo and 1v1 players use the same class with different controls, scores, health, and star gauge |
+| Player | — | — | Solo and co-op players use the same class with their own controls, scores, health, and star gauge |
 | StarGauge | `StarGauge` | — | Tracks meter fill, activation, and immunity duration |
 
 ## 🧵 Gameplay wireframe
@@ -192,7 +217,7 @@ made with ai, the buttons and title should be left aligned
 made with ai, allows the user to scroll through a list of songs. (these 2 are not the actual songs) accessed by hitting play on the title screen
 
 ![game screen](image.png)
-For 1v1, you could show two smaller sets of lanes side by side.
+For co-op, you could show two smaller sets of lanes side by side.
 a boss sprite may sit on the right, with a health bar mirroring the player
 ai used in generating this image. gameplay beging when enter is hit in the song select screen
 

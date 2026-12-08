@@ -16,6 +16,36 @@ export const fontDefinitions = [];
  * @type {readonly ImageDefinition[]}
  */
 export const imageDefinitions = [
+	...[
+		{ name: ImageName.MusicNoteBlue, color: "blue" },
+		{ name: ImageName.MusicNoteBrown, color: "brown" },
+		{ name: ImageName.MusicNoteCharcoal, color: "charcoal" },
+		{ name: ImageName.MusicNoteForest, color: "forest" },
+		{ name: ImageName.MusicNoteLavender, color: "lavender" },
+		{ name: ImageName.MusicNoteMaroon, color: "maroon" },
+		{ name: ImageName.MusicNoteNavy, color: "navy" },
+		{ name: ImageName.MusicNoteSlate, color: "slate" },
+	].map(({ name, color }) => ({
+		name,
+		path: `./assets/Images/Music%20notes/Music_Note_${color}.png`,
+		width: 32,
+		height: 32,
+	})),
+	...[
+		{ name: ImageName.MusicNoteBlueDisabled, color: "blue" },
+		{ name: ImageName.MusicNoteBrownDisabled, color: "brown" },
+		{ name: ImageName.MusicNoteCharcoalDisabled, color: "charcoal" },
+		{ name: ImageName.MusicNoteForestDisabled, color: "forest" },
+		{ name: ImageName.MusicNoteLavenderDisabled, color: "lavender" },
+		{ name: ImageName.MusicNoteMaroonDisabled, color: "maroon" },
+		{ name: ImageName.MusicNoteNavyDisabled, color: "navy" },
+		{ name: ImageName.MusicNoteSlateDisabled, color: "slate" },
+	].map(({ name, color }) => ({
+		name,
+		path: `./assets/Images/Grayed%20out%20notes/Music_Note_${color}_disabled.png`,
+		width: 32,
+		height: 32,
+	})),
 	{
 		name: ImageName.BeachSky,
 		path: "./assets/Candidates/nature%203/1.png",
