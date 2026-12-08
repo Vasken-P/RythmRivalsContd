@@ -209,22 +209,24 @@ A rough sketch is enough for the proposal. Here's a starting point for the main 
 +------------------------------------------------+
 ```
 
-![title screen](image-1.png)
-made with ai, the buttons and title should be left aligned
+![Title screen](Screenshot%202026-12-07%20225120.png)
+The main menu provides access to play, options, instructions and credits.
 
-![song select](image-2.png)
-made with ai, allows the user to scroll through a list of songs. (these 2 are not the actual songs) accessed by hitting play on the title screen
+![Song select](Screenshot%202026-12-07%20225159.png)
+The song selection screen lets the player choose a song and difficulty.
 
-![game screen](image.png)
+![Game screen](Screenshot%202026-12-07%20225206.png)
 For co-op, you could show two smaller sets of lanes side by side.
 a boss sprite may sit on the right, with a health bar mirroring the player
-ai used in generating this image. gameplay beging when enter is hit in the song select screen
 
-![pause overlay](image-3.png)
-Accessed by hitting escape mid game, this simple overlay offers the player a moment of respite
+![Instructions screen](Screenshot%202026-12-07%20225138.png)
+The instructions explain the gameplay controls and note types.
 
-![credits page](image-4.png)
-credits, accessed through the main menu. the song names are all messed up
+![Options screen](Screenshot%202026-12-07%20225145.png)
+The options screen shows controls and the fullscreen setting.
+
+![Credits page](Screenshot%202026-12-07%20225127.png)
+Credits are accessible from the main menu.
 
 ## 🎨 Assets
 
