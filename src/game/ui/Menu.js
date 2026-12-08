@@ -1,15 +1,11 @@
 import Input from "../../../lib/Input.js";
 import TransitionManager from "../../../lib/TransitionManager.js";
-import { songDefinitions } from "../../config/songs.js";
-import { ImageName, SongName, StateName } from "../../enums.js";
+import { ImageName, StateName } from "../../enums.js";
 import { toggleFullscreen } from "./Fullscreen.js";
 import { renderScreenBackground, renderSunlight } from "./ScreenBackground.js";
 import { drawButton, drawHint, drawMenuPanel, drawText } from "./UiStyle.js";
 
 /** @typedef {"home" | "play" | "options" | "credits" | "exit"} MenuPage */
-
-const SINGLEPLAYER_SONG_ID = SongName.AloeLite;
-const SINGLEPLAYER_SONG = songDefinitions[SINGLEPLAYER_SONG_ID];
 
 const MENU_KEYS = [
 	Input.KEYS.ENTER,
@@ -17,6 +13,8 @@ const MENU_KEYS = [
 	Input.KEYS.ESCAPE,
 	Input.KEYS.ARROW_UP,
 	Input.KEYS.ARROW_DOWN,
+	Input.KEYS.ARROW_LEFT,
+	Input.KEYS.ARROW_RIGHT,
 	Input.KEYS.I,
 ];
 
@@ -26,14 +24,15 @@ export default class Menu {
 	 * @param {GameServices} game Game services.
 	 * @param {boolean} reducedMotion Whether to minimize animation.
 	 * @param {TransitionManager} [transitions] Shared transition manager.
+	 * @param {"home" | "play"} [initialPage] Menu page to open on.
 	 */
-	constructor(game, reducedMotion, transitions) {
+	constructor(game, reducedMotion, transitions, initialPage = "home") {
 		this.game = game;
 		this.reducedMotion = reducedMotion;
 		this.ownsTransitions = !transitions;
 		this.transitions = transitions ?? new TransitionManager(game.stateMachine);
 		/** @type {MenuPage} */
-		this.page = "home";
+		this.page = initialPage;
 		this.selected = 0;
 		this.time = 0;
 		this.pressTime = 0;
@@ -57,7 +56,13 @@ export default class Menu {
 					void toggleFullscreen();
 					return;
 				}
-				if (!event.repeat || key === "ARROWUP" || key === "ARROWDOWN") {
+				if (
+					!event.repeat ||
+					key === "ARROWUP" ||
+					key === "ARROWDOWN" ||
+					key === "ARROWLEFT" ||
+					key === "ARROWRIGHT"
+				) {
 					this.keyPresses.add(key);
 				}
 			}
@@ -115,7 +120,7 @@ export default class Menu {
 				return [
 					{
 						label: "SINGLEPLAYER",
-						detail: `PLAY ${SINGLEPLAYER_SONG.name.toUpperCase()}`,
+						detail: "CHOOSE A SONG",
 					},
 					{ label: "MULTIPLAYER", detail: "COMING SOON" },
 					{ label: "BACK", detail: "RETURN TO MAIN MENU" },
@@ -161,9 +166,7 @@ export default class Menu {
 	/** @param {MenuPage | "start" | "instructions"} page Destination. @returns {void} */
 	go(page) {
 		if (page === "start") {
-			this.transitions.change(StateName.Play, "gameplay", {
-				songId: SINGLEPLAYER_SONG_ID,
-			});
+			this.transitions.change(StateName.SongSelect, "forward");
 			return;
 		}
 		if (page === "instructions") {

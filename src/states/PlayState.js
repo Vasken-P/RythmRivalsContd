@@ -26,6 +26,7 @@ const NOTE_TRAVEL_TIME = 1500;
 /**
  * @typedef {object} SongSelection
  * @property {string} songId ID from the song catalog.
+ * @property {string} [difficulty] Selected chart difficulty section.
  */
 
 /**
@@ -38,7 +39,8 @@ function isSongSelection(props) {
 		props !== null &&
 		"songId" in props &&
 		typeof props.songId === "string" &&
-		props.songId.length > 0
+		props.songId.length > 0 &&
+		(!("difficulty" in props) || typeof props.difficulty === "string")
 	);
 }
 
@@ -50,7 +52,10 @@ function hasSongSelection(props) {
 	return (
 		typeof props === "object" &&
 		props !== null &&
-		("songId" in props || "chartPath" in props || "audioPath" in props)
+		("songId" in props ||
+			"chartPath" in props ||
+			"audioPath" in props ||
+			"difficulty" in props)
 	);
 }
 
@@ -108,7 +113,12 @@ export default class PlayState extends State {
 				return;
 			}
 			this.loading = true;
-			void this.loadSong(this.output, song, this.loadGeneration);
+			void this.loadSong(
+				this.output,
+				song,
+				this.loadGeneration,
+				props.difficulty ?? song.difficulty,
+			);
 			return;
 		}
 
@@ -138,9 +148,10 @@ export default class PlayState extends State {
 	 * @param {GainNode} output Shared audio output.
 	 * @param {import("@src/config/songs.js").SongDefinition} song Selected song configuration.
 	 * @param {number} generation Current state-entry generation.
+	 * @param {string} difficulty Selected chart difficulty section.
 	 * @returns {Promise<void>}
 	 */
-	async loadSong(output, song, generation) {
+	async loadSong(output, song, generation, difficulty) {
 		try {
 			const [chartResponse, audioResponse] = await Promise.all([
 				fetch(song.chartPath),
@@ -161,12 +172,12 @@ export default class PlayState extends State {
 				chartResponse.text(),
 				audioResponse.arrayBuffer(),
 			]);
-			const chart = ChartParser.parse(chartText, song.difficulty);
+			const chart = ChartParser.parse(chartText, difficulty);
 			const audioBuffer = await output.context.decodeAudioData(audioData);
 
 			if (generation !== this.loadGeneration) return;
 			const firstNoteTime = (chart.notes[0]?.strumTime ?? 0) / 1000;
-			this.difficulty = song.difficulty.replace(/Single$/, "");
+			this.difficulty = difficulty.replace(/Single$/, "");
 			this.laneCount = chart.maxLane + 1;
 			this.startSession(output, {
 				notes: [

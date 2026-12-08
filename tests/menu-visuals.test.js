@@ -89,6 +89,13 @@ test("bitmap text uses whole-pixel coordinates and has distinct glyphs", () => {
 		20.8,
 		2,
 	);
+	drawPixelText(
+		{ fillRect: (...rect) => rectangles.push(rect) },
+		"A",
+		18.4,
+		20.8,
+		1.5,
+	);
 	assert.ok(rectangles.length > 0);
 	assert.ok(rectangles.every((rect) => rect.every(Number.isInteger)));
 	assert.ok(rectangles.some(([x]) => x >= 14));

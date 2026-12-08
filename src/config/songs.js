@@ -3,6 +3,7 @@ import { SongName } from "../enums.js";
 /**
  * @typedef {object} SongDefinition
  * @property {string} name Display name.
+ * @property {string} coverPath Album art image URL.
  * @property {string} chartPath Chart file URL.
  * @property {string} audioPath Audio file URL.
  * @property {string} difficulty Chart difficulty section.
@@ -16,7 +17,7 @@ export const songDefinitions = Object.freeze({
 		coverPath: "./assets/songs/Aloe Lite/album.jpg",
 		chartPath: "./assets/songs/Aloe Lite/notes.chart",
 		audioPath: "./assets/songs/Aloe Lite/good-kid-aloe-lite-8-bit.mp3",
-		difficulty: "MediumSingle",
+		difficulty: "EasySingle",
 		audioStartOffset: -0.65,
 	}),
 	[SongName.TMYK]: Object.freeze({

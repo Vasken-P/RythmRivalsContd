@@ -13,10 +13,18 @@ export default class TitleScreenState extends State {
 	/** @param {unknown} props Transition data. @returns {void} */
 	enter(props) {
 		super.enter(props);
+		const initialPage =
+			typeof props === "object" &&
+			props !== null &&
+			"menuPage" in props &&
+			props.menuPage === "play"
+				? "play"
+				: "home";
 		this.menu = new Menu(
 			this.game,
 			window.matchMedia("(prefers-reduced-motion: reduce)").matches,
 			this.game.transitions,
+			initialPage,
 		);
 	}
 
