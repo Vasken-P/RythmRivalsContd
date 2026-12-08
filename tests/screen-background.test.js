@@ -42,6 +42,12 @@ test("screen backgrounds use native-size layers and animate foreground clouds", 
 			],
 		);
 		assert.ok(calls.every((args) => args.length === 3));
+		for (const cloud of [ImageName.OceanClouds, ImageName.OceanCloudsNear]) {
+			const centeredCloud = calls.find(
+				([image, x]) => image.name === cloud && x === 32,
+			);
+			assert.deepEqual(centeredCloud?.slice(1), [32, 0]);
+		}
 		const initialCloud = calls.find(
 			([image, x]) => image.name === ImageName.OceanClouds && x === 32,
 		);

@@ -51,7 +51,7 @@ test("screen fade completes only after its elapsed duration", () => {
 	assert.equal(fade.active, false);
 });
 
-test("gameplay state is entered only after the outgoing fade", () => {
+test("song select state is entered only after the outgoing fade", () => {
 	const canvas = new EventTarget();
 	canvas.setAttribute = () => {};
 	const changes = [];
@@ -64,9 +64,9 @@ test("gameplay state is entered only after the outgoing fade", () => {
 		false,
 	);
 	menu.go("start");
-	for (let i = 0; i < 4; i++) menu.update(0.1);
+	for (let i = 0; i < 2; i++) menu.update(0.1);
 	assert.deepEqual(changes, []);
 	menu.update(0.1);
-	assert.deepEqual(changes, ["play"]);
+	assert.deepEqual(changes, ["song-select"]);
 	menu.dispose();
 });

@@ -1,0 +1,326 @@
+// @ts-nocheck -- Node's built-in test modules are not included in the browser project's types.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { songDefinitions } from "../src/config/songs.js";
+import { SongName, StateName } from "../src/enums.js";
+import SongSelectScreen from "../src/game/ui/SongSelectScreen.js";
+import SongSelectState from "../src/states/SongSelectState.js";
+
+const chartSongMetadata = `[Song]
+{
+  Name = "Test Song"
+  Artist = "Test Artist"
+  Album = "Test Album"
+  Year = "2025"
+  Charter = "Test Charter"
+  Genre = "rock"
+  Resolution = 192
+}`;
+const chartWithAllDifficulties = [
+	chartSongMetadata,
+	...["EasySingle", "MediumSingle", "HardSingle", "ExpertSingle"].map(
+		(difficulty) => `[${difficulty}]\n{\n  0 = N 0 0\n}`,
+	),
+].join("\n");
+const expertOnlyChart = `${chartSongMetadata}\n[ExpertSingle]\n{\n  0 = N 0 0\n}`;
+
+/** Create a song selector with mocked input, services and chart requests. */
+function createSongSelectState() {
+	const keys = new Set();
+	const changes = [];
+	const canvas = { setAttribute() {} };
+	const state = new SongSelectState({
+		canvas: { element: canvas },
+		input: {
+			isKeyPressed(key) {
+				const normalized = key.toUpperCase();
+				if (!keys.has(normalized)) return false;
+				keys.delete(normalized);
+				return true;
+			},
+		},
+		images: { get: () => undefined },
+		transitions: {
+			active: false,
+			change: (...args) => changes.push(args),
+		},
+	});
+
+	return {
+		state,
+		changes,
+		press(key) {
+			keys.add(key.toUpperCase());
+			state.update(0.016);
+		},
+	};
+}
+
+test("difficulty arrows are narrow, taller-than-wide chevrons", () => {
+	const paths = [];
+	let path;
+	const screen = new SongSelectScreen();
+	screen.render(
+		{
+			fillRect() {},
+			save() {},
+			restore() {},
+			beginPath() {
+				path = [];
+			},
+			moveTo(x, y) {
+				path.push([x, y]);
+			},
+			lineTo(x, y) {
+				path.push([x, y]);
+			},
+			stroke() {
+				paths.push(path);
+			},
+		},
+		{
+			song: songDefinitions[SongName.AloeLite],
+			previousSong: "Witches",
+			nextSong: "Tell Me You Know",
+			metadata: null,
+			difficulty: "ExpertSingle",
+			difficultyNumber: 4,
+			difficultyCount: 4,
+			loading: false,
+			error: null,
+		},
+	);
+
+	assert.equal(paths.length, 2);
+	for (const points of paths) {
+		const xs = points.map(([x]) => x);
+		const ys = points.map(([, y]) => y);
+		assert.ok(
+			Math.max(...ys) - Math.min(...ys) > Math.max(...xs) - Math.min(...xs),
+		);
+	}
+});
+
+test("album art is centered without cropping or an opaque overlay", () => {
+	const originalImage = globalThis.Image;
+	const drawCalls = [];
+	const fills = [];
+	globalThis.Image = class {
+		constructor() {
+			this.complete = true;
+			this.naturalWidth = 512;
+			this.naturalHeight = 512;
+		}
+	};
+
+	try {
+		const screen = new SongSelectScreen();
+		screen.render(
+			{
+				fillRect(...args) {
+					fills.push(args);
+				},
+				drawImage(...args) {
+					drawCalls.push(args);
+				},
+				save() {},
+				restore() {},
+				beginPath() {},
+				moveTo() {},
+				lineTo() {},
+				stroke() {},
+			},
+			{
+				song: songDefinitions[SongName.AloeLite],
+				previousSong: "Witches",
+				nextSong: "Tell Me You Know",
+				metadata: null,
+				difficulty: "MediumSingle",
+				difficultyNumber: 2,
+				difficultyCount: 4,
+				loading: false,
+				error: null,
+			},
+		);
+
+		assert.equal(drawCalls.length, 1);
+		assert.deepEqual(drawCalls[0].slice(1), [230, 0, 180, 180]);
+		assert.equal(
+			fills.some((args) => args.join(",") === "0,0,640,180"),
+			false,
+		);
+	} finally {
+		if (originalImage === undefined) delete globalThis.Image;
+		else globalThis.Image = originalImage;
+	}
+});
+
+test("song selector reads chart difficulties and launches the chosen one", async () => {
+	const originalFetch = globalThis.fetch;
+	globalThis.fetch = async () => ({
+		ok: true,
+		text: async () => chartWithAllDifficulties,
+	});
+
+	try {
+		const { state, changes, press } = createSongSelectState();
+		state.enter({});
+		await new Promise(setImmediate);
+
+		assert.deepEqual(state.difficulties, [
+			"EasySingle",
+			"MediumSingle",
+			"HardSingle",
+			"ExpertSingle",
+		]);
+		const defaultDifficultyIndex = state.difficulties.indexOf(
+			songDefinitions[SongName.AloeLite].difficulty,
+		);
+		const previousDifficulty =
+			state.difficulties[
+				(defaultDifficultyIndex - 1 + state.difficulties.length) %
+					state.difficulties.length
+			];
+		assert.equal(
+			state.selectedDifficulty,
+			state.difficulties[defaultDifficultyIndex],
+		);
+		assert.equal(state.metadata.Artist, "Test Artist");
+		assert.equal(state.metadata.Album, "Test Album");
+
+		press("A");
+		assert.equal(
+			state.selectedDifficulty,
+			state.difficulties[
+				(defaultDifficultyIndex - 1 + state.difficulties.length) %
+					state.difficulties.length
+			],
+		);
+		press("D");
+		assert.equal(
+			state.selectedDifficulty,
+			state.difficulties[defaultDifficultyIndex],
+		);
+		press("A");
+		assert.equal(
+			state.selectedDifficulty,
+			state.difficulties[
+				(defaultDifficultyIndex - 1 + state.difficulties.length) %
+					state.difficulties.length
+			],
+		);
+		press("Enter");
+
+		assert.deepEqual(changes, [
+			[
+				StateName.Play,
+				"gameplay",
+				{ songId: SongName.AloeLite, difficulty: previousDifficulty },
+			],
+		]);
+	} finally {
+		globalThis.fetch = originalFetch;
+	}
+});
+
+test("changing songs resets difficulty to the new song default and Escape returns to modes", async () => {
+	const originalFetch = globalThis.fetch;
+	globalThis.fetch = async (path) => ({
+		ok: true,
+		text: async () =>
+			String(path).includes("TMYK")
+				? expertOnlyChart
+				: chartWithAllDifficulties,
+	});
+
+	try {
+		const { state, changes, press } = createSongSelectState();
+		state.enter({});
+		await new Promise(setImmediate);
+		const defaultDifficultyIndex = state.difficulties.indexOf(
+			songDefinitions[SongName.AloeLite].difficulty,
+		);
+		press("A");
+		assert.equal(
+			state.selectedDifficulty,
+			state.difficulties[
+				(defaultDifficultyIndex - 1 + state.difficulties.length) %
+					state.difficulties.length
+			],
+		);
+
+		press("S");
+		assert.equal(state.currentChoice.id, SongName.TMYK);
+		assert.equal(
+			state.selectedDifficulty,
+			songDefinitions[SongName.TMYK].difficulty,
+		);
+		const selectedCarouselItem = state.carouselItems.find(
+			(item) => item.slot === 0,
+		);
+		const secondNextCarouselItem = state.carouselItems.find(
+			(item) => item.slot === 2,
+		);
+		await new Promise(setImmediate);
+		assert.deepEqual(state.difficulties, ["ExpertSingle"]);
+
+		press("W");
+		assert.equal(state.currentChoice.id, SongName.AloeLite);
+		assert.equal(selectedCarouselItem.slot, 1);
+		assert.equal(secondNextCarouselItem.slot, 3);
+		assert.equal(
+			state.selectedDifficulty,
+			songDefinitions[SongName.AloeLite].difficulty,
+		);
+		await new Promise(setImmediate);
+
+		press("S");
+		assert.equal(state.currentChoice.id, SongName.TMYK);
+		const departingSelectedItem = state.carouselItems.find(
+			(item) => item.slot === -1,
+		);
+		const enteringNextItem = state.carouselItems.find(
+			(item) => item.slot === 1,
+		);
+		assert.ok(departingSelectedItem);
+		assert.ok(enteringNextItem);
+		assert.ok(enteringNextItem.opacity < 1);
+		state.update(0.125);
+		assert.ok(enteringNextItem.y < 360);
+		assert.ok(enteringNextItem.y > 308);
+		state.update(0.125);
+		assert.equal(departingSelectedItem.y, 244);
+		assert.equal(enteringNextItem.y, 308);
+		await new Promise(setImmediate);
+
+		press("Escape");
+		assert.deepEqual(changes, [
+			[StateName.TitleScreen, "back", { menuPage: "play" }],
+		]);
+	} finally {
+		globalThis.fetch = originalFetch;
+	}
+});
+
+test("re-entering song selection restores the song but resets its difficulty", async () => {
+	const originalFetch = globalThis.fetch;
+	globalThis.fetch = async () => ({
+		ok: true,
+		text: async () => chartWithAllDifficulties,
+	});
+
+	try {
+		const { state } = createSongSelectState();
+		state.enter({ songId: SongName.TMYK });
+
+		assert.equal(state.currentChoice.id, SongName.TMYK);
+		assert.equal(
+			state.selectedDifficulty,
+			songDefinitions[SongName.TMYK].difficulty,
+		);
+		await new Promise(setImmediate);
+		assert.equal(state.metadata.Artist, "Test Artist");
+	} finally {
+		globalThis.fetch = originalFetch;
+	}
+});

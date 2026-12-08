@@ -21,6 +21,7 @@ import { installFullscreen } from "./game/ui/Fullscreen.js";
 import GameOverState from "./states/GameOverState.js";
 import InstructionsState from "./states/InstructionsState.js";
 import PlayState from "./states/PlayState.js";
+import SongSelectState from "./states/SongSelectState.js";
 import TitleScreenState from "./states/TitleScreenState.js";
 
 const game = new Game(
@@ -32,6 +33,7 @@ const game = new Game(
 
 game.addState(StateName.TitleScreen, TitleScreenState);
 game.addState(StateName.Instructions, InstructionsState);
+game.addState(StateName.SongSelect, SongSelectState);
 game.addState(StateName.Play, PlayState);
 game.addState(StateName.GameOver, GameOverState);
 

@@ -1,3 +1,5 @@
+# Now depracated
+
 # Rhythm Game Song Setup Guide
 
 ## Overview

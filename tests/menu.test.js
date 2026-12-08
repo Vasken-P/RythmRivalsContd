@@ -1,8 +1,7 @@
 // @ts-nocheck -- Node's built-in test modules are not included in the browser project's types.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { songDefinitions } from "../src/config/songs.js";
-import { SongName } from "../src/enums.js";
+import { StateName } from "../src/enums.js";
 import Menu from "../src/game/ui/Menu.js";
 
 /** Create a menu with controllable keyboard and mouse input. */
@@ -54,9 +53,8 @@ test("play menu starts singleplayer and does not start multiplayer", () => {
 	press("ArrowUp");
 	press("Enter");
 	finish();
-	assert.deepEqual(destinations, ["play"]);
-	assert.deepEqual(destinationProps[0], { songId: SongName.AloeLite });
-	assert.equal(songDefinitions[SongName.AloeLite].difficulty, "MediumSingle");
+	assert.deepEqual(destinations, [StateName.SongSelect]);
+	assert.equal(destinationProps[0], undefined);
 });
 
 test("options and exit pages return to the main menu", () => {

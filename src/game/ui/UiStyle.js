@@ -3,7 +3,7 @@ import { drawPixelText } from "./PixelFont.js";
 
 /** Draw legible native-pixel UI text. @param {CanvasRenderingContext2D} context Canvas context. @param {string} text Text to draw. @param {number} x Horizontal position. @param {number} y Baseline. @param {number} size Font size. @param {string} color Text color. @returns {void} */
 export function drawText(context, text, x, y, size, color) {
-	const scale = Math.max(1, Math.floor(size / 8));
+	const scale = Math.max(1, size / 8);
 	context.fillStyle = "#0e2a38";
 	drawPixelText(context, text, x + 1, y + 1, scale);
 	context.fillStyle = color;
@@ -52,8 +52,8 @@ export function drawButton(context, label, x, y, selected, pressed = false) {
 }
 
 /** Draw the bottom navigation hint. @param {CanvasRenderingContext2D} context Canvas context. @param {string} text Hint text. @returns {void} */
-export function drawHint(context, text) {
+export function drawHint(context, text, size = 8) {
 	context.fillStyle = "rgba(14, 42, 56, 0.55)";
 	context.fillRect(0, CANVAS_HEIGHT - 20, CANVAS_WIDTH, 20);
-	drawText(context, text, 12, CANVAS_HEIGHT - 6, 8, "#fff4d6");
+	drawText(context, text, 12, CANVAS_HEIGHT - 6, size, "#fff4d6");
 }

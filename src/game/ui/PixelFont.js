@@ -53,12 +53,12 @@ const GLYPHS = {
 };
 
 /**
- * Draw a compact bitmap font with integer pixels.
+ * Draw a compact bitmap font with integer pixel bounds.
  * @param {CanvasRenderingContext2D} context Canvas context.
  * @param {string} text Text to draw.
  * @param {number} x Left edge.
  * @param {number} baseline Bottom edge.
- * @param {number} scale Integer glyph scale.
+ * @param {number} scale Glyph scale.
  * @returns {void}
  */
 export function drawPixelText(context, text, x, baseline, scale) {
@@ -67,14 +67,19 @@ export function drawPixelText(context, text, x, baseline, scale) {
 	for (const character of text.toUpperCase()) {
 		const rows = (GLYPHS[character] ?? GLYPHS["?"]).split("/");
 		for (let row = 0; row < 7; row++) {
+			const pixelTop = Math.round(top + row * scale);
+			const pixelBottom = Math.round(top + (row + 1) * scale);
 			for (let column = 0; column < 5; column++) {
-				if (rows[row][column] === "1")
+				if (rows[row][column] === "1") {
+					const pixelLeft = Math.round(cursor + column * scale);
+					const pixelRight = Math.round(cursor + (column + 1) * scale);
 					context.fillRect(
-						cursor + column * scale,
-						top + row * scale,
-						scale,
-						scale,
+						pixelLeft,
+						pixelTop,
+						Math.max(1, pixelRight - pixelLeft),
+						Math.max(1, pixelBottom - pixelTop),
 					);
+				}
 			}
 		}
 		cursor += 6 * scale;

@@ -55,31 +55,31 @@ export function renderScreenBackground(
 	const beach = name === ImageName.Menu || name === ImageName.Options;
 	const clouds = name === ImageName.SettingsScene;
 	const island = name === ImageName.Multiplayer;
-	/** @type {{name: string, speed: number}[]} */
+	/** @type {{name: string, speed: number, top?: number}[]} */
 	const layers = beach
 		? [
 				{ name: ImageName.BeachSky, speed: 0 },
-				{ name: ImageName.BeachClouds, speed: 0.12 },
+				{ name: ImageName.BeachClouds, speed: 0.12, top: 0 },
 				{ name: ImageName.BeachWater, speed: 0.2 },
 				{ name: ImageName.BeachPalm, speed: 0 },
 			]
 		: clouds
 			? [
 					{ name: ImageName.CloudSky, speed: 0 },
-					{ name: ImageName.CloudFar, speed: 0.12 },
-					{ name: ImageName.CloudNear, speed: 0.2 },
+					{ name: ImageName.CloudFar, speed: 0.12, top: 0 },
+					{ name: ImageName.CloudNear, speed: 0.2, top: 0 },
 				]
 			: island
 				? [
 						{ name: ImageName.IslandSky, speed: 0 },
-						{ name: ImageName.IslandClouds, speed: 0.12 },
+						{ name: ImageName.IslandClouds, speed: 0.12, top: 0 },
 						{ name: ImageName.IslandFar, speed: 0.16 },
 						{ name: ImageName.IslandNear, speed: 0.2 },
 					]
 				: [
 						{ name: ImageName.OceanSky, speed: 0 },
-						{ name: ImageName.OceanClouds, speed: 0.12 },
-						{ name: ImageName.OceanCloudsNear, speed: 0.2 },
+						{ name: ImageName.OceanClouds, speed: 0.12, top: 0 },
+						{ name: ImageName.OceanCloudsNear, speed: 0.2, top: 0 },
 						{ name: ImageName.OceanShore, speed: 0 },
 					];
 	const sky = images.get(layers[0].name)?.image;
@@ -88,7 +88,10 @@ export function renderScreenBackground(
 	context.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 	context.save();
 	context.imageSmoothingEnabled = false;
-	for (const [depth, { name: layer, speed }] of layers.entries()) {
+	for (const [
+		depth,
+		{ name: layer, speed, top: layerTop },
+	] of layers.entries()) {
 		const image = images.get(layer)?.image;
 		if (!image?.complete || !image.naturalWidth || !image.naturalHeight)
 			continue;
@@ -97,7 +100,7 @@ export function renderScreenBackground(
 			? Math.sin(time * 0.22) * [0, 8, 16, 28][depth]
 			: Math.sin(time * speed) * 4;
 		const left = Math.round((CANVAS_WIDTH - width) / 2 + motion);
-		const top = CANVAS_HEIGHT - image.naturalHeight;
+		const top = layerTop ?? CANVAS_HEIGHT - image.naturalHeight;
 		for (let tile = -1; tile <= 1; tile++) {
 			const x = left + tile * width;
 			context.save();

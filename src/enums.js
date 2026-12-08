@@ -3,6 +3,7 @@
 export const StateName = {
 	TitleScreen: "title-screen",
 	Instructions: "instructions",
+	SongSelect: "song-select",
 	Play: "play",
 	GameOver: "game-over",
 };
