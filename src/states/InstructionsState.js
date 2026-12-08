@@ -67,6 +67,16 @@ export default class InstructionsState extends State {
 		drawText(context, "PRESS Q W E R T Y U I", 40, 145, 16, "#fff4d6");
 		drawText(context, "AT THE HIT LINE.", 40, 165, 16, "#fff4d6");
 		drawText(context, "P OR ESC PAUSES.", 40, 195, 16, "#fff4d6");
+		drawText(context, "HOLD NOTES WITH TAILS.", 40, 218, 8, "#fff4d6");
+		drawText(context, "GRAY NOTES ARE OPTIONAL.", 40, 250, 8, "#fff4d6");
+		drawText(
+			context,
+			"SHIFT + FLASHING NOTE FOR BONUS.",
+			40,
+			234,
+			8,
+			"#fff4d6",
+		);
 		drawButton(
 			context,
 			"BACK",

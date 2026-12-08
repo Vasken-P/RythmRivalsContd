@@ -2,8 +2,15 @@ import Input from "@lib/Input.js";
 import State from "@lib/State.js";
 import { songDefinitions } from "@src/config/songs.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH, DEBUG_TOGGLE_KEY } from "@src/config.js";
+import { playHitSound } from "@src/core/audio/HitSound.js";
 import ChartParser from "@src/core/chart/ChartParser.js";
+import { createOptionalNotes } from "@src/core/chart/OptionalNotes.js";
 import { ImageName, StateName } from "@src/enums.js";
+import {
+	NOTE_LANES,
+	renderNoteHead,
+	renderNoteTarget,
+} from "@src/game/play/NoteRenderer.js";
 import PlaySession from "@src/game/play/PlaySession.js";
 import {
 	renderScreenBackground,
@@ -12,16 +19,6 @@ import {
 import { drawHint, drawText } from "@src/game/ui/UiStyle.js";
 
 const LANE_LABELS = ["Q", "W", "E", "R", "T", "Y", "U", "I"];
-const LANE_COLORS = [
-	"#ff0000",
-	"#ff7f00",
-	"#ffff00",
-	"#00c853",
-	"#0066ff",
-	"#4b0082",
-	"#8f00ff",
-	"#a6a6a6",
-];
 const LANE_WIDTH = 52;
 const TARGET_Y = 280;
 const NOTE_TRAVEL_TIME = 1500;
@@ -84,6 +81,9 @@ export default class PlayState extends State {
 	/** @type {number} */
 	laneCount = LANE_LABELS.length;
 
+	/** @type {Set<string>} */
+	noteImageErrorsReported = new Set();
+
 	/** @param {unknown} props Transition data. @returns {void} */
 	enter(props) {
 		super.enter(props);
@@ -93,6 +93,7 @@ export default class PlayState extends State {
 		this.error = null;
 		this.difficulty = null;
 		this.laneCount = LANE_LABELS.length;
+		this.noteImageErrorsReported.clear();
 		this.output = this.game.sounds.getOutput();
 
 		if (!this.output) {
@@ -168,7 +169,10 @@ export default class PlayState extends State {
 			this.difficulty = song.difficulty.replace(/Single$/, "");
 			this.laneCount = chart.maxLane + 1;
 			this.startSession(output, {
-				notes: chart.notes,
+				notes: [
+					...chart.notes,
+					...createOptionalNotes(chart.notes, chart.bpm, this.laneCount),
+				],
 				bpm: chart.bpm,
 				audioBuffer,
 				audioStartDelay: firstNoteTime + (song.audioStartOffset ?? 0),
@@ -195,7 +199,7 @@ export default class PlayState extends State {
 		this.session = new PlaySession(
 			this.game.canvas.element,
 			output,
-			options,
+			{ ...options, onHit: (judgement) => playHitSound(output, judgement) },
 			(paused) => {
 				this.game.animationsPaused = paused;
 			},
@@ -226,6 +230,7 @@ export default class PlayState extends State {
 			transitions.change(StateName.GameOver, "forward", {
 				score: this.session.engine.score,
 				misses: this.session.engine.misses,
+				failed: this.session.engine.health <= 0,
 			});
 		}
 	}
@@ -276,7 +281,7 @@ export default class PlayState extends State {
 		}
 		drawText(
 			context,
-			`Score: ${session.engine.score}    Combo: ${session.engine.combo}    Misses: ${session.engine.misses}`,
+			`Score: ${session.engine.score}  Combo: ${session.engine.combo}  HP: ${session.engine.health}`,
 			12,
 			30,
 			16,
@@ -304,40 +309,94 @@ export default class PlayState extends State {
 			);
 		}
 
+		const getNoteImage = (/** @type {string} */ name) => {
+			const sprite = this.game.images.get(name)?.image;
+			if (
+				!this.noteImageErrorsReported.has(name) &&
+				(!sprite ||
+					(sprite.complete && (!sprite.naturalWidth || !sprite.naturalHeight)))
+			) {
+				console.error(`Could not load music note sprite: ${name}.`);
+				this.noteImageErrorsReported.add(name);
+			}
+			return sprite;
+		};
+		const noteImages = NOTE_LANES.map(({ image }) => getNoteImage(image));
+		const optionalImages = NOTE_LANES.map(({ optionalImage }) =>
+			getNoteImage(optionalImage),
+		);
 		context.save();
-		context.globalAlpha = 0.5;
-		for (let lane = 0; lane < this.laneCount; lane++) {
-			context.fillStyle = LANE_COLORS[lane];
-			context.fillRect(
-				laneLeft + lane * LANE_WIDTH + 6,
-				TARGET_Y - 8,
-				LANE_WIDTH - 12,
-				16,
-			);
-		}
-		context.restore();
-
+		context.beginPath();
+		context.rect(laneLeft, 39, LANE_WIDTH * this.laneCount, TARGET_Y + 31 - 39);
+		context.clip();
 		context.fillStyle = "#ffffff";
 		context.fillRect(laneLeft, TARGET_Y - 2, LANE_WIDTH * this.laneCount, 4);
+		for (let lane = 0; lane < this.laneCount; lane++) {
+			renderNoteTarget(
+				context,
+				noteImages[lane],
+				laneLeft + lane * LANE_WIDTH + LANE_WIDTH / 2,
+				TARGET_Y,
+				NOTE_LANES[lane].color,
+				session.heldLanes.has(lane),
+			);
+		}
 		for (const note of session.engine.notes) {
-			if (note.status !== "pending") continue;
+			if (
+				note.status !== "pending" &&
+				note.status !== "holding" &&
+				!(note.status === "missed" && session.engine.hasPendingSustain(note))
+			)
+				continue;
 			const y =
 				TARGET_Y -
 				((note.strumTime - session.conductor.songPosition) / NOTE_TRAVEL_TIME) *
 					(TARGET_Y - 45);
-			if (y < 45 || y > TARGET_Y + 25) continue;
+			const endY = y - (note.duration / NOTE_TRAVEL_TIME) * (TARGET_Y - 45);
+			if (endY > TARGET_Y + 25 || y < 45) continue;
 
-			context.fillStyle = LANE_COLORS[note.lane] ?? "#ffffff";
-			context.beginPath();
-			context.roundRect(
-				laneLeft + note.lane * LANE_WIDTH + 8,
-				Math.round(y - 6),
-				LANE_WIDTH - 16,
-				12,
-				4,
+			context.fillStyle = NOTE_LANES[note.lane]?.color ?? "#ffffff";
+			if (note.duration > 0) {
+				const top = Math.max(45, endY);
+				const bottom = Math.min(TARGET_Y, y);
+				if (bottom > top) {
+					context.fillRect(
+						laneLeft + note.lane * LANE_WIDTH + LANE_WIDTH / 2 - 3,
+						Math.round(top),
+						6,
+						Math.ceil(bottom - top),
+					);
+				}
+			}
+			if (note.status !== "pending" || y > TARGET_Y + 25) continue;
+			renderNoteHead(
+				context,
+				note.optional ? optionalImages[note.lane] : noteImages[note.lane],
+				laneLeft + note.lane * LANE_WIDTH + LANE_WIDTH / 2,
+				Math.round(y),
+				note.optional ? "#999999" : (NOTE_LANES[note.lane]?.color ?? "#ffffff"),
+				note.octave,
+				session.conductor.songPosition,
 			);
-			context.fill();
 		}
+		for (let lane = 0; lane < this.laneCount; lane++) {
+			const hit = session.recentHits[lane];
+			if (!hit) continue;
+			const age = session.conductor.songPosition - hit.time;
+			if (age < 0 || age >= 260) continue;
+			const x = laneLeft + lane * LANE_WIDTH + LANE_WIDTH / 2;
+			const spread = 22 + Math.floor(age / 30);
+			context.save();
+			context.globalAlpha = 1 - age / 260;
+			context.strokeStyle = hit.judgement === "perfect" ? "#fff4a8" : "#ffffff";
+			context.lineWidth = 2;
+			context.strokeRect(x - spread, TARGET_Y - spread, spread * 2, spread * 2);
+			context.fillStyle = hit.judgement === "perfect" ? "#fff4a8" : "#ffffff";
+			context.fillRect(x - spread - 2, TARGET_Y - 2, 4, 4);
+			context.fillRect(x + spread - 2, TARGET_Y - 2, 4, 4);
+			context.restore();
+		}
+		context.restore();
 
 		const feedback = session.paused
 			? "PAUSED - P OR ESCAPE TO RESUME"

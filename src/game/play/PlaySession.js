@@ -6,6 +6,7 @@ import RhythmEngine from "../../core/engine/RhythmEngine.js";
 const LANES = ["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY", "KeyU", "KeyI"];
 const BPM = 120;
 const DURATION = 11;
+const INPUT_GRACE = 100;
 
 /**
  * @typedef {object} PlaySessionOptions
@@ -14,6 +15,7 @@ const DURATION = 11;
  * @property {AudioBuffer} [audioBuffer] Song audio to play instead of demo audio.
  * @property {number} [audioStartDelay] Seconds from chart start until audio starts; negative values wait before the chart starts.
  * @property {import("@lib/Timer.js").default} [timer] Timer used for delayed audio.
+ * @property {(judgement: "perfect" | "good") => void} [onHit] Successful-hit sound callback.
  */
 
 /**
@@ -121,6 +123,7 @@ export default class PlaySession {
 
 		this.canvas = canvas;
 		this.onPauseChange = onPauseChange;
+		this.onHit = options.onHit;
 		const audioBuffer = options.audioBuffer ?? createDemoAudio(output.context);
 		this.clock = new AudioClock(output, audioBuffer);
 		this.chartClock = new ChartClock(output.context);
@@ -132,11 +135,19 @@ export default class PlaySession {
 				(_, index) => new Note(index % 8, 1500 + index * 500),
 			);
 
-		this.engine = new RhythmEngine(notes, this.conductor.safeZoneOffset);
+		this.engine = new RhythmEngine(
+			notes,
+			this.conductor.safeZoneOffset,
+			options.bpm ?? BPM,
+		);
 		this.lastNoteTime = notes.reduce(
-			(latest, note) => Math.max(latest, note.strumTime),
+			(latest, note) => Math.max(latest, note.strumTime + note.duration),
 			0,
 		);
+		/** @type {Set<number>} */
+		this.heldLanes = new Set();
+		/** @type {({ time: number, judgement: "perfect" | "good" } | null)[]} */
+		this.recentHits = Array.from({ length: LANES.length }, () => null);
 		this.paused = false;
 		this.timer = options.timer ?? null;
 		const audioStartDelay = options.audioStartDelay ?? 0;
@@ -183,6 +194,7 @@ export default class PlaySession {
 				return;
 			}
 			const lane = LANES.indexOf(event.code);
+			if (lane >= 0) this.heldLanes.add(lane);
 			if (
 				lane < 0 ||
 				this.paused ||
@@ -192,14 +204,52 @@ export default class PlaySession {
 			)
 				return;
 			event.preventDefault();
-			const judgement = this.engine.press(lane, this.conductor.songPosition);
-			if (judgement) this.feedback = judgement.toUpperCase();
+			const judgement = this.engine.press(
+				lane,
+				this.eventSongPosition(event),
+				event.shiftKey,
+			);
+			if (judgement) {
+				this.feedback = judgement.toUpperCase();
+				this.recentHits[lane] = {
+					time: this.conductor.songPosition,
+					judgement,
+				};
+				this.onHit?.(judgement);
+			}
+		};
+		/** @param {KeyboardEvent} event Key release. */
+		this.onKeyUp = (event) => {
+			const lane = LANES.indexOf(event.code);
+			if (lane < 0) return;
+			this.heldLanes.delete(lane);
+			if (!this.paused && this.chartStarted && !this.done) {
+				this.engine.release(lane, this.eventSongPosition(event));
+			}
 		};
 		this.onBlur = () => {
+			this.heldLanes.clear();
 			if (!this.paused && !this.done) this.togglePause();
 		};
 		canvas.addEventListener("keydown", this.onKeyDown);
+		canvas.addEventListener("keyup", this.onKeyUp);
 		canvas.addEventListener("blur", this.onBlur);
+	}
+
+	/**
+	 * Map the browser's event timestamp onto the running chart clock.
+	 * @param {KeyboardEvent} event Keyboard event.
+	 * @returns {number} Song position when the event occurred, in milliseconds.
+	 */
+	eventSongPosition(event) {
+		const age = performance.now() - event.timeStamp;
+		const elapsed = Math.max(
+			0,
+			(this.chartClock.context.currentTime - this.chartClock.startedAt) * 1000,
+		);
+		const adjustment =
+			Number.isFinite(age) && age > 2 ? Math.min(age, INPUT_GRACE, elapsed) : 0;
+		return this.conductor.songPosition - adjustment;
 	}
 
 	/**
@@ -253,6 +303,9 @@ export default class PlaySession {
 		this.chartClock.play();
 		this.chartStarted = true;
 		this.chartStartRemaining = 0;
+		for (const lane of this.heldLanes) {
+			this.engine.hold(lane, this.conductor.songPosition);
+		}
 		this.feedback = "Hit the notes at the line!";
 	}
 
@@ -260,9 +313,10 @@ export default class PlaySession {
 	get done() {
 		return (
 			this.chartStarted &&
-			this.clock.currentTime >= this.clock.buffer.duration &&
-			this.conductor.songPosition >=
-				this.lastNoteTime + this.conductor.safeZoneOffset
+			(this.engine.health <= 0 ||
+				(this.clock.currentTime >= this.clock.buffer.duration &&
+					this.conductor.songPosition >=
+						this.lastNoteTime + this.conductor.safeZoneOffset + INPUT_GRACE))
 		);
 	}
 
@@ -271,6 +325,7 @@ export default class PlaySession {
 		if (this.done) return;
 		this.paused = !this.paused;
 		if (this.paused) {
+			if (this.chartStarted) this.engine.update(this.conductor.songPosition);
 			this.chartClock.pause();
 			if (this.audioStarted) this.clock.pause();
 			if (this.chartStartTimer) {
@@ -292,6 +347,15 @@ export default class PlaySession {
 				this.audioStartDeadline = null;
 			}
 		} else {
+			if (this.chartStarted) {
+				for (let lane = 0; lane < LANES.length; lane++) {
+					if (this.heldLanes.has(lane)) {
+						this.engine.hold(lane, this.conductor.songPosition);
+					} else {
+						this.engine.release(lane, this.conductor.songPosition);
+					}
+				}
+			}
 			if (this.chartStarted) this.chartClock.play();
 			else this.scheduleChartStart(this.chartStartRemaining);
 			if (this.audioStarted) this.clock.play();
@@ -305,7 +369,8 @@ export default class PlaySession {
 	 * @returns {void}
 	 */
 	update() {
-		if (!this.paused) this.engine.update(this.conductor.songPosition);
+		if (!this.paused && this.chartStarted && this.engine.health > 0)
+			this.engine.update(this.conductor.songPosition, INPUT_GRACE);
 	}
 
 	/** @returns {void} Remove session listeners and stop playback. */
@@ -317,6 +382,7 @@ export default class PlaySession {
 		this.chartStartTimer = null;
 		this.chartClock.pause();
 		this.canvas.removeEventListener("keydown", this.onKeyDown);
+		this.canvas.removeEventListener("keyup", this.onKeyUp);
 		this.canvas.removeEventListener("blur", this.onBlur);
 		this.clock.pause();
 	}

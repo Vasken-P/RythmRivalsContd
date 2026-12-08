@@ -1,12 +1,12 @@
 # Final Project
 
-- [ ] Read the [project requirements](http://game.singh.gg/docs/project/requirements).
-- [ ] Replace the sample proposal below with the one for your game idea.
-- [ ] Submit your proposal by November 17 @ 23:59 and get it greenlit by Vik.
-- [ ] Place any assets in `assets/` and add them to `src/assets.js`.
-- [ ] Decide on a width and height inside `src/config.js`. They will most likely be determined by the size of the assets you find. Pixel-art game? Set `PIXEL_ART` to `true`.
-- [ ] Build one feature per branch, constantly referring to your contract to keep yourself on track.
-- [ ] Keep the **Checks** workflow green: write JSDoc as you go, and put shared typedefs in `src/globals.d.ts`.
+- [x] Read the [project requirements](http://game.singh.gg/docs/project/requirements).
+- [x] Replace the sample proposal below with the one for your game idea.
+- [x] Submit your proposal by November 17 @ 23:59 and get it greenlit by Vik.
+- [x] Place any assets in `assets/` and add them to `src/assets.js`.
+- [x] Decide on a width and height inside `src/config.js`. They will most likely be determined by the size of the assets you find. Pixel-art game? Set `PIXEL_ART` to `true`.
+- [x] Build one feature per branch, constantly referring to your contract to keep yourself on track.
+- [x] Keep the **Checks** workflow green: write JSDoc as you go, and put shared typedefs in `src/globals.d.ts`.
 - [ ] Push the `slice` tag before class on December 8.
 - [ ] Amend your contract and add the Playtest section by December 11.
 - [ ] Record your video in Teams and share it with Vik, fill in the Final evidence tab of the Contract Builder, download the itch.io build (see below), and upload to the game jam by December 17.
@@ -25,13 +25,31 @@ Implementation tasks and ownership: [Project implementation plan](docs/implement
 
 Open the game with a local web server and focus the canvas. Use the arrow keys
 and Enter (or click) to choose **Play**, then **Singleplayer**. This starts the
-Aloe Lite audio and its charts. Press `Q W E R T Y U I` as notes cross
+Aloe Lite audio and its Medium chart. Press `Q W E R T Y U I` as notes cross
 the line; `P` or Escape pauses and resumes. It ends with a score and miss
 count. If Play is entered without song data, it uses the built-in synthesized
-timing demo. Holds, special notes, health, song selection and the competitive
-modes are not implemented yet.
+timing demo. Song selection, boss battle and multiplayer are not implemented yet.
 The highway shows only the lanes needed by the selected chart, up to eight
 supported lanes.
+
+Each lane uses its own colored music-note sprite for both notes and targets;
+the target lights up while its lane key is held. Muted bonus-note sprites
+match their lanes and appear only in sparse gaps and empty lanes; hit them for
+extra points, or ignore them without losing health or combo. There may be no
+bonus notes in very dense sections.
+Hold notes with tails as they pass the line. A brief release can be recovered
+by pressing again before the missed sustain pieces expire. Press Shift with an
+octave note whose border flashes white and pink for a 200-point bonus; without Shift it remains hittable
+until its timing window expires. Each missed note or sustain piece costs 10
+health and resets combo; a successful required-note press or sustain piece
+restores 2 health, up to 100. At zero health the solo run ends. Pausing
+freezes holds; keep or re-press their lanes when resuming.
+
+To mark an existing chart note as an octave note, add an event in the same
+difficulty section at the same tick, for example `1536 = E "octave 1"` for lane
+
+1. The marker must match exactly one note. Tell Me You Know's Expert chart
+   includes a few example octave markers.
 
 The menu's multiplayer and keybinding options are UI placeholders. Exit explains
 how to close the browser tab; browsers cannot reliably close a tab they did not
@@ -59,6 +77,12 @@ negative offset makes the audio lead the chart. If the calculated delay is
 negative, audio starts immediately and the chart waits by the corresponding
 amount before its clock begins, without changing note timestamps.
 P or Escape pauses the song, chart, scenery, and shared animations together.
+
+Successful hits produce a short synthesized click and a lane flash. Input is
+judged against the chart clock at the key event's timestamp, with up to 100 ms
+of allowance for delayed browser events. Like [Psych Engine's input handling](https://github.com/ShadowMario/FNF-PsychEngine/blob/main/source/states/PlayState.hx),
+the game selects the earliest hittable note in that lane and permits harmless
+empty presses; it does not copy Psych Engine's scoring or timing settings.
 
 Gameplay uses the layered beach assets with a slow, depth-dependent camera pan
 driven by playback position. The scenery freezes with the song, and a dark note
@@ -94,20 +118,20 @@ Using Matter.js? Uncomment its `<script>` tag in `index.html` and the build will
 
 ## ✒️ Pitch
 
-**Rhythm Rivals** is a rhythm game inspired by Guitar Hero. Notes move toward a target in time with a song, and players press the matching keys to earn points and keep their health up. Players can challenge a computer-controlled boss or compete against a friend on the same keyboard. The boss can send a special attack note: the player counters it by hitting it, or risks a penalty such as health damage or inverted notes. Held notes, optional percussion notes, and bonus octave-up notes add variety to the gameplay.
+**Rhythm Rivals** is a rhythm game inspired by Guitar Hero. Notes move toward a target in time with a song, and players press the matching keys to earn points and keep their health up. Players can challenge a computer-controlled boss or play cooperatively with a friend. The boss can send a special attack note: the player counters it by hitting it, or risks a penalty such as health damage or inverted notes. Held notes, optional percussion notes, and bonus octave-up notes add variety to the gameplay.
 
 ## 🎮 How the game works
 
 - **Standard difficulty:** Play with four note keys and two optional percussion keys.
 - **Hard difficulty:** Play with seven note keys and two optional percussion keys.
-- **Health:** Missing required notes lowers health; hitting notes restores it. In solo play, reaching zero ends the run and the player must restart the chart. In 1v1, both players continue until the song ends, even if one reaches zero.
-- **Held notes:** Press and hold the matching key until the note ends.
+- **Health:** Missing required notes lowers health; hitting notes restores it. In solo play, reaching zero ends the run and the player must restart the chart. Health rules for multiplayer are still to be decided.
+- **Held notes:** Hold the matching key as the tail passes; briefly released sustain pieces can be recovered within their hit window.
 - **Octave-up notes:** Optional notes flash a different color. Hold `Shift` while pressing the matching key to earn bonus points. Missing an octave-up note causes health loss.
 - **Star gauge:** Accumulate a star meter during gameplay. When full, activate it for brief immunity to damage from missed notes.
 - **Boss mode:** Compete against a computer opponent's score. Beat its score to win. The boss can send special attack notes that the player counters by hitting them; the penalty for missing one is still undecided.
-- **Local 1v1 mode:** Two players use the same keyboard to play the same song. Both continue through the chart even if one reaches zero health; the player with the higher score at the end wins.
+- **Co-op multiplayer:** Two players work together to play the same song. Controls and connection details are still to be decided.
 
-**Controls:** For solo play, use `A S D F` for standard notes, `G` for percussion, and `A S D F G H J` for hard difficulty. For local 1v1, Player 1 uses `A S D F` and Player 2 uses `J K L ;`. Online multiplayer is a possible nice-to-have, not part of the planned contract.
+**Controls:** For solo play, use `A S D F` for standard notes, `G` for percussion, and `A S D F G H J` for hard difficulty. Multiplayer controls are still to be decided.
 
 ## 📜 Contract
 
@@ -115,26 +139,28 @@ Using Matter.js? Uncomment its `<script>` tag in `index.html` and the build will
 
 **Team**: Xavier Mohammed, Vasken Poitras · **Total**: 140 / 130
 
-| Type | Item | Pts | Owner | Where | Done when | Partial |
-| --- | --- | --- | --- | --- | --- | --- |
-| Core | Global state machine | 10 |  | `src/states/` | Every transition in the state diagram can be triggered. | One transition is missing. |
-| Core | Instructions | 5 |  | `src/states/InstructionsState.js` | Players can open instructions explaining the controls, health, scoring, and special notes. | Instructions show basic controls but not special notes. |
-| Core | Git usage | 5 |  |  | One branch per feature merged into main, with commits on at least 10 different days. | Branches are used, but most commits are in the last week. |
-| Core | Inheritance | 10 |  | `src/objects/Note.js` | A base note class shares note behavior; at least two subclasses add different behavior. | Two subclasses exist, but one does not implement its distinct behavior. |
-| Core | Types & JSDoc | 10 |  |  | The Checks workflow passes on the final commit, every function and class has a JSDoc block, and typedefs shared by more than one file live in src/globals.d.ts. | The Checks workflow passes, but some functions or classes have no JSDoc block. |
-| Feature | Difficulty and note lanes | 10 | Xavier Mohammed | `src/states/SongSelectState.js, src/objects/Note.js` | The player can choose standard (four notes + two percussion) or hard (seven notes + two percussion) and hit notes using the matching keys. | Standard mode works, but hard mode is unavailable. |
-| Feature | Special notes | 10 | Xavier Mohammed | `src/objects/HoldNote.js, src/objects/OctaveNote.js` | Held notes require the key to be held until release. Octave-up notes award bonus points when hit with Shift and the matching key; missing them causes health loss. | Held notes work, but octave damage penalty does not. |
-| Feature | Boss battle | 10 | Vasken Poitras | `src/states/PlayState.js, src/objects/Boss.js` | The boss earns a visible score and sends a distinct attack note. Hitting the attack note counters it; missing it triggers a selected penalty, such as health damage or inverted notes. The result is shown at the end of the song. | The boss score and end result work, but the attack note cannot yet be countered. |
-| Feature | Local 1v1 | 10 | Vasken Poitras | `src/states/PlayState.js, src/objects/Player.js` | Two players use separate controls on the same keyboard to play the same chart through to the end, see their scores, and receive a winner or tie result based on score. | Both players can hit notes and score, but no winner is displayed. |
-| Technique | Data-driven content | 10 |  | `src/songs/, src/objects/Note.js` | Songs and note timings load from data files; adding a song chart does not require game-code changes. | One chart loads from a data file, but adding another requires code changes. |
-| Technique | Goal structure | 5 |  | `src/states/PlayState.js, src/objects/Player.js` | Missing required notes reduces health, hitting notes restores it, and reaching zero health ends a solo run. In 1v1, both players finish the chart; the final score determines the winner. | Health changes and zero health ends a solo run, but finishing the song has no result. |
-| Technique | Scoring / rewards | 5 |  | `src/objects/Player.js, src/states/PlayState.js` | Successful notes add visible points, and octave notes award a bonus. | Regular notes earn visible points, but octave bonuses do not work. |
-| Technique | Persistence, minimal | 5 |  | `src/scores.js` | Best scores are saved and still visible after a page reload. | Scores save, but are not displayed after reloading. |
-| Technique | Pause | 5 |  | `src/states/PlayState.js` | A pause key freezes notes, timers, and music; resuming continues the song and notes together. | Notes freeze, but music or timers continue. |
-| Technique | Sound & music | 5 |  | `src/assets.js and gameplay states` | Songs play during gameplay, with UI sounds and effects for at least three gameplay actions. | Music works, but fewer than three gameplay sound effects work. |
-| Technique | HUD & fonts | 5 |  | `src/states/PlayState.js` | Score, health, star gauge, and the current objective are visible, with a separate font for the title. | Score and health are visible, but gauge, objective, or title font is missing. |
-| Technique | Collision | 10 |  | `src/states/PlayState.js` | Notes are detected when in the hit window (e.g., ±100ms of the target). Timing accuracy determines score (perfect/good/miss). | Notes register on hit, but timing-based scoring is not implemented |
-| Technique | Star Gauge | 10 |  | `src/objects/Player.js` | A star meter accumulates during play. When full, the player can activate it for brief immunity to damage from missed notes. | Star meter fills, but immunity does not activate. |
+The linked contract builder reflects the earlier proposal and needs to be updated to match the changes below.
+
+| Type      | Item                      | Pts | Owner                              | Where                                                | Done when                                                                                                                                                                                                                          | Partial                                                                               |
+| --------- | ------------------------- | --- | ---------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Core      | Global state machine      | 10  |                                    | `src/states/`                                        | Every transition in the state diagram can be triggered.                                                                                                                                                                            | One transition is missing.                                                            |
+| Core      | Instructions              | 5   |                                    | `src/states/InstructionsState.js`                    | Players can open instructions explaining the controls, health, scoring, and special notes.                                                                                                                                         | Instructions show basic controls but not special notes.                               |
+| Core      | Git usage                 | 5   |                                    |                                                      | One branch per feature merged into main, with commits on at least 10 different days.                                                                                                                                               | Branches are used, but most commits are in the last week.                             |
+| Core      | Inheritance               | 10  |                                    | `src/objects/Note.js`                                | A base note class shares note behavior; at least two subclasses add different behavior.                                                                                                                                            | Two subclasses exist, but one does not implement its distinct behavior.               |
+| Core      | Types & JSDoc             | 10  |                                    |                                                      | The Checks workflow passes on the final commit, every function and class has a JSDoc block, and typedefs shared by more than one file live in src/globals.d.ts.                                                                    | The Checks workflow passes, but some functions or classes have no JSDoc block.        |
+| Feature   | Difficulty and note lanes | 10  | Vasken Poitras                     | `src/states/SongSelectState.js, src/objects/Note.js` | The player can choose standard (four notes + two percussion) or hard (seven notes + two percussion) and hit notes using the matching keys.                                                                                         | Standard mode works, but hard mode is unavailable.                                    |
+| Feature   | Special notes             | 10  | Xavier Mohammed                    | `src/objects/HoldNote.js, src/objects/OctaveNote.js` | Held notes require the key to be held until release. Octave-up notes award bonus points when hit with Shift and the matching key; missing them causes health loss.                                                                 | Held notes work, but octave damage penalty does not.                                  |
+| Feature   | Boss battle               | 10  | Xavier Mohammed and Vasken Poitras | `src/states/PlayState.js, src/objects/Boss.js`       | The boss earns a visible score and sends a distinct attack note. Hitting the attack note counters it; missing it triggers a selected penalty, such as health damage or inverted notes. The result is shown at the end of the song. | The boss score and end result work, but the attack note cannot yet be countered.      |
+| Feature   | Co-op multiplayer         | 10  | Xavier Mohammed and Vasken Poitras | `src/states/PlayState.js, src/objects/Player.js`     | Two players play the same chart cooperatively through to the end and see their scores and a shared result.                                                                                                                         | Both players can hit notes and score, but no shared result is displayed.              |
+| Technique | Data-driven content       | 10  |                                    | `src/songs/, src/objects/Note.js`                    | Songs and note timings load from data files; adding a song chart does not require game-code changes.                                                                                                                               | One chart loads from a data file, but adding another requires code changes.           |
+| Technique | Goal structure            | 5   |                                    | `src/states/PlayState.js, src/objects/Player.js`     | Missing required notes reduces health, hitting notes restores it, and reaching zero health ends a solo run. Co-op players work together and receive a shared result.                                                               | Health changes and zero health ends a solo run, but finishing the song has no result. |
+| Technique | Scoring / rewards         | 5   |                                    | `src/objects/Player.js, src/states/PlayState.js`     | Successful notes add visible points, and octave notes award a bonus.                                                                                                                                                               | Regular notes earn visible points, but octave bonuses do not work.                    |
+| Technique | Persistence, minimal      | 5   |                                    | `src/scores.js`                                      | Best scores are saved and still visible after a page reload.                                                                                                                                                                       | Scores save, but are not displayed after reloading.                                   |
+| Technique | Pause                     | 5   |                                    | `src/states/PlayState.js`                            | A pause key freezes notes, timers, and music; resuming continues the song and notes together.                                                                                                                                      | Notes freeze, but music or timers continue.                                           |
+| Technique | Sound & music             | 5   |                                    | `src/assets.js and gameplay states`                  | Songs play during gameplay, with UI sounds and effects for at least three gameplay actions.                                                                                                                                        | Music works, but fewer than three gameplay sound effects work.                        |
+| Technique | HUD & fonts               | 5   |                                    | `src/states/PlayState.js`                            | Score, health, star gauge, and the current objective are visible, with a separate font for the title.                                                                                                                              | Score and health are visible, but gauge, objective, or title font is missing.         |
+| Technique | Collision                 | 10  |                                    | `src/states/PlayState.js`                            | Notes are detected when in the hit window (e.g., ±100ms of the target). Timing accuracy determines score (perfect/good/miss).                                                                                                      | Notes register on hit, but timing-based scoring is not implemented                    |
+| Technique | Star Gauge                | 10  |                                    | `src/objects/Player.js`                              | A star meter accumulates during play. When full, the player can activate it for brief immunity to damage from missed notes.                                                                                                        | Star meter fills, but immunity does not activate.                                     |
 
 ## 🤖 Game state diagram
 
@@ -156,11 +182,11 @@ The pause menu could be an overlay during `Play` rather than a separate game sta
 
 ## 🗺️ Types table
 
-| Thing with types | Base class | Subclasses | What the base class shares |
-|---|---|---|---|
-| Note | `Note` | `TapNote`, `HoldNote`, `OctaveNote` | Lane, timing, position, drawing, and common hit-checking behavior |
-| Player | — | — | Solo and 1v1 players use the same class with different controls, scores, health, and star gauge |
-| StarGauge | `StarGauge` | — | Tracks meter fill, activation, and immunity duration |
+| Thing with types | Base class  | Subclasses                          | What the base class shares                                                                        |
+| ---------------- | ----------- | ----------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Note             | `Note`      | `TapNote`, `HoldNote`, `OctaveNote` | Lane, timing, position, drawing, and common hit-checking behavior                                 |
+| Player           | —           | —                                   | Solo and co-op players use the same class with their own controls, scores, health, and star gauge |
+| StarGauge        | `StarGauge` | —                                   | Tracks meter fill, activation, and immunity duration                                              |
 
 ## 🧵 Gameplay wireframe
 
@@ -183,8 +209,6 @@ A rough sketch is enough for the proposal. Here's a starting point for the main 
 +------------------------------------------------+
 ```
 
-
-
 ![title screen](image-1.png)
 made with ai, the buttons and title should be left aligned
 
@@ -192,7 +216,7 @@ made with ai, the buttons and title should be left aligned
 made with ai, allows the user to scroll through a list of songs. (these 2 are not the actual songs) accessed by hitting play on the title screen
 
 ![game screen](image.png)
-For 1v1, you could show two smaller sets of lanes side by side.
+For co-op, you could show two smaller sets of lanes side by side.
 a boss sprite may sit on the right, with a health bar mirroring the player
 ai used in generating this image. gameplay beging when enter is hit in the song select screen
 
@@ -202,12 +226,9 @@ Accessed by hitting escape mid game, this simple overlay offers the player a mom
 ![credits page](image-4.png)
 credits, accessed through the main menu. the song names are all messed up
 
-
-
 ## 🎨 Assets
 
-*To be decided and credited before submission. The current song-chart candidates are "Aloe Lite" and "Through the Fire and Flames." Not monetizing the game does not by itself establish permission to share those recordings; the course README calls for an itch.io upload. Use either track only if you have the necessary permission, or choose original or appropriately licensed music instead.*
-
+_To be decided and credited before submission. The current song-chart candidates are "Aloe Lite" and "Through the Fire and Flames." Not monetizing the game does not by itself establish permission to share those recordings; the course README calls for an itch.io upload. Use either track only if you have the necessary permission, or choose original or appropriately licensed music instead._
 
 ### 🖼️ Images
 
@@ -218,14 +239,14 @@ credits, accessed through the main menu. the song names are all messed up
 - [Joystix](https://www.dafont.com/joystix.font) by Typodermic Fonts for all the text.
 
 ### Music and sound effects:
+
 Songs, note-hit sounds, miss sounds, and menu sounds — include creators and sources. Check that you have permission to use and publish them. (we do, so long as we dont monetise the game) (plus, good kid music is free range)
 
 ## 📦 Code packages
 
-*To be decided.* List any outside libraries or packages you use and what each does. The course's `lib/` folder does not need to be listed.
+_To be decided._ List any outside libraries or packages you use and what each does. The course's `lib/` folder does not need to be listed.
 
 The level and score sit in the top corners, with the hearts next to the score, so the middle of the screen stays clear for the ball and the falling power-ups.
-
 
 ---
 

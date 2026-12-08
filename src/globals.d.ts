@@ -63,6 +63,7 @@ declare global {
 		readonly tick: number;
 		readonly lane: number;
 		readonly duration: number;
+		readonly octave: boolean;
 	};
 
 	/** Parsed chart data return value */
