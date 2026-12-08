@@ -62,15 +62,15 @@ optional = false;
 These are fields on the `Note` class. Each note starts pending and is required
 unless its `optional` flag is set. Its other fields include:
 
-| Property | Meaning |
-| --- | --- |
-| `lane` | Zero-based column: 0 is Q, 1 is W, and so on through I. |
+| Property    | Meaning                                                            |
+| ----------- | ------------------------------------------------------------------ |
+| `lane`      | Zero-based column: 0 is Q, 1 is W, and so on through I.            |
 | `strumTime` | When the note reaches the hit line, in milliseconds of chart time. |
-| `duration` | Hold length in milliseconds; zero means a tap. |
-| `tick` | Original chart position, before conversion to milliseconds. |
-| `status` | `pending`, `holding`, `hit` or `missed`. |
-| `octave` | Whether the player must press Shift with the lane key. |
-| `optional` | Whether this is a penalty-free bonus note. |
+| `duration`  | Hold length in milliseconds; zero means a tap.                     |
+| `tick`      | Original chart position, before conversion to milliseconds.        |
+| `status`    | `pending`, `holding`, `hit` or `missed`.                           |
+| `octave`    | Whether the player must press Shift with the lane key.             |
+| `optional`  | Whether this is a penalty-free bonus note.                         |
 
 For example, `new Note(0, 1000, 500)` is a Q-lane hold starting at
 1,000 ms and ending at 1,500 ms. A normal note starts as `pending`.
@@ -286,15 +286,15 @@ this.score +=
 The early `return` means optional notes skip the combo and health changes
 below it. `Math.min()` keeps health at or below 100.
 
-| Action | Current result |
-| --- | --- |
-| Hit a required note | 350 points for perfect, 150 for good; combo +1 and health +2, capped at 100. |
-| Hit an octave note with Shift | Required-note points plus 200 bonus points. |
-| Miss a required or octave note | Misses +1, combo resets and health -10. |
-| Hit an optional note | 200 points for perfect or 100 for good; health and combo stay unchanged. |
-| Ignore an optional note | It becomes missed internally, but does not change misses, combo or health. |
-| Hit a sustain piece | Health +2, capped at 100; no extra score or combo. |
-| Miss a sustain piece | Misses +1, combo resets and health -10. |
+| Action                         | Current result                                                               |
+| ------------------------------ | ---------------------------------------------------------------------------- |
+| Hit a required note            | 350 points for perfect, 150 for good; combo +1 and health +2, capped at 100. |
+| Hit an octave note with Shift  | Required-note points plus 200 bonus points.                                  |
+| Miss a required or octave note | Misses +1, combo resets and health -10.                                      |
+| Hit an optional note           | 200 points for perfect or 100 for good; health and combo stay unchanged.     |
+| Ignore an optional note        | It becomes missed internally, but does not change misses, combo or health.   |
+| Hit a sustain piece            | Health +2, capped at 100; no extra score or combo.                           |
+| Miss a sustain piece           | Misses +1, combo resets and health -10.                                      |
 
 A hold is divided into sustain pieces spaced one quarter of a beat apart,
 using the chart's initial BPM. The head scores once; each piece is checked
@@ -367,7 +367,7 @@ For example, this entry is the first lane, Q:
 PlayState chooses between the two images when drawing a note:
 
 ```js
-note.optional ? optionalImages[note.lane] : noteImages[note.lane]
+note.optional ? optionalImages[note.lane] : noteImages[note.lane];
 ```
 
 That expression is one argument to `renderNoteHead()`: optional notes use the
@@ -422,10 +422,7 @@ pitches. This is audio/visual feedback, **not physical vibration**.
 
 ```js
 oscillator.type = "triangle";
-oscillator.frequency.setValueAtTime(
-	judgement === "perfect" ? 1200 : 850,
-	now,
-);
+oscillator.frequency.setValueAtTime(judgement === "perfect" ? 1200 : 850, now);
 oscillator.frequency.exponentialRampToValueAtTime(500, now + 0.035);
 gain.gain.setValueAtTime(0.0001, now);
 gain.gain.exponentialRampToValueAtTime(0.035, now + 0.002);

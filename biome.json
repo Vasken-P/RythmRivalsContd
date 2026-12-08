@@ -5,6 +5,7 @@
 			"**",
 			"!lib/Matter.js",
 			"!build",
+			"!graphify-out",
 			"!.history",
 			"!Skill&Agents/Skills/agent-skills-main",
 			"!Skill&Agents/Skills/graphify-8"
