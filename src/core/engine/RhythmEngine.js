@@ -98,7 +98,7 @@ export default class RhythmEngine {
 				this.remainingSustains.set(event.note, remaining);
 				if (event.hit) {
 					if (!event.note.optional)
-						this.health = Math.min(100, this.health + 2);
+						this.health = Math.min(100, this.health + 1);
 				} else {
 					this.failedSustains.add(event.note);
 					this.penalize(event.note);
@@ -145,7 +145,7 @@ export default class RhythmEngine {
 			return judgement;
 		}
 		this.combo++;
-		this.health = Math.min(100, this.health + 2);
+		this.health = Math.min(100, this.health + 1);
 		this.score +=
 			(judgement === "perfect" ? 350 : 150) + (note.octave ? 200 : 0);
 		this.update(time);
