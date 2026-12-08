@@ -44,4 +44,20 @@ export const songDefinitions = Object.freeze({
 		difficulty: "EasySingle",
 		audioStartOffset: -0.6,
 	}),
+	[SongName.TTFTF]: Object.freeze({
+		name: "TTF&F",
+		coverPath: "./assets/songs/TTF&F/album.jpg",
+		chartPath: "./assets/songs/TTF&F/notes.chart",
+		audioPath: "./assets/songs/TTF&F/through-the-fire-and-flames.mp3",
+		difficulty: "EasySingle",
+		audioStartOffset: -0.25,
+	}),
+	[SongName.RiskItAll]: Object.freeze({
+		name: "Risk It All",
+		coverPath: "./assets/songs/Risk It All/album.jpg",
+		chartPath: "./assets/songs/Risk It All/notes.chart",
+		audioPath: "./assets/songs/Risk It All/risk-it-all-8-bit.mp3",
+		difficulty: "HardSingle",
+		audioStartOffset: -0.2,
+	}),
 });

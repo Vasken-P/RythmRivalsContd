@@ -14,6 +14,8 @@ export const SongName = {
 	TMYK: "tmyk",
 	Cicada: "cicada",
 	Witches: "witches",
+	TTFTF: "ttf&f",
+	RiskItAll: "risk-it-all",
 };
 
 export const FontName = {};
