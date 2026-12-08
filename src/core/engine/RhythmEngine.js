@@ -54,7 +54,7 @@ export default class RhythmEngine {
 		note.status = "hit";
 		this.combo++;
 		const judgement =
-			Math.abs(note.strumTime - time) <= 45 ? "perfect" : "good";
+			Math.abs(note.strumTime - time) <= 20 ? "perfect" : "good";
 		this.score += judgement === "perfect" ? 350 : 150;
 		return judgement;
 	}

@@ -16,7 +16,7 @@ export const songDefinitions = Object.freeze({
 		coverPath: "./assets/songs/Aloe Lite/album.jpg",
 		chartPath: "./assets/songs/Aloe Lite/notes.chart",
 		audioPath: "./assets/songs/Aloe Lite/good-kid-aloe-lite-8-bit.mp3",
-		difficulty: "EasySingle",
+		difficulty: "MediumSingle",
 		audioStartOffset: -0.65,
 	}),
 	[SongName.TMYK]: Object.freeze({
@@ -32,7 +32,7 @@ export const songDefinitions = Object.freeze({
 		coverPath: "./assets/songs/Cicada/album.jpg",
 		chartPath: "./assets/songs/Cicada/notes.chart",
 		audioPath: "./assets/songs/Cicada/song.opus",
-		difficulty: "MediumSingle",
+		difficulty: "EasySingle",
 		audioStartOffset: -2.7,
 	}),
 	[SongName.Witches]: Object.freeze({
