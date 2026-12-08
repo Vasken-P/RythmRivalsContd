@@ -85,7 +85,17 @@ export default class SongSelectState extends State {
 		}));
 		this.difficulties = [];
 		this.metadata = null;
-		this.selectedSongIndex = 0;
+		const songId =
+			typeof props === "object" &&
+			props !== null &&
+			"songId" in props &&
+			typeof props.songId === "string"
+				? props.songId
+				: null;
+		const requestedSongIndex = this.songs.findIndex(
+			(choice) => choice.id === songId,
+		);
+		this.selectedSongIndex = Math.max(0, requestedSongIndex);
 		this.selectedDifficulty = this.currentChoice.song.difficulty;
 		this.loading = false;
 		this.error = null;

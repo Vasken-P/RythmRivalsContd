@@ -32,9 +32,9 @@ export const songDefinitions = Object.freeze({
 		name: "Cicada",
 		coverPath: "./assets/songs/Cicada/album.jpg",
 		chartPath: "./assets/songs/Cicada/notes.chart",
-		audioPath: "./assets/songs/Cicada/song.opus",
+		audioPath: "./assets/songs/Cicada/good-kid-cicada-8-bit.mp3",
 		difficulty: "EasySingle",
-		audioStartOffset: -2.7,
+		audioStartOffset: -1.2,
 	}),
 	[SongName.Witches]: Object.freeze({
 		name: "Witches",

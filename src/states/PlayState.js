@@ -12,6 +12,7 @@ import {
 	renderNoteTarget,
 } from "@src/game/play/NoteRenderer.js";
 import PlaySession from "@src/game/play/PlaySession.js";
+import PauseOverlay from "@src/game/ui/PauseOverlay.js";
 import {
 	renderScreenBackground,
 	renderSunlight,
@@ -65,6 +66,9 @@ function hasSongSelection(props) {
  * @extends {State<unknown>}
  */
 export default class PlayState extends State {
+	/** @type {PauseOverlay} */
+	pauseOverlay = new PauseOverlay();
+
 	/** @type {PlaySession | null} */
 	session = null;
 
@@ -86,6 +90,9 @@ export default class PlayState extends State {
 	/** @type {number} */
 	laneCount = LANE_LABELS.length;
 
+	/** @type {string | null} */
+	songId = null;
+
 	/** @type {Set<string>} */
 	noteImageErrorsReported = new Set();
 
@@ -97,6 +104,8 @@ export default class PlayState extends State {
 		this.loading = false;
 		this.error = null;
 		this.difficulty = null;
+		this.songId = isSongSelection(props) ? props.songId : null;
+		this.pauseOverlay.reset();
 		this.laneCount = LANE_LABELS.length;
 		this.noteImageErrorsReported.clear();
 		this.output = this.game.sounds.getOutput();
@@ -138,6 +147,7 @@ export default class PlayState extends State {
 		this.output = null;
 		this.loading = false;
 		this.difficulty = null;
+		this.songId = null;
 		this.laneCount = LANE_LABELS.length;
 		this.game.animationsPaused = false;
 		super.exit();
@@ -213,6 +223,7 @@ export default class PlayState extends State {
 			{ ...options, onHit: (judgement) => playHitSound(output, judgement) },
 			(paused) => {
 				this.game.animationsPaused = paused;
+				if (paused) this.pauseOverlay.reset();
 			},
 		);
 		this.loading = false;
@@ -236,6 +247,28 @@ export default class PlayState extends State {
 		}
 
 		if (!this.session) return;
+		input.isKeyPressed(Input.KEYS.P);
+		input.isKeyPressed(Input.KEYS.ESCAPE);
+		if (this.session.paused) {
+			const action = this.pauseOverlay.update(input);
+			if (action === "resume") {
+				this.session.togglePause();
+			} else if (action === "songs") {
+				transitions.change(
+					StateName.SongSelect,
+					"back",
+					this.songId ? { songId: this.songId } : undefined,
+				);
+			} else if (action === "volume-up" || action === "volume-down") {
+				const direction = action === "volume-up" ? 1 : -1;
+				const volume = this.game.sounds.masterVolume;
+				this.game.sounds.setMasterVolume(
+					Math.round((volume + direction * 0.1) * 10) / 10,
+				);
+			}
+			return;
+		}
+		input.isMouseButtonPressed(Input.MOUSE.LEFT);
 		this.session.update();
 		if (this.session.done) {
 			transitions.change(StateName.GameOver, "forward", {
@@ -409,10 +442,11 @@ export default class PlayState extends State {
 		}
 		context.restore();
 
-		const feedback = session.paused
-			? "PAUSED - P OR ESCAPE TO RESUME"
-			: session.feedback;
-		drawHint(context, `${feedback}    SHIFT+F FULLSCREEN`);
+		if (session.paused) {
+			this.pauseOverlay.render(context, this.game.sounds.masterVolume);
+			return;
+		}
+		drawHint(context, `${session.feedback}    SHIFT+F FULLSCREEN`);
 		if (session.clock.output.context.state !== "running") {
 			drawText(
 				context,

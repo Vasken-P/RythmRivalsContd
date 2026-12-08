@@ -301,3 +301,26 @@ test("changing songs resets difficulty to the new song default and Escape return
 		globalThis.fetch = originalFetch;
 	}
 });
+
+test("re-entering song selection restores the song but resets its difficulty", async () => {
+	const originalFetch = globalThis.fetch;
+	globalThis.fetch = async () => ({
+		ok: true,
+		text: async () => chartWithAllDifficulties,
+	});
+
+	try {
+		const { state } = createSongSelectState();
+		state.enter({ songId: SongName.TMYK });
+
+		assert.equal(state.currentChoice.id, SongName.TMYK);
+		assert.equal(
+			state.selectedDifficulty,
+			songDefinitions[SongName.TMYK].difficulty,
+		);
+		await new Promise(setImmediate);
+		assert.equal(state.metadata.Artist, "Test Artist");
+	} finally {
+		globalThis.fetch = originalFetch;
+	}
+});
