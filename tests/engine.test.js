@@ -55,7 +55,7 @@ test("late notes miss once and reset combo regardless of frame time", () => {
 	assert.equal(engine.press(1, 3000), null);
 });
 
-test("sustain pieces grant health without extra score or combo", () => {
+test("held sustain pieces restore health without extra score or combo", () => {
 	const notes = [new Note(0, 1000, 500)];
 	const engine = new RhythmEngine(notes, 100, 120);
 	engine.health = 80;
@@ -63,7 +63,7 @@ test("sustain pieces grant health without extra score or combo", () => {
 	assert.equal(notes[0].status, "holding");
 	engine.update(1500);
 	assert.equal(notes[0].status, "hit");
-	assert.equal(engine.health, 90);
+	assert.equal(engine.health, 85);
 	assert.equal(engine.score, 350);
 	assert.equal(engine.combo, 1);
 	assert.equal(engine.misses, 0);
@@ -75,54 +75,55 @@ test("sustain piece spacing follows the chart tempo", () => {
 	engine.health = 50;
 	engine.press(0, 1000);
 	engine.update(1249);
-	assert.equal(engine.health, 60);
+	assert.equal(engine.health, 55);
 	assert.equal(note.status, "holding");
 });
 
-test("briefly released sustains can be recovered within each piece's window", () => {
-	const notes = [new Note(0, 1000, 500), new Note(0, 1450)];
+test("released sustain pieces are unrecoverable without score or health loss", () => {
+	const notes = [new Note(0, 1000, 500), new Note(0, 1600)];
 	const engine = new RhythmEngine(notes, 100, 120);
+	engine.health = 50;
 	engine.press(0, 1000);
 	engine.release(0, 1100);
 	assert.equal(engine.press(0, 1200), null);
-	engine.update(1375);
-	assert.equal(notes[0].status, "hit");
-	engine.release(0, 1400);
-	assert.equal(engine.press(0, 1450), "perfect");
+	engine.update(1500);
+	assert.equal(notes[0].status, "missed");
+	assert.equal(engine.score, 350);
+	assert.equal(engine.health, 52);
+	assert.equal(engine.press(0, 1600), "perfect");
 	assert.equal(notes[1].status, "hit");
+	assert.equal(engine.score, 700);
 	assert.equal(engine.combo, 2);
 	assert.equal(engine.misses, 0);
 });
 
-test("each expired sustain piece counts as a miss, but later pieces can be hit", () => {
+test("releasing a hold permanently breaks its remaining sustain pieces", () => {
 	const notes = [new Note(0, 1000, 500)];
 	const engine = new RhythmEngine(notes, 100, 120);
-	engine.health = 80;
+	engine.health = 50;
 	engine.press(0, 1000);
 	engine.release(0, 1100);
-	engine.update(1225);
-	assert.equal(engine.misses, 0);
-	engine.update(1351);
-	assert.equal(engine.misses, 2);
-	assert.equal(engine.health, 64);
-	assert.equal(engine.press(0, 1360), null);
-	engine.update(1400);
-	assert.equal(engine.misses, 2);
-	assert.equal(engine.health, 66);
-	assert.equal(notes[0].status, "missed");
-	assert.equal(engine.combo, 0);
+	assert.equal(engine.press(0, 1200), null);
 	assert.equal(engine.score, 350);
+	engine.press(0, 1250);
+	engine.update(1500);
+	assert.equal(engine.misses, 0);
+	assert.equal(engine.health, 52);
+	assert.equal(engine.score, 350);
+	assert.equal(notes[0].status, "missed");
+	assert.equal(engine.combo, 1);
 });
 
 test("a missed hold head does not prevent catching later sustain pieces", () => {
 	const note = new Note(0, 1000, 500);
 	const engine = new RhythmEngine([note], 100, 120);
 	engine.update(1101);
-	assert.equal(engine.misses, 2);
+	assert.equal(engine.misses, 1);
 	assert.equal(engine.press(0, 1200), null);
 	engine.update(1400);
-	assert.equal(engine.misses, 2);
+	assert.equal(engine.misses, 1);
 	assert.equal(note.status, "missed");
+	assert.equal(engine.health, 98);
 });
 
 test("octave notes require shift, award a bonus, and damage health when missed", () => {
@@ -137,7 +138,7 @@ test("octave notes require shift, award a bonus, and damage health when missed",
 	engine.press(1, 1500);
 	engine.update(1601);
 	assert.equal(notes[1].status, "missed");
-	assert.equal(engine.health, 90);
+	assert.equal(engine.health, 95);
 	assert.equal(engine.misses, 1);
 });
 

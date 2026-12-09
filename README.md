@@ -39,13 +39,14 @@ the target lights up while its lane key is held. Muted bonus-note sprites
 match their lanes and appear only in sparse gaps and empty lanes; hit them for
 extra points, or ignore them without losing health or combo. There may be no
 bonus notes in very dense sections.
-Hold notes with tails as they pass the line. A brief release can be recovered
-by pressing again before the missed sustain pieces expire. Press Shift with an
-octave note whose border flashes white and pink for a 200-point bonus; without Shift it remains hittable
-until its timing window expires. Each missed note or sustain piece costs 10
-health and resets combo; a successful required-note press or sustain piece
-restores 2 health, up to 100. At zero health the solo run ends. Pausing
-freezes holds; keep or re-press their lanes when resuming.
+Hold notes with tails as they pass the line. Releasing a held note breaks its
+remaining sustain: later presses cannot recover it. Missed sustain pieces do
+not affect health or score; a missed note head costs 5 health and resets combo.
+Successful required-note presses and held sustain pieces restore 1 health, up
+to 100. Press Shift with an octave note whose border flashes white and pink for
+a 200-point bonus; without Shift it remains hittable until its timing window
+expires. At zero health the solo run ends. Pausing freezes holds; keep or
+re-press their lanes when resuming.
 
 To mark an existing chart note as an octave note, add an event in the same
 difficulty section at the same tick, for example `1536 = E "octave 1"` for lane
@@ -134,7 +135,7 @@ Using Matter.js? Uncomment its `<script>` tag in `index.html` and the build will
 - **Standard difficulty:** Play with four note keys and two optional percussion keys.
 - **Hard difficulty:** Play with seven note keys and two optional percussion keys.
 - **Health:** Missing required notes lowers health; hitting notes restores it. In solo play, reaching zero ends the run and the player must restart the chart. Health rules for multiplayer are still to be decided.
-- **Held notes:** Hold the matching key as the tail passes; briefly released sustain pieces can be recovered within their hit window.
+- **Held notes:** Hold the matching key through the tail. Releasing breaks the remaining sustain, which cannot be recovered; missed sustain pieces do not affect score or health.
 - **Octave-up notes:** Optional notes flash a different color. Hold `Shift` while pressing the matching key to earn bonus points. Missing an octave-up note causes health loss.
 - **Star gauge:** Accumulate a star meter during gameplay. When full, activate it for brief immunity to damage from missed notes.
 - **Boss mode:** Compete against a computer opponent's score. Beat its score to win. The boss can send special attack notes that the player counters by hitting them; the penalty for missing one is still undecided.

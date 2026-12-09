@@ -1,5 +1,7 @@
 import { Note } from "../chart/Note.js";
 
+const HEALTH_PENALTY = 5;
+
 /** @typedef {{ note: Note, time: number, resolved: boolean }} SustainPiece */
 
 /** Rendering-independent note judgement. */
@@ -28,6 +30,8 @@ export default class RhythmEngine {
 		this.remainingSustains = new Map();
 		/** @type {Set<Note>} */
 		this.failedSustains = new Set();
+		/** @type {Set<Note>} */
+		this.brokenSustains = new Set();
 		/** @type {SustainPiece[]} */
 		this.sustains = [];
 		const step = 60000 / bpm / 4;
@@ -71,6 +75,7 @@ export default class RhythmEngine {
 			if (sustain.resolved || sustain.time > judgedTime) continue;
 			const heldAt = this.heldSince.get(sustain.note.lane);
 			if (
+				!this.brokenSustains.has(sustain.note) &&
 				heldAt !== undefined &&
 				heldAt <= judgedTime &&
 				heldAt <= sustain.time + this.safeZoneOffset
@@ -101,7 +106,6 @@ export default class RhythmEngine {
 						this.health = Math.min(100, this.health + 1);
 				} else {
 					this.failedSustains.add(event.note);
-					this.penalize(event.note);
 				}
 				if (remaining === 0 && event.note.status === "holding")
 					event.note.status = this.failedSustains.has(event.note)
@@ -160,6 +164,15 @@ export default class RhythmEngine {
 	release(lane, time) {
 		this.update(time);
 		this.heldSince.delete(lane);
+		for (const note of this.notes) {
+			if (
+				note.lane === lane &&
+				note.status === "holding" &&
+				this.hasPendingSustain(note)
+			) {
+				this.brokenSustains.add(note);
+			}
+		}
 	}
 
 	/**
@@ -193,6 +206,6 @@ export default class RhythmEngine {
 		if (note.optional) return;
 		this.combo = 0;
 		this.misses++;
-		this.health = Math.max(0, this.health - 5);
+		this.health = Math.max(0, this.health - HEALTH_PENALTY);
 	}
 }

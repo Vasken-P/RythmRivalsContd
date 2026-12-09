@@ -34,7 +34,7 @@ export const songDefinitions = Object.freeze({
 		chartPath: "./assets/songs/Drifting/notes.chart",
 		audioPath: "./assets/songs/Drifting/good-kid-drifting-8-bit.mp3",
 		difficulty: "EasySingle",
-		audioStartOffset: -0.8,
+		audioStartOffset: -1.5,
 	}),
 	[SongName.Witches]: Object.freeze({
 		name: "Witches",
