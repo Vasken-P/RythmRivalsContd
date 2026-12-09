@@ -5,6 +5,119 @@ import Timer from "../lib/Timer.js";
 import { Note } from "../src/core/chart/Note.js";
 import PlaySession from "../src/game/play/PlaySession.js";
 
+test("countdown freezes both transports and restarts after pausing", () => {
+	const canvas = new EventTarget();
+	const sources = [];
+	const context = {
+		currentTime: 0,
+		state: "running",
+		createBufferSource() {
+			const source = { connect() {}, disconnect() {}, start() {}, stop() {} };
+			sources.push(source);
+			return source;
+		},
+	};
+	const timer = new Timer();
+	const session = new PlaySession(
+		canvas,
+		{ context },
+		{
+			notes: [new Note(0, 1000)],
+			audioBuffer: { duration: 5 },
+			audioStartDelay: 1,
+			timer,
+			countdown: 3,
+			lanes: ["KeyA", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY", "KeyU", "KeyI"],
+		},
+	);
+	const key = (type, code) => {
+		const event = new Event(type, { cancelable: true });
+		Object.assign(event, { code, repeat: false });
+		canvas.dispatchEvent(event);
+	};
+	context.currentTime = 2;
+	session.update(2);
+	key("keydown", "KeyA");
+	assert.equal(session.engine.score, 0);
+	assert.equal(session.conductor.songPosition, 0);
+	assert.equal(sources.length, 0);
+	session.togglePause();
+	context.currentTime = 10;
+	session.update(8);
+	session.togglePause();
+	assert.equal(session.countdown, 3);
+	context.currentTime = 13;
+	session.update(3);
+	timer.update(3);
+	key("keyup", "KeyA");
+	assert.equal(session.conductor.songPosition, 0);
+	assert.equal(sources.length, 0);
+	context.currentTime = 14;
+	timer.update(1);
+	key("keydown", "KeyQ");
+	assert.equal(session.engine.score, 0);
+	key("keydown", "KeyA");
+	assert.equal(session.engine.score, 350);
+	assert.equal(sources.length, 1);
+	session.togglePause();
+	context.currentTime = 20;
+	session.togglePause();
+	context.currentTime = 22;
+	session.update(2);
+	assert.equal(session.conductor.songPosition, 1000);
+	assert.equal(sources.length, 1);
+	context.currentTime = 23;
+	session.update(1);
+	assert.equal(session.conductor.songPosition, 1000);
+	assert.equal(sources.length, 2);
+	session.dispose();
+});
+
+test("countdown does not consume a negative chart delay", () => {
+	const canvas = new EventTarget();
+	const context = {
+		currentTime: 0,
+		state: "running",
+		createBufferSource: () => ({
+			connect() {},
+			disconnect() {},
+			start() {},
+			stop() {},
+		}),
+	};
+	const timer = new Timer();
+	const session = new PlaySession(
+		canvas,
+		{ context },
+		{
+			notes: [new Note(0, 0)],
+			audioBuffer: { duration: 5 },
+			audioStartDelay: -1,
+			timer,
+			countdown: 3,
+		},
+	);
+	context.currentTime = 3;
+	session.update(3);
+	timer.update(3);
+	assert.equal(session.audioStarted, true);
+	assert.equal(session.chartStarted, false);
+	context.currentTime = 3.5;
+	timer.update(0.5);
+	session.togglePause();
+	context.currentTime = 10;
+	session.togglePause();
+	context.currentTime = 13;
+	session.update(3);
+	timer.update(3);
+	assert.equal(session.chartStarted, false);
+	context.currentTime = 13.5;
+	timer.update(0.5);
+	assert.equal(session.chartStarted, true);
+	assert.equal(session.conductor.songPosition, 0);
+	session.dispose();
+});
+
 test("input is judged at audio time and pause freezes the transport", () => {
 	const canvas = new EventTarget();
 	const sources = [];

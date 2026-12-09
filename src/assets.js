@@ -17,6 +17,21 @@ export const fontDefinitions = [];
  */
 export const imageDefinitions = [
 	...[
+		{ name: ImageName.LaneMaroon, color: "Maroon" },
+		{ name: ImageName.LaneBrown, color: "Brown" },
+		{ name: ImageName.LaneLavender, color: "Lavender" },
+		{ name: ImageName.LaneForest, color: "Forest" },
+		{ name: ImageName.LaneSlate, color: "Slate" },
+		{ name: ImageName.LaneBlue, color: "Blue" },
+		{ name: ImageName.LaneNavy, color: "Navy" },
+		{ name: ImageName.LaneCharcoal, color: "Charcoal" },
+	].map(({ name, color }) => ({
+		name,
+		path: `./assets/Images/Lane%20Sprites/MusicNoteLane_${color}.png`,
+		width: 52,
+		height: 272,
+	})),
+	...[
 		{ name: ImageName.MusicNoteBlue, color: "blue" },
 		{ name: ImageName.MusicNoteBrown, color: "brown" },
 		{ name: ImageName.MusicNoteCharcoal, color: "charcoal" },

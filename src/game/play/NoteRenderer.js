@@ -3,41 +3,49 @@ import { ImageName } from "../../enums.js";
 /** Sprite and hold-tail colors in keyboard lane order. */
 export const NOTE_LANES = [
 	{
+		laneImage: ImageName.LaneMaroon,
 		image: ImageName.MusicNoteMaroon,
 		optionalImage: ImageName.MusicNoteMaroonDisabled,
 		color: "#722b37",
 	},
 	{
+		laneImage: ImageName.LaneBrown,
 		image: ImageName.MusicNoteBrown,
 		optionalImage: ImageName.MusicNoteBrownDisabled,
 		color: "#7c563b",
 	},
 	{
+		laneImage: ImageName.LaneLavender,
 		image: ImageName.MusicNoteLavender,
 		optionalImage: ImageName.MusicNoteLavenderDisabled,
 		color: "#ad96da",
 	},
 	{
+		laneImage: ImageName.LaneForest,
 		image: ImageName.MusicNoteForest,
 		optionalImage: ImageName.MusicNoteForestDisabled,
 		color: "#2b693f",
 	},
 	{
+		laneImage: ImageName.LaneSlate,
 		image: ImageName.MusicNoteSlate,
 		optionalImage: ImageName.MusicNoteSlateDisabled,
 		color: "#7a8ea2",
 	},
 	{
+		laneImage: ImageName.LaneBlue,
 		image: ImageName.MusicNoteBlue,
 		optionalImage: ImageName.MusicNoteBlueDisabled,
 		color: "#3a7cbe",
 	},
 	{
+		laneImage: ImageName.LaneNavy,
 		image: ImageName.MusicNoteNavy,
 		optionalImage: ImageName.MusicNoteNavyDisabled,
 		color: "#233772",
 	},
 	{
+		laneImage: ImageName.LaneCharcoal,
 		image: ImageName.MusicNoteCharcoal,
 		optionalImage: ImageName.MusicNoteCharcoalDisabled,
 		color: "#636669",

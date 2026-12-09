@@ -74,3 +74,42 @@ test("options and exit pages return to the main menu", () => {
 	finish();
 	assert.equal(menu.page, "home");
 });
+
+test("options rebinds a selected lane, swaps duplicates, and cancels capture", () => {
+	const storage = new Map();
+	globalThis.localStorage = {
+		getItem: (key) => storage.get(key) ?? null,
+		setItem: (key, value) => storage.set(key, value),
+	};
+	try {
+		const { menu, press, finish } = createMenu();
+		press("ArrowDown");
+		press("Enter");
+		finish();
+		press("ArrowDown");
+		press("ArrowRight");
+		press("Enter");
+		const key = (code, value) => {
+			const event = new Event("keydown", { cancelable: true });
+			Object.assign(event, { code, key: value, repeat: false });
+			menu.game.canvas.element.dispatchEvent(event);
+			menu.update(0.016);
+		};
+		key("KeyQ", "q");
+		assert.equal(menu.lanes[1], "KeyQ");
+		assert.equal(menu.lanes[0], "KeyW");
+		assert.deepEqual(
+			JSON.parse(storage.get("rhythm-rivals-lanes")),
+			menu.lanes,
+		);
+		press("Enter");
+		key("KeyP", "p");
+		assert.equal(menu.binding, true);
+		key("Escape", "Escape");
+		assert.equal(menu.binding, false);
+		assert.equal(menu.lanes[1], "KeyQ");
+		menu.dispose();
+	} finally {
+		delete globalThis.localStorage;
+	}
+});

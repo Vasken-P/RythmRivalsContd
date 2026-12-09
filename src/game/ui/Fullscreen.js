@@ -26,6 +26,7 @@ export function installFullscreen(playing, transitioning) {
 			event.ctrlKey ||
 			event.altKey ||
 			event.metaKey ||
+			document.activeElement?.getAttribute("data-rebinding") === "true" ||
 			transitioning() ||
 			(playing() && !event.shiftKey)
 		)

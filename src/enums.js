@@ -21,6 +21,14 @@ export const SongName = {
 export const FontName = {};
 
 export const ImageName = {
+	LaneMaroon: "lane-maroon",
+	LaneBrown: "lane-brown",
+	LaneLavender: "lane-lavender",
+	LaneForest: "lane-forest",
+	LaneSlate: "lane-slate",
+	LaneBlue: "lane-blue",
+	LaneNavy: "lane-navy",
+	LaneCharcoal: "lane-charcoal",
 	MusicNoteBlue: "music-note-blue",
 	MusicNoteBrown: "music-note-brown",
 	MusicNoteCharcoal: "music-note-charcoal",

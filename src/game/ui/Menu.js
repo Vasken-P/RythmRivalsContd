@@ -1,5 +1,11 @@
 import Input from "../../../lib/Input.js";
 import TransitionManager from "../../../lib/TransitionManager.js";
+import {
+	getLaneBindings,
+	isLaneKey,
+	laneLabel,
+	setLaneBinding,
+} from "../../core/input/LaneInput.js";
 import { ImageName, StateName } from "../../enums.js";
 import { toggleFullscreen } from "./Fullscreen.js";
 import { renderScreenBackground, renderSunlight } from "./ScreenBackground.js";
@@ -37,12 +43,40 @@ export default class Menu {
 		this.time = 0;
 		this.pressTime = 0;
 		this.message = "";
+		this.lanes = getLaneBindings();
+		this.lane = 0;
+		this.binding = false;
 		this.lastMouse = { x: -1, y: -1 };
 		/** @type {Set<string>} */
 		this.keyPresses = new Set();
 		/** @param {KeyboardEvent} event Keyboard input. */
 		this.onKeyDown = (event) => {
 			const key = event.key.toUpperCase();
+			if (this.binding) {
+				event.preventDefault();
+				if (event.repeat) return;
+				if (event.code === "Escape") {
+					this.binding = false;
+					this.message = "BINDING CANCELLED";
+				} else if (
+					!event.ctrlKey &&
+					!event.altKey &&
+					!event.metaKey &&
+					!event.shiftKey &&
+					isLaneKey(event.code)
+				) {
+					const saved = setLaneBinding(this.lane, event.code);
+					this.lanes = getLaneBindings();
+					this.binding = false;
+					this.message = saved
+						? "CONTROL SAVED"
+						: "CONTROL NOT SAVED FOR NEXT VISIT";
+				} else {
+					this.message = "KEY UNAVAILABLE. TRY ANOTHER";
+				}
+				this.announce();
+				return;
+			}
 			if (MENU_KEYS.map((item) => item.toUpperCase()).includes(key)) {
 				event.preventDefault();
 				if (
@@ -131,6 +165,10 @@ export default class Menu {
 						label: `FULLSCREEN: ${typeof document !== "undefined" && document.fullscreenElement ? "ON" : "OFF"}`,
 						detail: "TOGGLE FULLSCREEN",
 					},
+					{
+						label: `LANE ${this.lane + 1}: ${laneLabel(this.lanes[this.lane])}`,
+						detail: "LEFT OR RIGHT SELECTS A LANE. ENTER CHANGES THE KEY",
+					},
 					{ label: "BACK", detail: "RETURN TO MAIN MENU" },
 				];
 			default:
@@ -145,15 +183,19 @@ export default class Menu {
 			: this.page === "play"
 				? 155
 				: this.page === "options"
-					? 228
+					? 202
 					: 268;
 	}
 
 	/** @returns {void} Keep the canvas's accessible name in sync with selection. */
 	announce() {
+		this.game.canvas.element.setAttribute(
+			"data-rebinding",
+			String(this.binding),
+		);
 		const description =
 			this.page === "options"
-				? "Current lanes Q W E R T Y U I. Pause P or Escape. F toggles fullscreen. In gameplay use Shift F. Keybinding changes coming soon."
+				? `Lanes ${this.lanes.map(laneLabel).join(" ")}. Pause P or Escape. F toggles fullscreen. ${this.binding ? `Press a key for lane ${this.lane + 1}, or Escape to cancel.` : this.message}`
 				: this.page === "exit"
 					? "Close the browser tab or window to exit."
 					: "";
@@ -178,6 +220,7 @@ export default class Menu {
 				this.page = page;
 				this.selected = 0;
 				this.message = "";
+				this.binding = false;
 				this.pressTime = 0;
 				this.announce();
 			},
@@ -215,6 +258,10 @@ export default class Menu {
 				this.transitions.update(1);
 		} else if (this.page === "options" && this.selected === 0) {
 			void toggleFullscreen();
+		} else if (this.page === "options" && this.selected === 1) {
+			this.binding = true;
+			this.message = "PRESS A KEY. ESC CANCELS";
+			this.announce();
 		} else {
 			this.go("home");
 		}
@@ -236,6 +283,10 @@ export default class Menu {
 			input.isMouseButtonPressed(Input.MOUSE.LEFT);
 			return;
 		}
+		if (this.binding) {
+			input.isMouseButtonPressed(Input.MOUSE.LEFT);
+			return;
+		}
 		if (pressed(Input.KEYS.I) && this.page === "home") {
 			this.go("instructions");
 			return;
@@ -245,6 +296,15 @@ export default class Menu {
 			return;
 		}
 		const previous = this.selected;
+		if (
+			this.page === "options" &&
+			this.selected === 1 &&
+			(pressed(Input.KEYS.ARROW_LEFT) || pressed(Input.KEYS.ARROW_RIGHT))
+		) {
+			this.lane = (this.lane + (pressed(Input.KEYS.ARROW_LEFT) ? 7 : 1)) % 8;
+			this.message = "";
+			this.announce();
+		}
 		if (pressed(Input.KEYS.ARROW_DOWN)) {
 			this.selected = (this.selected + 1) % this.items.length;
 		} else if (pressed(Input.KEYS.ARROW_UP)) {
@@ -272,6 +332,20 @@ export default class Menu {
 			this.announce();
 		}
 		const clicked = input.isMouseButtonPressed(Input.MOUSE.LEFT);
+		if (
+			clicked &&
+			this.page === "options" &&
+			mouse.x >= 40 &&
+			mouse.x < 296 &&
+			mouse.y >= 140 &&
+			mouse.y < 180
+		) {
+			this.lane = Math.floor((mouse.x - 40) / 32);
+			this.selected = 1;
+			this.message = "";
+			this.announce();
+			return;
+		}
 		const clickedItem =
 			clicked &&
 			hovered >= 0 &&
@@ -348,17 +422,23 @@ export default class Menu {
 		) {
 			const lines =
 				this.page === "options"
-					? [
-							"LANES     Q W E R... I",
-							"PAUSE     P  /  ESC",
-							"REBINDING COMING SOON.",
-						]
+					? []
 					: this.page === "credits"
 						? ["XAVIER MOHAMMED", "VASKEN POITRAS", "CREDITS TO BE CONFIRMED."]
 						: ["CLOSE THIS BROWSER TAB", "OR WINDOW TO EXIT."];
 			lines.forEach((line, index) => {
 				drawText(context, line, 40, 157 + index * 26, 16, "#fff4d6");
 			});
+		}
+		if (this.page === "options") {
+			this.lanes.forEach((code, index) => {
+				const x = 40 + index * 32;
+				context.fillStyle = index === this.lane ? "#ffd23f" : "#1d727c";
+				context.fillRect(x, 140, 30, 40);
+				drawText(context, String(index + 1), x + 3, 151, 8, "#fff4d6");
+				drawText(context, laneLabel(code), x + 2, 170, 8, "#fff4d6");
+			});
+			drawText(context, "PAUSE P / ESC", 40, 194, 8, "#fff4d6");
 		}
 		this.items.forEach((item, index) => {
 			const selected = index === this.selected;
@@ -378,7 +458,9 @@ export default class Menu {
 		drawHint(
 			context,
 			this.message ||
-				"UP / DOWN SELECT   ENTER CONFIRM   ESC BACK   F FULLSCREEN",
+				(this.page === "options"
+					? "LEFT / RIGHT LANE   ENTER CHANGE   CLICK LANE   ESC BACK"
+					: "UP / DOWN SELECT   ENTER CONFIRM   ESC BACK   F FULLSCREEN"),
 		);
 		context.restore();
 	}
