@@ -2,8 +2,8 @@ import AudioClock from "../../core/audio/AudioClock.js";
 import Conductor from "../../core/audio/Conductor.js";
 import { Note } from "../../core/chart/Note.js";
 import RhythmEngine from "../../core/engine/RhythmEngine.js";
+import { getLaneBindings } from "../../core/input/LaneInput.js";
 
-const LANES = ["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY", "KeyU", "KeyI"];
 const BPM = 120;
 const DURATION = 11;
 const INPUT_GRACE = 100;
@@ -16,6 +16,8 @@ const INPUT_GRACE = 100;
  * @property {number} [audioStartDelay] Seconds from chart start until audio starts; negative values wait before the chart starts.
  * @property {import("@lib/Timer.js").default} [timer] Timer used for delayed audio.
  * @property {(judgement: "perfect" | "good") => void} [onHit] Successful-hit sound callback.
+ * @property {number} [countdown] Seconds before starting or resuming playback.
+ * @property {string[]} [lanes] Physical key codes for the note lanes.
  */
 
 /**
@@ -124,6 +126,9 @@ export default class PlaySession {
 		this.canvas = canvas;
 		this.onPauseChange = onPauseChange;
 		this.onHit = options.onHit;
+		this.lanes = options.lanes ?? getLaneBindings();
+		this.countdownDuration = options.countdown ?? 0;
+		this.countdown = this.countdownDuration;
 		const audioBuffer = options.audioBuffer ?? createDemoAudio(output.context);
 		this.clock = new AudioClock(output, audioBuffer);
 		this.chartClock = new ChartClock(output.context);
@@ -147,29 +152,23 @@ export default class PlaySession {
 		/** @type {Set<number>} */
 		this.heldLanes = new Set();
 		/** @type {({ time: number, judgement: "perfect" | "good" } | null)[]} */
-		this.recentHits = Array.from({ length: LANES.length }, () => null);
+		this.recentHits = Array.from({ length: this.lanes.length }, () => null);
 		this.paused = false;
 		this.timer = options.timer ?? null;
 		const audioStartDelay = options.audioStartDelay ?? 0;
 		this.audioStartRemaining = Math.max(0, audioStartDelay);
 		this.chartStartRemaining = Math.max(0, -audioStartDelay);
-		if (this.chartStartRemaining > 0) {
-			if (!this.timer) {
-				throw new Error("A timer is required to delay chart playback.");
-			}
-			this.chartClock.pause();
-			this.scheduleChartStart(this.chartStartRemaining);
-		} else {
-			this.chartClock.play();
-			this.chartStarted = true;
+		if (
+			(this.chartStartRemaining > 0 || this.audioStartRemaining > 0) &&
+			!this.timer
+		) {
+			throw new Error("A timer is required to delay playback.");
 		}
-		if (this.audioStartRemaining > 0) {
-			if (!this.timer) {
-				throw new Error("A timer is required to delay audio playback.");
-			}
-			this.scheduleAudioStart(this.audioStartRemaining);
+		if (this.countdown > 0) {
+			this.chartClock.pause();
+			this.onPauseChange(true);
 		} else {
-			this.startAudio();
+			this.beginPlayback();
 		}
 		/** @type {string} */
 		this.feedback = this.chartStarted
@@ -193,17 +192,20 @@ export default class PlaySession {
 				this.togglePause();
 				return;
 			}
-			const lane = LANES.indexOf(event.code);
-			if (lane >= 0) this.heldLanes.add(lane);
+			const lane = this.lanes.indexOf(event.code);
+			if (lane >= 0) {
+				event.preventDefault();
+				this.heldLanes.add(lane);
+			}
 			if (
 				lane < 0 ||
 				this.paused ||
+				this.countdown > 0 ||
 				!this.chartStarted ||
 				this.done ||
 				output.context.state !== "running"
 			)
 				return;
-			event.preventDefault();
 			const judgement = this.engine.press(
 				lane,
 				this.eventSongPosition(event),
@@ -220,10 +222,15 @@ export default class PlaySession {
 		};
 		/** @param {KeyboardEvent} event Key release. */
 		this.onKeyUp = (event) => {
-			const lane = LANES.indexOf(event.code);
+			const lane = this.lanes.indexOf(event.code);
 			if (lane < 0) return;
 			this.heldLanes.delete(lane);
-			if (!this.paused && this.chartStarted && !this.done) {
+			if (
+				!this.paused &&
+				this.countdown === 0 &&
+				this.chartStarted &&
+				!this.done
+			) {
 				this.engine.release(lane, this.eventSongPosition(event));
 			}
 		};
@@ -234,6 +241,33 @@ export default class PlaySession {
 		canvas.addEventListener("keydown", this.onKeyDown);
 		canvas.addEventListener("keyup", this.onKeyUp);
 		canvas.addEventListener("blur", this.onBlur);
+	}
+
+	/** @param {number} [timerFrame] Current frame, which the shared timer will still advance. @returns {void} Start or resume the frozen transports. */
+	beginPlayback(timerFrame = 0) {
+		if (this.chartStarted) {
+			for (let lane = 0; lane < this.lanes.length; lane++) {
+				if (this.heldLanes.has(lane))
+					this.engine.hold(lane, this.conductor.songPosition);
+				else this.engine.release(lane, this.conductor.songPosition);
+			}
+			this.chartClock.play();
+		} else if (this.chartStartRemaining > 0) {
+			if (!this.timer) {
+				throw new Error("A timer is required to delay chart playback.");
+			}
+			this.chartClock.pause();
+			this.chartStartRemaining += timerFrame;
+			this.scheduleChartStart(this.chartStartRemaining);
+		} else {
+			this.startChart();
+		}
+		if (this.audioStarted) this.clock.play();
+		else if (this.audioStartRemaining > 0) {
+			this.scheduleAudioStart(this.audioStartRemaining, timerFrame);
+		} else {
+			this.startAudio();
+		}
 	}
 
 	/**
@@ -255,9 +289,10 @@ export default class PlaySession {
 	/**
 	 * Schedule the audio to begin after the chart's pre-roll.
 	 * @param {number} delay Seconds until audio playback begins.
+	 * @param {number} [timerFrame] Current frame to exclude from the delay.
 	 * @returns {void}
 	 */
-	scheduleAudioStart(delay) {
+	scheduleAudioStart(delay, timerFrame = 0) {
 		if (delay <= 0) {
 			this.startAudio();
 			return;
@@ -266,7 +301,9 @@ export default class PlaySession {
 			throw new Error("A timer is required to delay audio playback.");
 		}
 		this.audioStartDeadline = this.chartClock.currentTime + delay;
-		this.audioStartTimer = this.timer.after(delay, () => this.startAudio());
+		this.audioStartTimer = this.timer.after(delay + timerFrame, () =>
+			this.startAudio(),
+		);
 	}
 
 	/** @returns {void} Start the song once the chart reaches its first note. */
@@ -325,7 +362,8 @@ export default class PlaySession {
 		if (this.done) return;
 		this.paused = !this.paused;
 		if (this.paused) {
-			if (this.chartStarted) this.engine.update(this.conductor.songPosition);
+			if (this.chartStarted && this.countdown === 0)
+				this.engine.update(this.conductor.songPosition);
 			this.chartClock.pause();
 			if (this.audioStarted) this.clock.pause();
 			if (this.chartStartTimer) {
@@ -347,28 +385,30 @@ export default class PlaySession {
 				this.audioStartDeadline = null;
 			}
 		} else {
-			if (this.chartStarted) {
-				for (let lane = 0; lane < LANES.length; lane++) {
-					if (this.heldLanes.has(lane)) {
-						this.engine.hold(lane, this.conductor.songPosition);
-					} else {
-						this.engine.release(lane, this.conductor.songPosition);
-					}
-				}
-			}
-			if (this.chartStarted) this.chartClock.play();
-			else this.scheduleChartStart(this.chartStartRemaining);
-			if (this.audioStarted) this.clock.play();
-			else this.scheduleAudioStart(this.audioStartRemaining);
+			this.countdown = this.countdownDuration;
+			if (this.countdown === 0) this.beginPlayback();
 		}
-		this.onPauseChange(this.paused);
+		this.onPauseChange(this.paused || this.countdown > 0);
 	}
 
 	/**
 	 * Advance misses using the chart clock, never accumulated frame delta.
+	 * @param {number} [dt] Elapsed seconds.
 	 * @returns {void}
 	 */
-	update() {
+	update(dt = 0) {
+		if (
+			!this.paused &&
+			this.countdown > 0 &&
+			this.clock.output.context.state === "running"
+		) {
+			this.countdown = Math.max(0, this.countdown - Math.max(0, dt));
+			if (this.countdown === 0) {
+				this.beginPlayback(dt);
+				this.onPauseChange(false);
+			}
+			return;
+		}
 		if (!this.paused && this.chartStarted && this.engine.health > 0)
 			this.engine.update(this.conductor.songPosition, INPUT_GRACE);
 	}

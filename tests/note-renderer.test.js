@@ -26,6 +26,20 @@ test("each lane has a matching registered optional sprite", () => {
 	}
 });
 
+test("each lane has a matching registered background sprite", () => {
+	assert.equal(new Set(NOTE_LANES.map((lane) => lane.laneImage)).size, 8);
+	for (const { laneImage, image } of NOTE_LANES) {
+		assert.equal(laneImage, image.replace("music-note-", "lane-"));
+		const definition = imageDefinitions.find(
+			(entry) => entry.name === laneImage,
+		);
+		assert.ok(definition, `Missing image definition for ${laneImage}`);
+		const png = readFileSync(new URL(`../${definition.path}`, import.meta.url));
+		assert.equal(png.readUInt32BE(16), 52);
+		assert.equal(png.readUInt32BE(20), 272);
+	}
+});
+
 test("lane targets light up for as long as their key is held", () => {
 	const sprite = { complete: true, naturalWidth: 32, naturalHeight: 32 };
 	const calls = [];

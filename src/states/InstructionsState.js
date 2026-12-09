@@ -1,5 +1,6 @@
 import Input from "@lib/Input.js";
 import State from "@lib/State.js";
+import { getLaneBindings, laneLabel } from "@src/core/input/LaneInput.js";
 import { ImageName, StateName } from "@src/enums.js";
 import {
 	renderScreenBackground,
@@ -64,7 +65,14 @@ export default class InstructionsState extends State {
 		renderSunlight(context, this.game.images, this.time);
 		drawMenuPanel(context);
 		drawText(context, "INSTRUCTIONS", 40, 65, 24, "#fff4d6");
-		drawText(context, "PRESS Q W E R T Y U I", 40, 145, 16, "#fff4d6");
+		drawText(
+			context,
+			`LANES: ${getLaneBindings().map(laneLabel).join(" ")}`,
+			40,
+			145,
+			8,
+			"#fff4d6",
+		);
 		drawText(context, "AT THE HIT LINE.", 40, 165, 16, "#fff4d6");
 		drawText(context, "P OR ESC PAUSES.", 40, 195, 16, "#fff4d6");
 		drawText(context, "HOLD NOTES WITH TAILS.", 40, 218, 8, "#fff4d6");

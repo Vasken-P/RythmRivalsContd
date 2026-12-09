@@ -26,7 +26,9 @@ Implementation tasks and ownership: [Project implementation plan](docs/implement
 Open the game with a local web server and focus the canvas. Use the arrow keys
 and Enter (or click) to choose **Play**, then **Singleplayer**. This starts the
 Aloe Lite audio and its Medium chart. Press `Q W E R T Y U I` as notes cross
-the line; `P` or Escape pauses and resumes. It ends with a score and miss
+the line; `P` or Escape pauses and resumes. A three-second countdown precedes
+the start and each resume, keeping the chart and audio frozen until it ends.
+It ends with a score and miss
 count. If Play is entered without song data, it uses the built-in synthesized
 timing demo. Song selection, boss battle and multiplayer are not implemented yet.
 The highway shows only the lanes needed by the selected chart, up to eight
@@ -51,7 +53,14 @@ difficulty section at the same tick, for example `1536 = E "octave 1"` for lane
 1. The marker must match exactly one note. Tell Me You Know's Expert chart
    includes a few example octave markers.
 
-The menu's multiplayer and keybinding options are UI placeholders. Exit explains
+In **Options**, select a lane with Left/Right or click its numbered box, then
+select the lane button and press its new key. Escape cancels; assigning a key
+already in use swaps the two lanes. Bindings are saved in browser storage.
+P, Escape, F, and modifier keys remain reserved for pause, fullscreen, and
+octave notes. If browser storage is unavailable, the menu warns that changes
+will not persist.
+
+The menu's multiplayer option is a UI placeholder. Exit explains
 how to close the browser tab; browsers cannot reliably close a tab they did not
 open. Press Escape to return from a submenu.
 
@@ -68,7 +77,7 @@ a window smaller than 640×360 device pixels will crop it. UI text uses a
 built-in bitmap font drawn at whole-pixel sizes, rather than a system font.
 
 Navigation uses one transition manager. The selected chart and audio are loaded
-after the 700 ms gameplay transition and gameplay begins once both are ready.
+after the 700 ms gameplay transition and the countdown begins once both are ready.
 Song metadata lives in `src/config/songs.js`; menu transitions pass a song ID,
 and gameplay loads that song's chart and audio. The chart clock starts first.
 Each song's `audioStartOffset` is added to the first note's hit time to determine
@@ -85,8 +94,8 @@ the game selects the earliest hittable note in that lane and permits harmless
 empty presses; it does not copy Psych Engine's scoring or timing settings.
 
 Gameplay uses the layered beach assets with a slow, depth-dependent camera pan
-driven by playback position. The scenery freezes with the song, and a dark note
-highway keeps the notes readable. A light texture adds a subtle glow to gameplay
+driven by playback position. The scenery freezes with the song, and each lane
+uses a background sprite matching its note color. A light texture adds a subtle glow to gameplay
 and menu scenery. Check the images' licenses and credit their creators before
 distributing the game.
 

@@ -5,6 +5,7 @@ import { CANVAS_HEIGHT, CANVAS_WIDTH, DEBUG_TOGGLE_KEY } from "@src/config.js";
 import { playHitSound } from "@src/core/audio/HitSound.js";
 import ChartParser from "@src/core/chart/ChartParser.js";
 import { createOptionalNotes } from "@src/core/chart/OptionalNotes.js";
+import { DEFAULT_LANES, laneLabel } from "@src/core/input/LaneInput.js";
 import { ImageName, StateName } from "@src/enums.js";
 import {
 	NOTE_LANES,
@@ -19,7 +20,6 @@ import {
 } from "@src/game/ui/ScreenBackground.js";
 import { drawHint, drawText } from "@src/game/ui/UiStyle.js";
 
-const LANE_LABELS = ["Q", "W", "E", "R", "T", "Y", "U", "I"];
 const LANE_WIDTH = 52;
 const TARGET_Y = 280;
 const NOTE_TRAVEL_TIME = 1500;
@@ -88,13 +88,13 @@ export default class PlayState extends State {
 	difficulty = null;
 
 	/** @type {number} */
-	laneCount = LANE_LABELS.length;
+	laneCount = DEFAULT_LANES.length;
 
 	/** @type {string | null} */
 	songId = null;
 
 	/** @type {Set<string>} */
-	noteImageErrorsReported = new Set();
+	spriteErrorsReported = new Set();
 
 	/** @param {unknown} props Transition data. @returns {void} */
 	enter(props) {
@@ -106,8 +106,8 @@ export default class PlayState extends State {
 		this.difficulty = null;
 		this.songId = isSongSelection(props) ? props.songId : null;
 		this.pauseOverlay.reset();
-		this.laneCount = LANE_LABELS.length;
-		this.noteImageErrorsReported.clear();
+		this.laneCount = DEFAULT_LANES.length;
+		this.spriteErrorsReported.clear();
 		this.output = this.game.sounds.getOutput();
 
 		if (!this.output) {
@@ -148,7 +148,7 @@ export default class PlayState extends State {
 		this.loading = false;
 		this.difficulty = null;
 		this.songId = null;
-		this.laneCount = LANE_LABELS.length;
+		this.laneCount = DEFAULT_LANES.length;
 		this.game.animationsPaused = false;
 		super.exit();
 	}
@@ -224,10 +224,17 @@ export default class PlayState extends State {
 		this.session = new PlaySession(
 			this.game.canvas.element,
 			output,
-			{ ...options, onHit: (judgement) => playHitSound(output, judgement) },
+			{
+				...options,
+				countdown: 3,
+				onHit: (judgement) => playHitSound(output, judgement),
+			},
 			(paused) => {
 				this.game.animationsPaused = paused;
-				if (paused) this.pauseOverlay.reset();
+				if (paused) {
+					this.pauseOverlay.reset();
+					this.game.input.isAnyKeyPressed();
+				}
 			},
 		);
 		this.loading = false;
@@ -237,7 +244,10 @@ export default class PlayState extends State {
 	/** @param {number} _dt Elapsed seconds. @returns {void} */
 	update(_dt) {
 		const { debug, input, transitions } = this.game;
-		if (input.isKeyPressed(DEBUG_TOGGLE_KEY)) {
+		if (
+			input.isKeyPressed(DEBUG_TOGGLE_KEY) &&
+			!this.session?.lanes.includes(`Key${DEBUG_TOGGLE_KEY}`)
+		) {
 			debug.setVisible(!debug.isVisible);
 		}
 
@@ -273,7 +283,7 @@ export default class PlayState extends State {
 			return;
 		}
 		input.isMouseButtonPressed(Input.MOUSE.LEFT);
-		this.session.update();
+		this.session.update(_dt);
 		if (this.session.done) {
 			transitions.change(StateName.GameOver, "forward", {
 				score: this.session.engine.score,
@@ -336,42 +346,48 @@ export default class PlayState extends State {
 			"#fff4d6",
 		);
 
-		context.fillStyle = "rgba(0, 0, 0, 0.82)";
-		context.fillRect(
-			laneLeft,
-			39,
-			LANE_WIDTH * this.laneCount,
-			TARGET_Y + 31 - 39,
-		);
+		const getSprite = (/** @type {string} */ name) => {
+			const sprite = this.game.images.get(name)?.image;
+			if (
+				!this.spriteErrorsReported.has(name) &&
+				(!sprite ||
+					(sprite.complete && (!sprite.naturalWidth || !sprite.naturalHeight)))
+			) {
+				console.error(`Could not load gameplay sprite: ${name}.`);
+				this.spriteErrorsReported.add(name);
+			}
+			return sprite;
+		};
+
 		for (let lane = 0; lane < this.laneCount; lane++) {
 			const x = laneLeft + lane * LANE_WIDTH;
-			context.strokeStyle = "#555";
-			context.strokeRect(x, 39, LANE_WIDTH, TARGET_Y + 31 - 39);
+			const sprite = getSprite(NOTE_LANES[lane].laneImage);
+			if (sprite?.complete && sprite.naturalWidth && sprite.naturalHeight) {
+				context.save();
+				context.globalAlpha *= 0.8;
+				context.drawImage(sprite, x, 39, LANE_WIDTH, TARGET_Y + 31 - 39);
+				context.restore();
+			} else {
+				context.fillStyle = "rgba(0, 0, 0, 0.82)";
+				context.fillRect(x, 39, LANE_WIDTH, TARGET_Y + 31 - 39);
+				context.strokeStyle = "#555";
+				context.strokeRect(x, 39, LANE_WIDTH, TARGET_Y + 31 - 39);
+			}
 			drawText(
 				context,
-				LANE_LABELS[lane],
-				Math.round(x + LANE_WIDTH / 2 - 5),
+				laneLabel(session.lanes[lane]),
+				Math.round(
+					x + LANE_WIDTH / 2 - laneLabel(session.lanes[lane]).length * 3,
+				),
 				307,
-				16,
+				8,
 				"#fff4d6",
 			);
 		}
 
-		const getNoteImage = (/** @type {string} */ name) => {
-			const sprite = this.game.images.get(name)?.image;
-			if (
-				!this.noteImageErrorsReported.has(name) &&
-				(!sprite ||
-					(sprite.complete && (!sprite.naturalWidth || !sprite.naturalHeight)))
-			) {
-				console.error(`Could not load music note sprite: ${name}.`);
-				this.noteImageErrorsReported.add(name);
-			}
-			return sprite;
-		};
-		const noteImages = NOTE_LANES.map(({ image }) => getNoteImage(image));
+		const noteImages = NOTE_LANES.map(({ image }) => getSprite(image));
 		const optionalImages = NOTE_LANES.map(({ optionalImage }) =>
-			getNoteImage(optionalImage),
+			getSprite(optionalImage),
 		);
 		context.save();
 		context.beginPath();
@@ -449,6 +465,18 @@ export default class PlayState extends State {
 		if (session.paused) {
 			this.pauseOverlay.render(context, this.game.sounds.masterVolume);
 			return;
+		}
+		if (session.countdown > 0) {
+			context.fillStyle = "rgba(0, 0, 0, 0.65)";
+			context.fillRect(250, 120, 140, 90);
+			drawText(
+				context,
+				String(Math.ceil(session.countdown)),
+				308,
+				185,
+				48,
+				"#fff4d6",
+			);
 		}
 		drawHint(context, `${session.feedback}    SHIFT+F FULLSCREEN`);
 		if (session.clock.output.context.state !== "running") {
