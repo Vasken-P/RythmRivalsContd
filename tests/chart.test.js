@@ -33,6 +33,19 @@ test("chart parser converts note ticks and durations to audio milliseconds", () 
 	assert.equal(note.duration, 250);
 });
 
+test("chart parser follows tempo changes for notes and holds", () => {
+	const tempoChangeChart = CHART.replace(
+		"0 = B 120000",
+		"0 = B 120000\n  384 = B 60000",
+	).replace("192 = N 2 96", "288 = N 2 192\n  576 = N 1 0");
+	const chart = ChartParser.parse(tempoChangeChart, "EasySingle");
+
+	assert.equal(chart.bpm, 120);
+	assert.equal(chart.notes[0].strumTime, 750);
+	assert.equal(chart.notes[0].duration, 750);
+	assert.equal(chart.notes[1].strumTime, 2000);
+});
+
 test("chart parser reports missing difficulties and unsupported lanes", () => {
 	assert.throws(
 		() => ChartParser.parse(CHART, "ExpertSingle"),

@@ -192,7 +192,11 @@ export default class PlayState extends State {
 			this.startSession(output, {
 				notes: [
 					...chart.notes,
-					...createOptionalNotes(chart.notes, chart.bpm, this.laneCount),
+					...createOptionalNotes(
+						chart.notes,
+						chart.tempoMap,
+						this.laneCount,
+					),
 				],
 				bpm: chart.bpm,
 				audioBuffer,

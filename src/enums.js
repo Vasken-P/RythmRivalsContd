@@ -10,12 +10,12 @@ export const StateName = {
 
 /** Stable IDs for entries in the song catalog. */
 export const SongName = {
-	AloeLite: "aloe-lite",
-	TMYK: "tmyk",
+	AloeLite: "aloe-lite",	
 	Cicada: "cicada",
+	Drifting: "drifting",
 	Witches: "witches",
+	TMYK: "tmyk",
 	TTFTF: "ttf&f",
-	RiskItAll: "risk-it-all",
 };
 
 export const FontName = {};

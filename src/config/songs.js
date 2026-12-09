@@ -20,14 +20,6 @@ export const songDefinitions = Object.freeze({
 		difficulty: "EasySingle",
 		audioStartOffset: -0.65,
 	}),
-	[SongName.TMYK]: Object.freeze({
-		name: "Tell Me You Know",
-		coverPath: "./assets/songs/TMYK/album.jpg",
-		chartPath: "./assets/songs/TMYK/notes.chart",
-		audioPath: "./assets/songs/TMYK/good-kid-tmyk-8-bit.mp3",
-		difficulty: "ExpertSingle",
-		audioStartOffset: -3.1,
-	}),
 	[SongName.Cicada]: Object.freeze({
 		name: "Cicada",
 		coverPath: "./assets/songs/Cicada/album.jpg",
@@ -35,6 +27,14 @@ export const songDefinitions = Object.freeze({
 		audioPath: "./assets/songs/Cicada/good-kid-cicada-8-bit.mp3",
 		difficulty: "EasySingle",
 		audioStartOffset: -1.2,
+	}),
+	[SongName.Drifting]: Object.freeze({
+		name: "Drifting",
+		coverPath: "./assets/songs/Drifting/album.jpg",
+		chartPath: "./assets/songs/Drifting/notes.chart",
+		audioPath: "./assets/songs/Drifting/good-kid-drifting-8-bit.mp3",
+		difficulty: "EasySingle",
+		audioStartOffset: -0.8,
 	}),
 	[SongName.Witches]: Object.freeze({
 		name: "Witches",
@@ -44,6 +44,14 @@ export const songDefinitions = Object.freeze({
 		difficulty: "EasySingle",
 		audioStartOffset: -0.6,
 	}),
+	[SongName.TMYK]: Object.freeze({
+		name: "Tell Me You Know",
+		coverPath: "./assets/songs/TMYK/album.jpg",
+		chartPath: "./assets/songs/TMYK/notes.chart",
+		audioPath: "./assets/songs/TMYK/good-kid-tmyk-8-bit.mp3",
+		difficulty: "ExpertSingle",
+		audioStartOffset: -3.1,
+	}),
 	[SongName.TTFTF]: Object.freeze({
 		name: "TTF&F",
 		coverPath: "./assets/songs/TTF&F/album.jpg",
@@ -51,13 +59,5 @@ export const songDefinitions = Object.freeze({
 		audioPath: "./assets/songs/TTF&F/through-the-fire-and-flames.mp3",
 		difficulty: "EasySingle",
 		audioStartOffset: -0.25,
-	}),
-	[SongName.RiskItAll]: Object.freeze({
-		name: "Risk It All",
-		coverPath: "./assets/songs/Risk It All/album.jpg",
-		chartPath: "./assets/songs/Risk It All/notes.chart",
-		audioPath: "./assets/songs/Risk It All/risk-it-all-8-bit.mp3",
-		difficulty: "HardSingle",
-		audioStartOffset: -0.2,
-	}),
+	})
 });
