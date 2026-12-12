@@ -34,6 +34,9 @@ timing demo. Song selection, boss battle and multiplayer are not implemented yet
 The highway shows only the lanes needed by the selected chart, up to eight
 supported lanes.
 
+Good Kid's idle sprite and stage appear beside the highway as a visual
+placeholder; boss attacks and boss gameplay are not implemented yet.
+
 Each lane uses its own colored music-note sprite for both notes and targets;
 the target lights up while its lane key is held. Muted bonus-note sprites
 match their lanes and appear only in sparse gaps and empty lanes; hit them for

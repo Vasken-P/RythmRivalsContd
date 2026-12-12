@@ -7,6 +7,7 @@ import ChartParser from "@src/core/chart/ChartParser.js";
 import { createOptionalNotes } from "@src/core/chart/OptionalNotes.js";
 import { DEFAULT_LANES, laneLabel } from "@src/core/input/LaneInput.js";
 import { ImageName, StateName } from "@src/enums.js";
+import { renderBossIdle, renderBossStage } from "@src/game/play/BossSprite.js";
 import {
 	NOTE_LANES,
 	renderNoteHead,
@@ -96,6 +97,9 @@ export default class PlayState extends State {
 	/** @type {Set<string>} */
 	spriteErrorsReported = new Set();
 
+	/** @type {number} */
+	bossIdleTime = 0;
+
 	/** @param {unknown} props Transition data. @returns {void} */
 	enter(props) {
 		super.enter(props);
@@ -107,6 +111,7 @@ export default class PlayState extends State {
 		this.songId = isSongSelection(props) ? props.songId : null;
 		this.pauseOverlay.reset();
 		this.laneCount = DEFAULT_LANES.length;
+		this.bossIdleTime = 0;
 		this.spriteErrorsReported.clear();
 		this.output = this.game.sounds.getOutput();
 
@@ -279,6 +284,7 @@ export default class PlayState extends State {
 			return;
 		}
 		input.isMouseButtonPressed(Input.MOUSE.LEFT);
+		this.bossIdleTime += _dt;
 		this.session.update(_dt);
 		if (this.session.done) {
 			transitions.change(StateName.GameOver, "forward", {
@@ -354,6 +360,13 @@ export default class PlayState extends State {
 			}
 			return sprite;
 		};
+
+		renderBossStage(context, getSprite(ImageName.GoodKidStage));
+		renderBossIdle(
+			context,
+			getSprite(ImageName.GoodKidIdle),
+			this.bossIdleTime,
+		);
 
 		for (let lane = 0; lane < this.laneCount; lane++) {
 			const x = laneLeft + lane * LANE_WIDTH;

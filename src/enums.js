@@ -21,6 +21,8 @@ export const SongName = {
 export const FontName = {};
 
 export const ImageName = {
+	GoodKidIdle: "good-kid-idle",
+	GoodKidStage: "good-kid-stage",
 	LaneMaroon: "lane-maroon",
 	LaneBrown: "lane-brown",
 	LaneLavender: "lane-lavender",

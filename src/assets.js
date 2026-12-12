@@ -16,6 +16,18 @@ export const fontDefinitions = [];
  * @type {readonly ImageDefinition[]}
  */
 export const imageDefinitions = [
+	{
+		name: ImageName.GoodKidIdle,
+		path: "./assets/Images/GoodKid_idle_sheet.png",
+		width: 384,
+		height: 96,
+	},
+	{
+		name: ImageName.GoodKidStage,
+		path: "./assets/Images/GoodKid_stage.png",
+		width: 112,
+		height: 24,
+	},
 	...[
 		{ name: ImageName.LaneMaroon, color: "Maroon" },
 		{ name: ImageName.LaneBrown, color: "Brown" },
