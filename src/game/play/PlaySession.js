@@ -1,13 +1,16 @@
 import AudioClock from "../../core/audio/AudioClock.js";
 import Conductor from "../../core/audio/Conductor.js";
 import { Note } from "../../core/chart/Note.js";
-import RhythmEngine from "../../core/engine/RhythmEngine.js";
+import RhythmEngine, {
+	NOTE_MISS_DAMAGE,
+} from "../../core/engine/RhythmEngine.js";
 import { getLaneBindings } from "../../core/input/LaneInput.js";
 import BossBattle from "./BossBattle.js";
 
 const BPM = 120;
 const DURATION = 11;
 const INPUT_GRACE = 100;
+const BOSS_MISS_DAMAGE = 50;
 
 /**
  * @typedef {object} PlaySessionOptions
@@ -216,17 +219,21 @@ export default class PlaySession {
 			)
 				return;
 			const time = this.eventSongPosition(event);
+			this.updateBoss(time);
 			if (event.code === "Space" && this.boss) {
-				this.updateBoss(time);
 				if (this.engine.health > 0 && this.boss.press(time)) {
-					this.feedback = "COUNTER!";
+					this.feedback =
+						this.boss.impact?.count === 5 ? "CHAIN COMPLETE!" : "COUNTER!";
 					this.onHit?.("good");
 				}
 			}
 			if (lane < 0 || this.engine.health <= 0) return;
 			const judgement = this.engine.press(lane, time, event.shiftKey);
 			if (judgement) {
-				this.feedback = judgement.toUpperCase();
+				const chainStarted = this.boss?.startChain(time) ?? false;
+				this.feedback = chainStarted
+					? "BOUNCE CHAIN! PRESS SPACE!"
+					: judgement.toUpperCase();
 				this.recentHits[lane] = {
 					time: this.conductor.songPosition,
 					judgement,
@@ -439,13 +446,18 @@ export default class PlaySession {
 	 * @returns {void}
 	 */
 	updateBoss(time, grace = 0) {
-		if (
-			this.boss?.update(time, this.bossEndTime, grace) &&
-			this.engine.health > 0
-		) {
-			this.engine.health = Math.max(0, this.engine.health - 10);
+		const missed = this.boss?.update(time, this.bossEndTime, grace);
+		if (missed && this.engine.health > 0) {
+			// The engine already charged the regular penalty for a missed chart note.
+			this.engine.health = Math.max(
+				0,
+				this.engine.health -
+					(missed === "special"
+						? BOSS_MISS_DAMAGE - NOTE_MISS_DAMAGE
+						: BOSS_MISS_DAMAGE),
+			);
 			this.engine.combo = 0;
-			this.engine.misses++;
+			if (missed === "bounce") this.engine.misses++;
 			this.feedback = "BOSS ATTACK MISSED!";
 		}
 	}

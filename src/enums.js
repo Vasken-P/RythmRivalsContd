@@ -26,6 +26,8 @@ export const ImageName = {
 	GoodKidThrow: "good-kid-throw",
 	BossNote: "boss-note",
 	BossNoteThrown: "boss-note-thrown",
+	PercussionNote: "percussion-note",
+	PercussionFlip: "percussion-flip",
 	LaneMaroon: "lane-maroon",
 	LaneBrown: "lane-brown",
 	LaneLavender: "lane-lavender",

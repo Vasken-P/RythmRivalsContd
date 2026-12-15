@@ -46,6 +46,18 @@ export const imageDefinitions = [
 		width: 84,
 		height: 14,
 	},
+	{
+		name: ImageName.PercussionNote,
+		path: "./assets/Images/Boss%20Animation/Good%20kid/PercussionNote_sheet.png",
+		width: 128,
+		height: 32,
+	},
+	{
+		name: ImageName.PercussionFlip,
+		path: "./assets/Images/Boss%20Animation/Good%20kid/PercussionFlip_sheet.png",
+		width: 384,
+		height: 32,
+	},
 	...[
 		{ name: ImageName.LaneMaroon, color: "Maroon" },
 		{ name: ImageName.LaneBrown, color: "Brown" },

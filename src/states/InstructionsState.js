@@ -99,7 +99,7 @@ export default class InstructionsState extends State {
 		);
 		drawText(
 			context,
-			"SPACE: COUNTER GOOD KID'S NOTES.",
+			"HIT YELLOW NOTE, THEN SPACE TO BOUNCE.",
 			40,
 			219,
 			8,
@@ -107,7 +107,7 @@ export default class InstructionsState extends State {
 		);
 		drawText(
 			context,
-			"MISS: -10 HP. BEAT HIS SCORE TO WIN.",
+			"5 BOUNCES! MISS: -50 HP. BEAT HIS SCORE.",
 			40,
 			237,
 			8,
