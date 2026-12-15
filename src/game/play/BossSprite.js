@@ -39,3 +39,49 @@ export function renderBossIdle(context, image, elapsed) {
 	);
 	context.restore();
 }
+
+/**
+ * Draw Good Kid's one-shot throw animation.
+ * @param {CanvasRenderingContext2D} context Rendering context.
+ * @param {HTMLImageElement | undefined} image Throw sprite sheet.
+ * @param {number} elapsed Milliseconds since the throw began.
+ * @returns {void}
+ */
+export function renderBossThrow(context, image, elapsed) {
+	if (!image?.complete || !image.naturalWidth || !image.naturalHeight) return;
+	const frame = Math.min(8, Math.max(0, Math.floor(elapsed / 100)));
+	context.save();
+	context.imageSmoothingEnabled = false;
+	context.drawImage(
+		image,
+		frame * 96,
+		0,
+		96,
+		96,
+		CANVAS_WIDTH - 104,
+		218,
+		96,
+		96,
+	);
+	context.restore();
+}
+
+/**
+ * Draw an animated special note.
+ * @param {CanvasRenderingContext2D} context Rendering context.
+ * @param {HTMLImageElement | undefined} image Special note sprite sheet.
+ * @param {number} x Horizontal center.
+ * @param {number} y Vertical center.
+ * @param {number} time Song time in milliseconds.
+ * @param {boolean} [thrown=false] Use the smaller thrown-note sheet.
+ * @returns {void}
+ */
+export function renderBossNote(context, image, x, y, time, thrown = false) {
+	if (!image?.complete || !image.naturalWidth || !image.naturalHeight) return;
+	const size = thrown ? 14 : 32;
+	const frame = Math.floor(time / 100) % (thrown ? 6 : 8);
+	context.save();
+	context.imageSmoothingEnabled = false;
+	context.drawImage(image, frame * size, 0, size, size, x - 16, y - 16, 32, 32);
+	context.restore();
+}

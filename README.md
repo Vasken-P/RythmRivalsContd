@@ -24,18 +24,24 @@ Implementation tasks and ownership: [Project implementation plan](docs/implement
 ## Singleplayer gameplay
 
 Open the game with a local web server and focus the canvas. Use the arrow keys
-and Enter (or click) to choose **Play**, then **Singleplayer**. This starts the
-Aloe Lite audio and its Medium chart. Press `Q W E R T Y U I` as notes cross
+and Enter (or click) to choose **Play**, then **Singleplayer**, and select a
+song and difficulty. Press `Q W E R T Y U I` as notes cross
 the line; `P` or Escape pauses and resumes. A three-second countdown precedes
 the start and each resume, keeping the chart and audio frozen until it ends.
-It ends with a score and miss
-count. If Play is entered without song data, it uses the built-in synthesized
-timing demo. Song selection, boss battle and multiplayer are not implemented yet.
+It ends with both scores, a win, loss or tie, and a miss count. If Play is
+entered without song data, it uses the built-in synthesized timing demo.
 The highway shows only the lanes needed by the selected chart, up to eight
 supported lanes.
 
-Good Kid's idle sprite and stage appear beside the highway as a visual
-placeholder; boss attacks and boss gameplay are not implemented yet.
+Good Kid competes during singleplayer, earning 250 points per required chart
+note when it reaches the line. Beat that score without running out of health to
+win. Good Kid periodically throws a special note: press `Space` at the target
+line to counter it. It alternates between the left and right sides of the
+highway, falling faster on the right, until five successful counters end the
+volley. A miss costs 10 health, resets combo and ends the volley. Good Kid
+then waits eight seconds before the next throw. The attack and cooldown freeze
+when paused; empty Space presses are harmless. If Space is also bound to a lane,
+it judges both that lane and the boss note.
 
 Each lane uses its own colored music-note sprite for both notes and targets;
 the target lights up while its lane key is held. Muted bonus-note sprites
@@ -45,9 +51,9 @@ bonus notes in very dense sections.
 Hold notes with tails as they pass the line. A brief release can be recovered
 by pressing again before the missed sustain pieces expire. Press Shift with an
 octave note whose border flashes white and pink for a 200-point bonus; without Shift it remains hittable
-until its timing window expires. Each missed note or sustain piece costs 10
+until its timing window expires. Each missed note or sustain piece costs 5
 health and resets combo; a successful required-note press or sustain piece
-restores 2 health, up to 100. At zero health the solo run ends. Pausing
+restores 1 health, up to 100. At zero health the solo run ends. Pausing
 freezes holds; keep or re-press their lanes when resuming.
 
 To mark an existing chart note as an octave note, add an event in the same
@@ -71,7 +77,7 @@ The menus use layered beach, cloud and ocean backgrounds registered in
 `src/assets.js`. Options and Instructions preview their own backgrounds on
 selection, as does Multiplayer in the mode chooser. Layers are drawn at their
 native pixel size with gentle independent motion.
-The multiplayer and song-selection screens are not yet implemented.
+The multiplayer screen is not yet implemented.
 The candidate assets include a [CraftPix license notice](assets/Candidates/license.txt);
 check the license and source for each pack before distributing the project.
 
@@ -140,7 +146,7 @@ Using Matter.js? Uncomment its `<script>` tag in `index.html` and the build will
 - **Held notes:** Hold the matching key as the tail passes; briefly released sustain pieces can be recovered within their hit window.
 - **Octave-up notes:** Optional notes flash a different color. Hold `Shift` while pressing the matching key to earn bonus points. Missing an octave-up note causes health loss.
 - **Star gauge:** Accumulate a star meter during gameplay. When full, activate it for brief immunity to damage from missed notes.
-- **Boss mode:** Compete against a computer opponent's score. Beat its score to win. The boss can send special attack notes that the player counters by hitting them; the penalty for missing one is still undecided.
+- **Boss mode:** Compete against Good Kid's score. Counter alternating special attack notes with Space; a miss costs 10 health.
 - **Co-op multiplayer:** Two players work together to play the same song. Controls and connection details are still to be decided.
 
 **Controls:** For solo play, use `A S D F` for standard notes, `G` for percussion, and `A S D F G H J` for hard difficulty. Multiplayer controls are still to be decided.

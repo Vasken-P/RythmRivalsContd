@@ -7,7 +7,12 @@ import ChartParser from "@src/core/chart/ChartParser.js";
 import { createOptionalNotes } from "@src/core/chart/OptionalNotes.js";
 import { DEFAULT_LANES, laneLabel } from "@src/core/input/LaneInput.js";
 import { ImageName, StateName } from "@src/enums.js";
-import { renderBossIdle, renderBossStage } from "@src/game/play/BossSprite.js";
+import {
+	renderBossIdle,
+	renderBossNote,
+	renderBossStage,
+	renderBossThrow,
+} from "@src/game/play/BossSprite.js";
 import {
 	NOTE_LANES,
 	renderNoteHead,
@@ -227,6 +232,7 @@ export default class PlayState extends State {
 			output,
 			{
 				...options,
+				boss: true,
 				countdown: 3,
 				onHit: (judgement) => playHitSound(output, judgement),
 			},
@@ -291,6 +297,7 @@ export default class PlayState extends State {
 				score: this.session.engine.score,
 				misses: this.session.engine.misses,
 				failed: this.session.engine.health <= 0,
+				bossScore: this.session.boss?.score,
 			});
 		}
 	}
@@ -347,6 +354,14 @@ export default class PlayState extends State {
 			16,
 			"#fff4d6",
 		);
+		drawText(
+			context,
+			`GOOD KID: ${session.boss?.score ?? 0}`,
+			450,
+			12,
+			8,
+			"#fff4d6",
+		);
 
 		const getSprite = (/** @type {string} */ name) => {
 			const sprite = this.game.images.get(name)?.image;
@@ -362,11 +377,17 @@ export default class PlayState extends State {
 		};
 
 		renderBossStage(context, getSprite(ImageName.GoodKidStage));
-		renderBossIdle(
-			context,
-			getSprite(ImageName.GoodKidIdle),
-			this.bossIdleTime,
-		);
+		const bossTime = session.conductor.songPosition;
+		const throwElapsed = bossTime - (session.boss?.throwStart ?? -Infinity);
+		if (throwElapsed >= 0 && throwElapsed < 900) {
+			renderBossThrow(context, getSprite(ImageName.GoodKidThrow), throwElapsed);
+		} else {
+			renderBossIdle(
+				context,
+				getSprite(ImageName.GoodKidIdle),
+				this.bossIdleTime,
+			);
+		}
 
 		for (let lane = 0; lane < this.laneCount; lane++) {
 			const x = laneLeft + lane * LANE_WIDTH;
@@ -470,6 +491,43 @@ export default class PlayState extends State {
 			context.restore();
 		}
 		context.restore();
+
+		const attack = session.boss?.attack;
+		if (attack) {
+			const leftX = laneLeft - 24;
+			const rightX = laneLeft + LANE_WIDTH * this.laneCount + 24;
+			const x = attack.side === "left" ? leftX : rightX;
+			context.save();
+			context.strokeStyle = "#fff4a8";
+			context.lineWidth = 2;
+			context.strokeRect(x - 18, TARGET_Y - 18, 36, 36);
+			drawText(context, "SPACE", x - 15, 307, 6, "#fff4d6");
+			if (bossTime >= attack.start) {
+				const progress =
+					(bossTime - attack.start) / (attack.time - attack.start);
+				const y = 45 + progress * (TARGET_Y - 45);
+				if (y <= TARGET_Y + 25) {
+					renderBossNote(
+						context,
+						getSprite(ImageName.BossNote),
+						x,
+						y,
+						bossTime,
+					);
+				}
+			} else if (throwElapsed >= 0) {
+				const progress = Math.min(1, throwElapsed / 900);
+				renderBossNote(
+					context,
+					getSprite(ImageName.BossNoteThrown),
+					(CANVAS_WIDTH - 56) * (1 - progress) + leftX * progress,
+					245 * (1 - progress) + 45 * progress,
+					bossTime,
+					true,
+				);
+			}
+			context.restore();
+		}
 
 		if (session.paused) {
 			this.pauseOverlay.render(context, this.game.sounds.masterVolume);

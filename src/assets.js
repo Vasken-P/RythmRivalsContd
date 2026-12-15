@@ -28,6 +28,24 @@ export const imageDefinitions = [
 		width: 112,
 		height: 24,
 	},
+	{
+		name: ImageName.GoodKidThrow,
+		path: "./assets/Images/Boss%20Animation/Good%20kid/GoodKid_throw_withnote_sheet.png",
+		width: 864,
+		height: 96,
+	},
+	{
+		name: ImageName.BossNote,
+		path: "./assets/Images/Boss%20Animation/Good%20kid/SpecialNote_sheet.png",
+		width: 256,
+		height: 32,
+	},
+	{
+		name: ImageName.BossNoteThrown,
+		path: "./assets/Images/Boss%20Animation/Good%20kid/SpecialNote_thrown_sheet.png",
+		width: 84,
+		height: 14,
+	},
 	...[
 		{ name: ImageName.LaneMaroon, color: "Maroon" },
 		{ name: ImageName.LaneBrown, color: "Brown" },

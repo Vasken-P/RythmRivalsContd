@@ -3,6 +3,7 @@ import Conductor from "../../core/audio/Conductor.js";
 import { Note } from "../../core/chart/Note.js";
 import RhythmEngine from "../../core/engine/RhythmEngine.js";
 import { getLaneBindings } from "../../core/input/LaneInput.js";
+import BossBattle from "./BossBattle.js";
 
 const BPM = 120;
 const DURATION = 11;
@@ -18,6 +19,7 @@ const INPUT_GRACE = 100;
  * @property {(judgement: "perfect" | "good") => void} [onHit] Successful-hit sound callback.
  * @property {number} [countdown] Seconds before starting or resuming playback.
  * @property {string[]} [lanes] Physical key codes for the note lanes.
+ * @property {boolean} [boss] Enable the Good Kid battle.
  */
 
 /**
@@ -145,6 +147,9 @@ export default class PlaySession {
 			this.conductor.safeZoneOffset,
 			options.bpm ?? BPM,
 		);
+		this.boss = options.boss
+			? new BossBattle(notes, this.conductor.safeZoneOffset)
+			: null;
 		this.lastNoteTime = notes.reduce(
 			(latest, note) => Math.max(latest, note.strumTime + note.duration),
 			0,
@@ -156,6 +161,10 @@ export default class PlaySession {
 		this.paused = false;
 		this.timer = options.timer ?? null;
 		const audioStartDelay = options.audioStartDelay ?? 0;
+		this.bossEndTime = Math.max(
+			this.lastNoteTime + this.conductor.safeZoneOffset + INPUT_GRACE,
+			(audioBuffer.duration + audioStartDelay) * 1000,
+		);
 		this.audioStartRemaining = Math.max(0, audioStartDelay);
 		this.chartStartRemaining = Math.max(0, -audioStartDelay);
 		if (
@@ -193,12 +202,12 @@ export default class PlaySession {
 				return;
 			}
 			const lane = this.lanes.indexOf(event.code);
+			if (event.code === "Space" && this.boss) event.preventDefault();
 			if (lane >= 0) {
 				event.preventDefault();
 				this.heldLanes.add(lane);
 			}
 			if (
-				lane < 0 ||
 				this.paused ||
 				this.countdown > 0 ||
 				!this.chartStarted ||
@@ -206,11 +215,16 @@ export default class PlaySession {
 				output.context.state !== "running"
 			)
 				return;
-			const judgement = this.engine.press(
-				lane,
-				this.eventSongPosition(event),
-				event.shiftKey,
-			);
+			const time = this.eventSongPosition(event);
+			if (event.code === "Space" && this.boss) {
+				this.updateBoss(time);
+				if (this.engine.health > 0 && this.boss.press(time)) {
+					this.feedback = "COUNTER!";
+					this.onHit?.("good");
+				}
+			}
+			if (lane < 0 || this.engine.health <= 0) return;
+			const judgement = this.engine.press(lane, time, event.shiftKey);
 			if (judgement) {
 				this.feedback = judgement.toUpperCase();
 				this.recentHits[lane] = {
@@ -364,6 +378,8 @@ export default class PlaySession {
 		if (this.paused) {
 			if (this.chartStarted && this.countdown === 0)
 				this.engine.update(this.conductor.songPosition);
+			if (this.chartStarted && this.countdown === 0)
+				this.updateBoss(this.conductor.songPosition, INPUT_GRACE);
 			this.chartClock.pause();
 			if (this.audioStarted) this.clock.pause();
 			if (this.chartStartTimer) {
@@ -409,8 +425,29 @@ export default class PlaySession {
 			}
 			return;
 		}
-		if (!this.paused && this.chartStarted && this.engine.health > 0)
-			this.engine.update(this.conductor.songPosition, INPUT_GRACE);
+		if (!this.paused && this.chartStarted) {
+			if (this.engine.health > 0)
+				this.engine.update(this.conductor.songPosition, INPUT_GRACE);
+			this.updateBoss(this.conductor.songPosition, INPUT_GRACE);
+		}
+	}
+
+	/**
+	 * Advance the boss and apply its missed-attack penalty.
+	 * @param {number} time Song time in milliseconds.
+	 * @param {number} [grace=0] Allowance for delayed input.
+	 * @returns {void}
+	 */
+	updateBoss(time, grace = 0) {
+		if (
+			this.boss?.update(time, this.bossEndTime, grace) &&
+			this.engine.health > 0
+		) {
+			this.engine.health = Math.max(0, this.engine.health - 10);
+			this.engine.combo = 0;
+			this.engine.misses++;
+			this.feedback = "BOSS ATTACK MISSED!";
+		}
 	}
 
 	/** @returns {void} Remove session listeners and stop playback. */

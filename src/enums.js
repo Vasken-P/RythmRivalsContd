@@ -23,6 +23,9 @@ export const FontName = {};
 export const ImageName = {
 	GoodKidIdle: "good-kid-idle",
 	GoodKidStage: "good-kid-stage",
+	GoodKidThrow: "good-kid-throw",
+	BossNote: "boss-note",
+	BossNoteThrown: "boss-note-thrown",
 	LaneMaroon: "lane-maroon",
 	LaneBrown: "lane-brown",
 	LaneLavender: "lane-lavender",

@@ -92,6 +92,31 @@ export default class GameOverState extends State {
 				"#fff4d6",
 			);
 		}
+		if (
+			result &&
+			typeof result === "object" &&
+			"bossScore" in result &&
+			typeof result.bossScore === "number" &&
+			"score" in result &&
+			typeof result.score === "number"
+		) {
+			drawText(
+				context,
+				`GOOD KID: ${result.bossScore}`,
+				40,
+				195,
+				16,
+				"#fff4d6",
+			);
+			const outcome = failed
+				? "BOSS WINS"
+				: result.score > result.bossScore
+					? "YOU WIN!"
+					: result.score === result.bossScore
+						? "TIE"
+						: "BOSS WINS";
+			drawText(context, outcome, 40, 225, 16, "#fff4d6");
+		}
 		drawButton(
 			context,
 			"BACK TO TITLE",
