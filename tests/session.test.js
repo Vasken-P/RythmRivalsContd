@@ -582,7 +582,7 @@ test("re-pressing after release cannot recover a hold or score its head again", 
 	session.dispose();
 });
 
-test("session applies octave shift and early release after pause", () => {
+test("session applies early release after pause", () => {
 	const canvas = new EventTarget();
 	const context = {
 		currentTime: 0,
@@ -594,7 +594,7 @@ test("session applies octave shift and early release after pause", () => {
 			stop() {},
 		}),
 	};
-	const notes = [new Note(0, 1000, 1000, 1000, true)];
+	const notes = [new Note(0, 1000, 1000, 1000)];
 	const session = new PlaySession(
 		canvas,
 		{ context },
@@ -606,15 +606,18 @@ test("session applies octave shift and early release after pause", () => {
 		canvas.dispatchEvent(event);
 	};
 	context.currentTime = 1;
-	key("keydown", "KeyQ", true);
-	assert.equal(session.engine.score, 550);
+	key("keydown", "KeyQ");
+	assert.equal(session.engine.score, 350);
 	key("keydown", "KeyP");
 	key("keyup", "KeyQ");
 	key("keydown", "KeyP");
 	context.currentTime = 1.6;
 	session.update();
-	assert.equal(session.engine.misses, 2);
-	assert.equal(session.engine.health, 80);
+	assert.equal(session.engine.misses, 0);
+	assert.equal(session.engine.health, 100);
+	context.currentTime = 2.2;
+	session.update();
+	assert.equal(notes[0].status, "missed");
 	session.dispose();
 });
 

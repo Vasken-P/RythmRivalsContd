@@ -231,7 +231,7 @@ export default class PlaySession {
 				}
 			}
 			if (lane < 0 || this.engine.health <= 0) return;
-			const judgement = this.engine.press(lane, time, event.shiftKey);
+			const judgement = this.engine.press(lane, time);
 			if (judgement) {
 				const chainStarted = this.boss?.startChain(time) ?? false;
 				this.feedback = chainStarted

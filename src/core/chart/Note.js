@@ -15,9 +15,6 @@ export class Note {
 	/** @type {"pending" | "holding" | "hit" | "missed"} */
 	status = "pending";
 
-	/** @type {boolean} Whether Shift is required for a bonus. */
-	octave;
-
 	/** @type {boolean} Whether this note is a penalty-free bonus. */
 	optional = false;
 
@@ -26,9 +23,8 @@ export class Note {
 	 * @param {number} strumTime Scheduled song time in milliseconds.
 	 * @param {number} [duration=0] Hold duration in milliseconds.
 	 * @param {number} [tick=strumTime] Original chart tick.
-	 * @param {boolean} [octave=false] Whether the note requires Shift.
 	 */
-	constructor(lane, strumTime, duration = 0, tick = strumTime, octave = false) {
+	constructor(lane, strumTime, duration = 0, tick = strumTime) {
 		if (
 			!Number.isInteger(lane) ||
 			lane < 0 ||
@@ -47,6 +43,5 @@ export class Note {
 		this.lane = lane;
 		this.strumTime = strumTime;
 		this.duration = duration;
-		this.octave = octave;
 	}
 }

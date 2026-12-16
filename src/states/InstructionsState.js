@@ -91,14 +91,6 @@ export default class InstructionsState extends State {
 		);
 		drawText(
 			context,
-			"SHIFT + FLASHING NOTE FOR BONUS.",
-			40,
-			201,
-			8,
-			"#fff4d6",
-		);
-		drawText(
-			context,
 			"YELLOW NOTE, THEN SPACE TO BOUNCE.",
 			40,
 			219,

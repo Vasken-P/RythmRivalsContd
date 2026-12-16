@@ -63,7 +63,6 @@ declare global {
 		readonly tick: number;
 		readonly lane: number;
 		readonly duration: number;
-		readonly octave: boolean;
 	};
 
 	/** Tempo change with its position in chart ticks, beats, and milliseconds. */

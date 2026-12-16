@@ -55,7 +55,6 @@ export default class BossBattle {
 				this.scoringNotes.find(
 					(note) =>
 						note.status === "pending" &&
-						!note.octave &&
 						note.duration === 0 &&
 						note.strumTime >= time + THROW_DURATION + NOTE_TRAVEL &&
 						note.strumTime +

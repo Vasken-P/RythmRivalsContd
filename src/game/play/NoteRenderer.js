@@ -53,26 +53,17 @@ export const NOTE_LANES = [
 ];
 
 /**
- * Draw a note head and a flashing border for octave notes.
+ * Draw a note head.
  * @param {CanvasRenderingContext2D} context Canvas context.
  * @param {HTMLImageElement | undefined} image Note sprite.
  * @param {number} x Horizontal center.
  * @param {number} y Vertical center.
  * @param {string} color Lane color.
- * @param {boolean} octave Whether the note requires Shift.
- * @param {number} time Song time in milliseconds.
  * @returns {void}
  */
-export function renderNoteHead(context, image, x, y, color, octave, time) {
-	const border =
-		octave && Math.floor(time / 160) % 2 === 0
-			? "#ffffff"
-			: octave
-				? "#ff64e8"
-				: color;
-	context.fillStyle = border;
+export function renderNoteHead(context, image, x, y, color) {
+	context.fillStyle = color;
 	if (image?.complete && image.naturalWidth && image.naturalHeight) {
-		if (octave) context.fillRect(x - 19, y - 19, 38, 38);
 		context.imageSmoothingEnabled = false;
 		context.drawImage(image, x - 16, y - 16, 32, 32);
 	} else {
@@ -100,6 +91,6 @@ export function renderNoteTarget(context, image, x, y, color, pressed) {
 		context.lineWidth = 2;
 		context.strokeRect(x - 19, y - 19, 38, 38);
 	}
-	renderNoteHead(context, image, x, y, color, false, 0);
+	renderNoteHead(context, image, x, y, color);
 	context.restore();
 }

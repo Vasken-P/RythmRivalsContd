@@ -53,33 +53,17 @@ the target lights up while its lane key is held. Muted bonus-note sprites
 match their lanes and appear only in sparse gaps and empty lanes; hit them for
 extra points, or ignore them without losing health or combo. There may be no
 bonus notes in very dense sections.
-Hold notes with tails as they pass the line. A brief release can be recovered
-by pressing again before the missed sustain pieces expire. Press Shift with an
-octave note whose border flashes white and pink for a 200-point bonus; without Shift it remains hittable
-until its timing window expires. Each missed note or sustain piece costs 5
-health and resets combo; a successful required-note press or sustain piece
-restores 1 health, up to 100. At zero health the solo run ends. Pausing
-freezes holds; keep or re-press their lanes when resuming.
 Hold notes with tails as they pass the line. Releasing a held note breaks its
 remaining sustain: later presses cannot recover it. Missed sustain pieces do
-not affect health or score; a missed note head costs 5 health and resets combo.
+not affect health or score; a missed note head costs 10 health and resets combo.
 Successful required-note presses and held sustain pieces restore 1 health, up
-to 100. Press Shift with an octave note whose border flashes white and pink for
-a 200-point bonus; without Shift it remains hittable until its timing window
-expires. At zero health the solo run ends. Pausing freezes holds; keep or
+to 100. At zero health the solo run ends. Pausing freezes holds; keep or
 re-press their lanes when resuming.
-
-To mark an existing chart note as an octave note, add an event in the same
-difficulty section at the same tick, for example `1536 = E "octave 1"` for lane
-
-1. The marker must match exactly one note. Tell Me You Know's Expert chart
-   includes a few example octave markers.
 
 In **Options**, select a lane with Left/Right or click its numbered box, then
 select the lane button and press its new key. Escape cancels; assigning a key
 already in use swaps the two lanes. Bindings are saved in browser storage.
-P, Escape, F, and modifier keys remain reserved for pause, fullscreen, and
-octave notes. If browser storage is unavailable, the menu warns that changes
+P, Escape, F, and modifier keys remain reserved for controls. If browser storage is unavailable, the menu warns that changes
 will not persist.
 
 ## Highscores
@@ -181,6 +165,9 @@ Using Matter.js? Uncomment its `<script>` tag in `index.html` and the build will
 ---
 
 # 🎸 Project Proposal: Rhythm Rivals
+
+The proposal and contract below are historical; octave-up notes were removed
+from the game.
 
 ## ✒️ Pitch
 

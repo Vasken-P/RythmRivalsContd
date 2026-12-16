@@ -1,8 +1,10 @@
 // @ts-nocheck -- Node's built-in test modules are not included in the browser project's types.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import ChartParser from "../src/core/chart/ChartParser.js";
 import { Note } from "../src/core/chart/Note.js";
+import RhythmEngine from "../src/core/engine/RhythmEngine.js";
 
 const CHART = `[Song]
 {
@@ -78,26 +80,30 @@ test("chart parser reports missing difficulties and unsupported lanes", () => {
 	);
 });
 
-test("octave markers attach to exactly one note regardless of event order", () => {
+test("legacy chart events do not change notes or require a modifier", () => {
 	const chart = ChartParser.parse(
-		CHART.replace("192 = N 2 96", '192 = E "octave 2"\n  192 = N 2 96'),
+		CHART.replace(
+			"192 = N 2 96",
+			'192 = E "octave 2"\n  192 = N 2 96\n  192 = E "octave 1"',
+		),
 	);
-	assert.equal(chart.notes[0].octave, true);
-	assert.throws(
-		() =>
-			ChartParser.parse(
-				CHART.replace("192 = N 2 96", '192 = E "octave 1"\n  192 = N 2 96'),
-			),
-		/Octave marker/,
+	assert.equal(chart.notes.length, 1);
+	const engine = new RhythmEngine(chart.notes, 100);
+	assert.equal(engine.press(2, 500), "perfect");
+	assert.equal(engine.score, 350);
+});
+
+test("Tell Me You Know's formerly marked notes play as regular notes", () => {
+	const text = readFileSync(
+		new URL("../assets/songs/TMYK/notes.chart", import.meta.url),
+		"utf8",
 	);
-	assert.throws(
-		() =>
-			ChartParser.parse(
-				CHART.replace(
-					"192 = N 2 96",
-					'192 = N 2 96\n  192 = E "octave 2"\n  192 = E "octave 2"',
-				),
-			),
-		/Octave marker/,
+	const chart = ChartParser.parse(text, "ExpertSingle");
+	const note = chart.notes.find(
+		(entry) => entry.tick === 1536 && entry.lane === 1,
 	);
+	assert.ok(note);
+	const engine = new RhythmEngine([note], 100);
+	assert.equal(engine.press(note.lane, note.strumTime), "perfect");
+	assert.equal(engine.score, 350);
 });

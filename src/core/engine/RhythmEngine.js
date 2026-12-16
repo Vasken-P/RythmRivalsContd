@@ -157,10 +157,9 @@ export default class RhythmEngine {
 	 * penalize the player, and one press can hit at most one note.
 	 * @param {number} lane Zero-based lane index.
 	 * @param {number} time Song time at the keydown, in milliseconds.
-	 * @param {boolean} [shift=false] Whether Shift is held.
 	 * @returns {"perfect" | "good" | null} Judgement, or null for an empty press.
 	 */
-	press(lane, time, shift = false) {
+	press(lane, time) {
 		this.update(time);
 		if (this.health === 0) return null;
 		if (!this.heldSince.has(lane)) this.heldSince.set(lane, time);
@@ -170,7 +169,7 @@ export default class RhythmEngine {
 				candidate.lane === lane &&
 				Math.abs(candidate.strumTime - time) <= this.safeZoneOffset,
 		);
-		if (!note || (note.octave && !shift)) {
+		if (!note) {
 			this.update(time);
 			return null;
 		}
@@ -184,8 +183,7 @@ export default class RhythmEngine {
 		}
 		this.combo++;
 		this.health = Math.min(100, this.health + 1);
-		this.score +=
-			(judgement === "perfect" ? 350 : 150) + (note.octave ? 200 : 0);
+		this.score += judgement === "perfect" ? 350 : 150;
 		this.update(time);
 		return judgement;
 	}

@@ -63,7 +63,7 @@ test("lane targets light up for as long as their key is held", () => {
 	]);
 });
 
-test("note heads use the lane sprite and flash for octave notes", () => {
+test("note heads use the lane sprite without a flashing border", () => {
 	const sprite = { complete: true, naturalWidth: 32, naturalHeight: 32 };
 	const calls = [];
 	const context = {
@@ -74,12 +74,8 @@ test("note heads use the lane sprite and flash for octave notes", () => {
 			calls.push(["sprite", ...args]);
 		},
 	};
-	renderNoteHead(context, sprite, 100, 200, "#00ff00", false, 0);
+	renderNoteHead(context, sprite, 100, 200, "#00ff00");
 	assert.deepEqual(calls, [["sprite", sprite, 84, 184, 32, 32]]);
-	calls.length = 0;
-	renderNoteHead(context, sprite, 100, 200, "#00ff00", true, 160);
-	assert.equal(calls[0][1], "#ff64e8");
-	assert.equal(calls[1][0], "sprite");
 });
 
 test("a note stays visible while its sprite is loading", () => {
@@ -93,6 +89,6 @@ test("a note stays visible while its sprite is loading", () => {
 			calls.push(this.fillStyle);
 		},
 	};
-	renderNoteHead(context, { complete: false }, 100, 200, "#00ff00", true, 0);
-	assert.deepEqual(calls, [[82, 194, 36, 12, 4], "#ffffff"]);
+	renderNoteHead(context, { complete: false }, 100, 200, "#00ff00");
+	assert.deepEqual(calls, [[82, 194, 36, 12, 4], "#00ff00"]);
 });

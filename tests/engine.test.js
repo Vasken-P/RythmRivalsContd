@@ -143,22 +143,6 @@ test("a missed hold head does not prevent catching later sustain pieces", () => 
 	assert.equal(engine.health, 98);
 });
 
-test("octave notes require shift, award a bonus, and damage health when missed", () => {
-	const notes = [
-		new Note(0, 1000, 0, 1000, true),
-		new Note(1, 1500, 0, 1500, true),
-	];
-	const engine = new RhythmEngine(notes, 100);
-	assert.equal(engine.press(0, 1000), null);
-	assert.equal(engine.press(0, 1000, true), "perfect");
-	assert.equal(engine.score, 550);
-	engine.press(1, 1500);
-	engine.update(1601);
-	assert.equal(notes[1].status, "missed");
-	assert.equal(engine.health, 95);
-	assert.equal(engine.misses, 1);
-});
-
 test("optional notes give bonus points without affecting health or combo", () => {
 	const notes = [new Note(0, 1000), new Note(1, 2000)];
 	notes.forEach((note) => {

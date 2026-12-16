@@ -790,8 +790,6 @@ export default class PlayState extends State {
 					note.optional
 						? "#999999"
 						: (NOTE_LANES[note.lane]?.color ?? "#ffffff"),
-					note.octave,
-					session.conductor.songPosition,
 				);
 			}
 		}

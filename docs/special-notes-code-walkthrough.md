@@ -52,9 +52,6 @@ helps align the chart with the audio; it does not change note timestamps.
 /** @type {"pending" | "holding" | "hit" | "missed"} */
 status = "pending";
 
-/** @type {boolean} Whether Shift is required for a bonus. */
-octave;
-
 /** @type {boolean} Whether this note is a penalty-free bonus. */
 optional = false;
 ```
@@ -69,13 +66,12 @@ unless its `optional` flag is set. Its other fields include:
 | `duration`  | Hold length in milliseconds; zero means a tap.                     |
 | `tick`      | Original chart position, before conversion to milliseconds.        |
 | `status`    | `pending`, `holding`, `hit` or `missed`.                           |
-| `octave`    | Whether the player must press Shift with the lane key.             |
 | `optional`  | Whether this is a penalty-free bonus note.                         |
 
 For example, `new Note(0, 1000, 500)` is a Q-lane hold starting at
 1,000 ms and ending at 1,500 ms. A normal note starts as `pending`.
 
-## 2. Chart parsing and octave notes
+## 2. Chart parsing
 
 In [ChartParser.js](../src/core/chart/ChartParser.js), `parse()` reads the
 requested difficulty section, the initial BPM and the chart resolution.
@@ -88,36 +84,8 @@ const millisecondsPerTick = 60000 / (bpm * resolution);
 For example, if the resolution is 192 ticks per beat, multiplying a note's
 tick by this value gives its scheduled time in milliseconds.
 
-The current parser uses the **initial BPM** for the whole chart. It does not
-apply later BPM changes when converting note times.
-
-An octave note is a normal chart note accompanied by an event in the same
-difficulty section:
-
-```text
-1536 = N 1 0
-1536 = E "octave 1"
-```
-
-Both lines have the same tick and lane. The parser sets `octave` on the matching
-note and reports an error if the marker does not match exactly one unmarked
-note. This is the matching check in [ChartParser.js](../src/core/chart/ChartParser.js):
-
-```js
-const matching = notes.filter(
-	(note) => note.tick === marker.tick && note.lane === marker.lane,
-);
-if (matching.length !== 1 || matching[0].octave) {
-	throw new Error(
-		`Octave marker at tick ${marker.tick}, lane ${marker.lane} must match exactly one unmarked note.`,
-	);
-}
-```
-
-`filter()` finds notes at that tick and lane. The `if` rejects a missing,
-duplicate or already-marked match. [Tell Me You Know's Expert chart](../assets/songs/TMYK/notes.chart)
-contains three examples. **Aloe Lite Medium is currently selected and does not
-contain those examples**, so switch songs in the menu code to try them.
+The parser applies tempo changes when converting note times. Non-note events
+in a difficulty section are ignored.
 
 ## 3. Generating optional notes
 
@@ -187,8 +155,7 @@ The keyboard-to-lane mapping is the `LANES` array in
    of processing delay, without going back before the latest chart start or
    resume.
 3. `engine.press()` looks for the earliest pending note in that lane within
-   the hit window. Empty presses do not count as misses. For an octave note,
-   Shift must be held; otherwise the note remains pending until hit or missed.
+   the hit window. Empty presses do not count as misses.
 4. A successful press records its judgement and creates the visual and sound
    feedback. On key release, `engine.release()` updates the sustain pieces and
    stops holding that lane. Losing canvas focus clears held keys and pauses the game.
@@ -202,15 +169,11 @@ if (lane >= 0) this.heldLanes.add(lane);
 ```
 
 ```js
-const judgement = this.engine.press(
-	lane,
-	this.eventSongPosition(event),
-	event.shiftKey,
-);
+const judgement = this.engine.press(lane, time);
 ```
 
 The actual handler checks that the session can accept input between these
-excerpts. The final argument tells the engine whether Shift was held.
+excerpts.
 
 The event-time adjustment is calculated here:
 
@@ -256,7 +219,7 @@ const note = this.notes.find(
 		candidate.lane === lane &&
 		Math.abs(candidate.strumTime - time) <= this.safeZoneOffset,
 );
-if (!note || (note.octave && !shift)) {
+if (!note) {
 	this.update(time);
 	return null;
 }
@@ -278,9 +241,8 @@ if (note.optional) {
 	return judgement;
 }
 this.combo++;
-this.health = Math.min(100, this.health + 2);
-this.score +=
-	(judgement === "perfect" ? 350 : 150) + (note.octave ? 200 : 0);
+this.health = Math.min(100, this.health + 1);
+this.score += judgement === "perfect" ? 350 : 150;
 ```
 
 The early `return` means optional notes skip the combo and health changes
@@ -289,8 +251,7 @@ below it. `Math.min()` keeps health at or below 100.
 | Action                         | Current result                                                               |
 | ------------------------------ | ---------------------------------------------------------------------------- |
 | Hit a required note            | 350 points for perfect, 150 for good; combo +1 and health +1, capped at 100. |
-| Hit an octave note with Shift  | Required-note points plus 200 bonus points.                                  |
-| Miss a required or octave note | Misses +1, combo resets and health -5.                                       |
+| Miss a required note           | Misses +1, combo resets and health -10.                                      |
 | Hit an optional note           | 200 points for perfect or 100 for good; health and combo stay unchanged.     |
 | Ignore an optional note        | It becomes missed internally, but does not change misses, combo or health.   |
 | Hit a sustain piece            | Health +1, capped at 100; no extra score or combo.                           |
@@ -361,7 +322,6 @@ from [enums.js](../src/enums.js). The PNG files are in
 `NOTE_LANES` in [NoteRenderer.js](../src/game/play/NoteRenderer.js) maps each
 lane to its normal sprite, matching muted sprite and hold-tail color. PlayState
 uses the muted PNG for an optional note and the normal PNG for a required note.
-Octave notes have a flashing white/pink border.
 
 For example, this entry is the first lane, Q:
 
@@ -446,7 +406,7 @@ starts and cleans up the audio nodes.
 
 The tests are useful examples of expected behavior:
 
-- [chart.test.js](../tests/chart.test.js): chart parsing and octave markers.
+- [chart.test.js](../tests/chart.test.js): chart parsing and legacy event handling.
 - [optional-notes.test.js](../tests/optional-notes.test.js): spacing rules,
   including the real Witches chart and dense/held-note cases.
 - [engine.test.js](../tests/engine.test.js): scoring, holds, misses and bonus
