@@ -197,6 +197,8 @@ test("multiplayer sessions ignore local pause input", () => {
 		canvas.dispatchEvent(event);
 		assert.equal(session.paused, false);
 	}
+	canvas.dispatchEvent(new Event("blur"));
+	assert.equal(session.paused, false);
 	session.dispose();
 });
 
