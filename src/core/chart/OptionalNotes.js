@@ -7,14 +7,16 @@ const OPTIONAL_SPACING = 1500;
 /**
  * Place bonus notes on half-beats only where required notes and holds leave room.
  * @param {Note[]} notes Required chart notes.
- * @param {number} bpm Initial chart tempo.
+ * @param {readonly TempoChange[]} tempoMap Chart tempo changes.
  * @param {number} laneCount Number of playable lanes.
  * @returns {Note[]} Optional notes, without changing the original chart.
  */
-export function createOptionalNotes(notes, bpm, laneCount) {
+export function createOptionalNotes(notes, tempoMap, laneCount) {
 	if (
-		!Number.isFinite(bpm) ||
-		bpm <= 0 ||
+		!Array.isArray(tempoMap) ||
+		tempoMap.length === 0 ||
+		!Number.isFinite(tempoMap[0].bpm) ||
+		tempoMap[0].bpm <= 0 ||
 		!Number.isInteger(laneCount) ||
 		laneCount < 1
 	) {
@@ -22,17 +24,47 @@ export function createOptionalNotes(notes, bpm, laneCount) {
 			"Optional notes require a positive tempo and lane count.",
 		);
 	}
+	for (let index = 0; index < tempoMap.length; index++) {
+		const change = tempoMap[index];
+		const previous = tempoMap[index - 1];
+		if (
+			!Number.isFinite(change.time) ||
+			!Number.isFinite(change.beat) ||
+			!Number.isFinite(change.bpm) ||
+			change.bpm <= 0 ||
+			(previous &&
+				(change.time <= previous.time || change.beat <= previous.beat))
+		) {
+			throw new RangeError("Optional notes require a valid tempo map.");
+		}
+	}
 	if (notes.length === 0) return [];
 	const required = [...notes].sort((a, b) => a.strumTime - b.strumTime);
-	const halfBeat = 30000 / bpm;
 	const first = required[0].strumTime;
 	const last = required[required.length - 1].strumTime;
+	/** @type {number[]} */
+	const candidateTimes = [];
+	for (let index = 0; index < tempoMap.length; index++) {
+		const segment = tempoMap[index];
+		if (segment.time >= last) break;
+		const next = tempoMap[index + 1];
+		const firstHalfBeat = Math.ceil(segment.beat * 2 - 1e-9);
+		for (
+			let halfBeat = firstHalfBeat;
+			halfBeat / 2 < (next?.beat ?? Number.POSITIVE_INFINITY) - 1e-9;
+			halfBeat++
+		) {
+			const beat = halfBeat / 2;
+			const time = segment.time + ((beat - segment.beat) * 60000) / segment.bpm;
+			if (time >= last) break;
+			if (time >= first) candidateTimes.push(time);
+		}
+	}
 	/** @type {Note[]} */
 	const optional = [];
 	let previous = Number.NEGATIVE_INFINITY;
 	let nextLane = 0;
-	for (let beat = Math.ceil(first / halfBeat); beat * halfBeat < last; beat++) {
-		const time = beat * halfBeat;
+	for (const time of candidateTimes) {
 		if (time - previous < OPTIONAL_SPACING) continue;
 		if (
 			required.some(

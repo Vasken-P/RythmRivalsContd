@@ -500,11 +500,12 @@ test("a delayed release does not incorrectly hit sustain pieces after release", 
 	context.currentTime = 1.5;
 	session.update();
 	assert.equal(note.status, "missed");
-	assert.equal(session.engine.misses, 1);
+	assert.equal(session.engine.misses, 0);
+	assert.equal(session.engine.score, 350);
 	session.dispose();
 });
 
-test("releasing and re-pressing a hold can recover sustain pieces", () => {
+test("re-pressing after release cannot recover a hold or score its head again", () => {
 	const canvas = new EventTarget();
 	const context = {
 		currentTime: 0,
@@ -537,15 +538,17 @@ test("releasing and re-pressing a hold can recover sustain pieces", () => {
 	context.currentTime = 1.2;
 	key("keydown");
 	assert.equal(notes[0].status, "holding");
+	assert.equal(session.engine.score, 350);
 	context.currentTime = 1.76;
 	key("keyup");
 	assert.equal(notes[0].status, "holding");
 	context.currentTime = 1.8;
 	key("keydown");
 	assert.equal(notes[1].status, "hit");
-	context.currentTime = 1.99;
+	context.currentTime = 2.25;
 	session.update();
-	assert.equal(notes[0].status, "hit");
+	assert.equal(notes[0].status, "missed");
+	assert.equal(session.engine.score, 700);
 	assert.equal(session.engine.misses, 0);
 	assert.equal(session.engine.combo, 2);
 	session.dispose();
@@ -600,7 +603,7 @@ test("missing notes exhausts health and ends the session", () => {
 		}),
 	};
 	const notes = Array.from(
-		{ length: 10 },
+		{ length: 20 },
 		(_, index) => new Note(0, 1000 + index * 100),
 	);
 	const session = new PlaySession(
@@ -608,7 +611,7 @@ test("missing notes exhausts health and ends the session", () => {
 		{ context },
 		{ notes, audioBuffer: { duration: 30 } },
 	);
-	context.currentTime = 3;
+	context.currentTime = 3.2;
 	session.update();
 	assert.equal(session.engine.health, 0);
 	assert.equal(session.done, true);

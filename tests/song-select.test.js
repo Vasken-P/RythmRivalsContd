@@ -249,7 +249,13 @@ test("changing songs resets difficulty to the new song default and Escape return
 			],
 		);
 
-		press("S");
+		for (
+			let remainingSongs = state.songs.length;
+			state.currentChoice.id !== SongName.TMYK && remainingSongs > 0;
+			remainingSongs--
+		) {
+			press("S");
+		}
 		assert.equal(state.currentChoice.id, SongName.TMYK);
 		assert.equal(
 			state.selectedDifficulty,
@@ -264,13 +270,17 @@ test("changing songs resets difficulty to the new song default and Escape return
 		await new Promise(setImmediate);
 		assert.deepEqual(state.difficulties, ["ExpertSingle"]);
 
+		const previousSongId =
+			state.songs[
+				(state.selectedSongIndex - 1 + state.songs.length) % state.songs.length
+			].id;
 		press("W");
-		assert.equal(state.currentChoice.id, SongName.AloeLite);
+		assert.equal(state.currentChoice.id, previousSongId);
 		assert.equal(selectedCarouselItem.slot, 1);
 		assert.equal(secondNextCarouselItem.slot, 3);
 		assert.equal(
 			state.selectedDifficulty,
-			songDefinitions[SongName.AloeLite].difficulty,
+			songDefinitions[previousSongId].difficulty,
 		);
 		await new Promise(setImmediate);
 

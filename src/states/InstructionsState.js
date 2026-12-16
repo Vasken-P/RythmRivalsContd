@@ -99,7 +99,7 @@ export default class InstructionsState extends State {
 		);
 		drawText(
 			context,
-			"HIT YELLOW NOTE, THEN SPACE TO BOUNCE.",
+			"YELLOW NOTE, THEN SPACE TO BOUNCE.",
 			40,
 			219,
 			8,

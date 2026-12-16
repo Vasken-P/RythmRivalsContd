@@ -288,19 +288,19 @@ below it. `Math.min()` keeps health at or below 100.
 
 | Action                         | Current result                                                               |
 | ------------------------------ | ---------------------------------------------------------------------------- |
-| Hit a required note            | 350 points for perfect, 150 for good; combo +1 and health +2, capped at 100. |
+| Hit a required note            | 350 points for perfect, 150 for good; combo +1 and health +1, capped at 100. |
 | Hit an octave note with Shift  | Required-note points plus 200 bonus points.                                  |
-| Miss a required or octave note | Misses +1, combo resets and health -10.                                      |
+| Miss a required or octave note | Misses +1, combo resets and health -5.                                       |
 | Hit an optional note           | 200 points for perfect or 100 for good; health and combo stay unchanged.     |
 | Ignore an optional note        | It becomes missed internally, but does not change misses, combo or health.   |
-| Hit a sustain piece            | Health +2, capped at 100; no extra score or combo.                           |
-| Miss a sustain piece           | Misses +1, combo resets and health -10.                                      |
+| Hit a sustain piece            | Health +1, capped at 100; no extra score or combo.                           |
+| Miss a sustain piece           | No score, health, miss-count or combo penalty.                               |
 
 A hold is divided into sustain pieces spaced one quarter of a beat apart,
 using the chart's initial BPM. The head scores once; each piece is checked
-separately. If the key is released, pressing it again before a piece's hit
-window expires can still save that piece. An expired piece counts as a miss,
-but later pieces can still be hit. There is no fixed 75% cutoff.
+separately. Releasing the key permanently breaks the remaining pieces, so
+pressing again cannot recover the hold or retrigger its head. Missed pieces
+have no score or health penalty.
 
 The constructor creates those pieces in [RhythmEngine.js](../src/core/engine/RhythmEngine.js):
 
@@ -321,26 +321,35 @@ for (const note of this.notes) {
 ```
 
 On release, the engine judges pieces up to the release time and records that
-the lane is no longer held:
+the lane is no longer held and the active hold is broken:
 
 ```js
 this.update(time);
 this.heldSince.delete(lane);
+for (const note of this.notes) {
+	if (
+		note.lane === lane &&
+		note.status === "holding" &&
+		this.hasPendingSustain(note)
+	) {
+		this.brokenSustains.add(note);
+	}
+}
 ```
 
-The shared penalty method makes optional notes penalty-free:
+Missed note heads use the health penalty method. Missed sustain pieces do not
+change health or score, and optional notes remain penalty-free:
 
 ```js
 if (note.optional) return;
 this.combo = 0;
 this.misses++;
-this.health = Math.max(0, this.health - 10);
+this.health = Math.max(0, this.health - 5);
 ```
 
 At zero health, the solo session ends and
 [GameOverState.js](../src/states/GameOverState.js) shows an out-of-health
-message. Pausing freezes chart time. If a held lane is released while paused,
-hold or re-press it before resuming to continue catching sustain pieces.
+message. Pausing freezes chart time and preserves held lanes when resuming.
 
 ## 6. Sprites and hit-line targets
 

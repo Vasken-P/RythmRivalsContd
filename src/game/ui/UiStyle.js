@@ -10,6 +10,50 @@ export function drawText(context, text, x, y, size, color) {
 	drawPixelText(context, text, x, y, scale);
 }
 
+/** Draw a vertical health bar whose green fill drains from top to bottom. @param {CanvasRenderingContext2D} context Canvas context. @param {number} health Health from 0 to 100. @param {number} x Left edge. @param {number} y Top edge. @param {number} width Bar width. @param {number} height Bar height. @returns {void} */
+export function drawHealthBar(context, health, x, y, width, height) {
+	const radius = 4;
+	const fillHeight = (height * Math.max(0, Math.min(100, health))) / 100;
+	context.fillStyle = "rgba(0, 0, 0, 0.75)";
+	context.beginPath();
+	context.roundRect(x - 4, y - 4, width + 8, height + 8, radius);
+	context.fill();
+
+	if (fillHeight <= 0) return;
+	context.fillStyle = "#35d05b";
+	context.beginPath();
+	context.roundRect(
+		x,
+		y + height - fillHeight,
+		width,
+		fillHeight,
+		Math.min(radius, fillHeight / 2),
+	);
+	context.fill();
+}
+
+/** Draw the full-width song-progress outline without a progress fill.
+ * @param {CanvasRenderingContext2D} context Canvas context.
+ * @param {number} y Top edge.
+ * @param {number} height Bar height.
+ * @param {number} value Progress value from 0 to 1.
+ * @returns {void} */
+export function drawSongProgressBar(context, y, height, value) {
+	context.strokeStyle = "rgba(130, 230, 255, 0.55)";
+	context.lineWidth = 1;
+	context.strokeRect(0, y, CANVAS_WIDTH, height);
+
+	if (value !== undefined) {
+		context.fillStyle = "rgb(30, 200, 250)";
+		context.fillRect(
+			0,
+			y,
+			CANVAS_WIDTH * Math.max(0, Math.min(1, value)),
+			height,
+		);
+	}
+}
+
 /** Draw the angled menu-side panel. @param {CanvasRenderingContext2D} context Canvas context. @returns {void} */
 export function drawMenuPanel(context) {
 	context.fillStyle = "rgba(12, 72, 81, 0.88)";

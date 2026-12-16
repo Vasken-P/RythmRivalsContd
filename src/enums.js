@@ -4,6 +4,7 @@ export const StateName = {
 	TitleScreen: "title-screen",
 	Instructions: "instructions",
 	SongSelect: "song-select",
+	Leaderboard: "leaderboard",
 	Play: "play",
 	GameOver: "game-over",
 };
@@ -11,11 +12,12 @@ export const StateName = {
 /** Stable IDs for entries in the song catalog. */
 export const SongName = {
 	AloeLite: "aloe-lite",
-	TMYK: "tmyk",
+	Bubbly: "bubbly",
 	Cicada: "cicada",
+	Drifting: "drifting",
 	Witches: "witches",
+	TMYK: "tmyk",
 	TTFTF: "ttf&f",
-	RiskItAll: "risk-it-all",
 };
 
 export const FontName = {};

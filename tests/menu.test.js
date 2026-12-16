@@ -1,6 +1,11 @@
 // @ts-nocheck -- Node's built-in test modules are not included in the browser project's types.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import {
+	disableHighscores,
+	getLeaderboard,
+	isHighscoresEnabled,
+} from "../src/core/saving/Storage.js";
 import { StateName } from "../src/enums.js";
 import Menu from "../src/game/ui/Menu.js";
 
@@ -57,6 +62,17 @@ test("play menu starts singleplayer and does not start multiplayer", () => {
 	assert.equal(destinationProps[0], undefined);
 });
 
+test("play menu opens the leaderboard from its new menu option", () => {
+	const { press, finish, destinations } = createMenu();
+	press("Enter");
+	finish();
+	press("ArrowDown");
+	press("ArrowDown");
+	press("Enter");
+	finish();
+	assert.deepEqual(destinations, [StateName.Leaderboard]);
+});
+
 test("options and exit pages return to the main menu", () => {
 	const { menu, press, finish } = createMenu();
 	press("ArrowDown");
@@ -73,6 +89,57 @@ test("options and exit pages return to the main menu", () => {
 	press("Enter");
 	finish();
 	assert.equal(menu.page, "home");
+});
+
+test("options has an on/off highscores toggle that keeps saved scores", async () => {
+	const previousStorage = Object.getOwnPropertyDescriptor(
+		globalThis,
+		"localStorage",
+	);
+	const scores = {
+		[JSON.stringify(["aloe-lite", "EasySingle"])]: [
+			{ name: "PLAYER", score: 800, misses: 1 },
+		],
+	};
+	const values = new Map([
+		["rhythm-rivals-highscores", JSON.stringify(scores)],
+	]);
+	Object.defineProperty(globalThis, "localStorage", {
+		configurable: true,
+		value: {
+			getItem: (key) => values.get(key) ?? null,
+			setItem: (key, value) => values.set(key, String(value)),
+		},
+	});
+	disableHighscores();
+	const { menu, press, finish } = createMenu();
+	try {
+		press("ArrowDown");
+		press("Enter");
+		finish();
+		press("ArrowDown");
+		press("ArrowDown");
+		assert.equal(menu.items[2].label, "HIGHSCORES: OFF");
+		press("Enter");
+		await new Promise(setImmediate);
+		assert.equal(menu.items[2].label, "HIGHSCORES: ON");
+		assert.equal(isHighscoresEnabled(), true);
+
+		press("Enter");
+		assert.equal(menu.items[2].label, "HIGHSCORES: OFF");
+		assert.equal(isHighscoresEnabled(), false);
+		assert.deepEqual(getLeaderboard("aloe-lite", "EasySingle"), [
+			{ name: "PLAYER", score: 800, misses: 1 },
+		]);
+	} finally {
+		menu.dispose();
+		disableHighscores();
+		if (previousStorage) {
+			Object.defineProperty(globalThis, "localStorage", previousStorage);
+		} else {
+			delete globalThis.localStorage;
+		}
+	}
 });
 
 test("options rebinds a selected lane, swaps duplicates, and cancels capture", () => {

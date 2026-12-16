@@ -1,5 +1,7 @@
+import { Easing } from "@lib/Easing.js";
 import Input from "@lib/Input.js";
 import State from "@lib/State.js";
+import Timer from "@lib/Timer.js";
 import { songDefinitions } from "@src/config/songs.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH, DEBUG_TOGGLE_KEY } from "@src/config.js";
 import { playHitSound } from "@src/core/audio/HitSound.js";
@@ -30,11 +32,19 @@ import {
 	renderScreenBackground,
 	renderSunlight,
 } from "@src/game/ui/ScreenBackground.js";
-import { drawHint, drawText } from "@src/game/ui/UiStyle.js";
+import {
+	drawHealthBar,
+	drawHint,
+	drawSongProgressBar,
+	drawText,
+} from "@src/game/ui/UiStyle.js";
 
 const LANE_WIDTH = 52;
 const TARGET_Y = 280;
 const NOTE_TRAVEL_TIME = 1500;
+const LANE_TOP = 39;
+const HUD_HEIGHT = LANE_TOP;
+const PROGRESS_BAR_HEIGHT = 5;
 
 /**
  * @typedef {object} SongSelection
@@ -84,6 +94,15 @@ export default class PlayState extends State {
 	/** @type {PlaySession | null} */
 	session = null;
 
+	/** @type {number} */
+	health = 100;
+
+	/** @type {number} */
+	displayHealth = 100;
+
+	/** @type {(() => void) | null} */
+	healthSubscription = null;
+
 	/** @type {string | null} */
 	error = null;
 
@@ -99,6 +118,9 @@ export default class PlayState extends State {
 	/** @type {string | null} */
 	difficulty = null;
 
+	/** @type {string | null} */
+	chartDifficulty = null;
+
 	/** @type {number} */
 	laneCount = DEFAULT_LANES.length;
 
@@ -111,14 +133,23 @@ export default class PlayState extends State {
 	/** @type {number} */
 	bossIdleTime = 0;
 
+	/** @type {Timer} */
+	playTimer = new Timer();
+
 	/** @param {unknown} props Transition data. @returns {void} */
 	enter(props) {
 		super.enter(props);
+		this.healthSubscription?.();
+		this.healthSubscription = null;
+		this.playTimer.cancelAll();
+		this.health = 100;
+		this.displayHealth = 100;
 		this.loadGeneration++;
 		this.session = null;
 		this.loading = false;
 		this.error = null;
 		this.difficulty = null;
+		this.chartDifficulty = null;
 		this.songId = isSongSelection(props) ? props.songId : null;
 		this.pauseOverlay.reset();
 		this.laneCount = DEFAULT_LANES.length;
@@ -158,11 +189,15 @@ export default class PlayState extends State {
 	/** @returns {void} */
 	exit() {
 		this.loadGeneration++;
+		this.healthSubscription?.();
+		this.healthSubscription = null;
+		this.playTimer.cancelAll();
 		this.session?.dispose();
 		this.session = null;
 		this.output = null;
 		this.loading = false;
 		this.difficulty = null;
+		this.chartDifficulty = null;
 		this.songId = null;
 		this.laneCount = DEFAULT_LANES.length;
 		this.game.animationsPaused = false;
@@ -204,11 +239,12 @@ export default class PlayState extends State {
 			if (generation !== this.loadGeneration) return;
 			const firstNoteTime = (chart.notes[0]?.strumTime ?? 0) / 1000;
 			this.difficulty = difficulty.replace(/Single$/, "");
+			this.chartDifficulty = difficulty;
 			this.laneCount = chart.maxLane + 1;
 			this.startSession(output, {
 				notes: [
 					...chart.notes,
-					...createOptionalNotes(chart.notes, chart.bpm, this.laneCount),
+					...createOptionalNotes(chart.notes, chart.tempoMap, this.laneCount),
 				],
 				bpm: chart.bpm,
 				audioBuffer,
@@ -250,6 +286,17 @@ export default class PlayState extends State {
 				}
 			},
 		);
+		this.healthSubscription = this.session.engine.subscribeHealth((health) => {
+			this.health = health;
+
+			//ai's idea
+			if (this.displayHealth === health) return;
+
+			this.playTimer.cancelAll();
+			this.playTimer.tween(this, { displayHealth: health }, 0.2, {
+				easing: Easing.easeOutQuad,
+			});
+		});
 		this.loading = false;
 		this.error = null;
 	}
@@ -274,6 +321,9 @@ export default class PlayState extends State {
 		}
 
 		if (!this.session) return;
+
+		if (!this.session.paused) this.playTimer.update(_dt);
+
 		input.isKeyPressed(Input.KEYS.P);
 		input.isKeyPressed(Input.KEYS.ESCAPE);
 		if (this.session.paused) {
@@ -298,12 +348,15 @@ export default class PlayState extends State {
 		input.isMouseButtonPressed(Input.MOUSE.LEFT);
 		this.bossIdleTime += _dt;
 		this.session.update(_dt);
-		if (this.session.done) {
+		const failed = this.session.engine.health <= 0;
+		if (this.session.done && (!failed || this.displayHealth <= 0)) {
 			transitions.change(StateName.GameOver, "forward", {
 				score: this.session.engine.score,
 				misses: this.session.engine.misses,
-				failed: this.session.engine.health <= 0,
 				bossScore: this.session.boss?.score,
+				failed,
+				songId: this.songId,
+				difficulty: this.chartDifficulty,
 			});
 		}
 	}
@@ -342,22 +395,34 @@ export default class PlayState extends State {
 
 		const session = this.session;
 		const laneLeft = (CANVAS_WIDTH - LANE_WIDTH * this.laneCount) / 2;
-		if (this.difficulty) {
-			drawText(
-				context,
-				`DIFFICULTY: ${this.difficulty.toUpperCase()}`,
-				12,
-				12,
-				8,
-				"#fff4d6",
-			);
-		}
+		const laneHeight = TARGET_Y + 31 - LANE_TOP;
+		context.fillStyle = "rgba(14, 42, 56, 0.98)";
+		context.fillRect(0, 0, CANVAS_WIDTH, HUD_HEIGHT);
+
+		const scoreText = `SCORE: ${session.engine.score}`;
+		const missesText = `MISSES: ${session.engine.misses}`;
+		const comboText = `COMBO: ${session.engine.combo}`;
+		const difficultyText = `DIFFICULTY: ${this.difficulty?.toUpperCase() ?? "DEMO"}`;
+		/** @param {string} text @returns {number} */
+		const textWidth = (text) => text.length * 6;
+		const statsWidth = textWidth(missesText) + 16 + textWidth(comboText);
+		const statsLeft = Math.floor((CANVAS_WIDTH - statsWidth) / 2);
+		drawText(context, scoreText, 12, 24, 8, "#fff4d6");
+		drawText(context, missesText, statsLeft, 24, 8, "#fff4d6");
 		drawText(
 			context,
-			`Score: ${session.engine.score}  Combo: ${session.engine.combo}  HP: ${session.engine.health}`,
-			12,
-			30,
-			16,
+			comboText,
+			statsLeft + textWidth(missesText) + 16,
+			24,
+			8,
+			"#fff4d6",
+		);
+		drawText(
+			context,
+			difficultyText,
+			CANVAS_WIDTH - 12 - textWidth(difficultyText),
+			24,
+			8,
 			"#fff4d6",
 		);
 		drawText(
@@ -367,6 +432,29 @@ export default class PlayState extends State {
 			12,
 			8,
 			"#fff4d6",
+		);
+
+		var progress =
+			session.clock.currentTime / session.clock.buffer.duration > 0
+				? session.clock.currentTime / session.clock.buffer.duration
+				: 0;
+
+		drawSongProgressBar(
+			context,
+			HUD_HEIGHT - PROGRESS_BAR_HEIGHT,
+			PROGRESS_BAR_HEIGHT,
+			progress,
+		);
+
+		const healthBarHeight = laneHeight * 0.75;
+
+		drawHealthBar(
+			context,
+			this.displayHealth,
+			laneLeft - 12,
+			LANE_TOP + (laneHeight - healthBarHeight) / 2,
+			8,
+			healthBarHeight,
 		);
 
 		const getSprite = (/** @type {string} */ name) => {
@@ -401,13 +489,13 @@ export default class PlayState extends State {
 			if (sprite?.complete && sprite.naturalWidth && sprite.naturalHeight) {
 				context.save();
 				context.globalAlpha *= 0.8;
-				context.drawImage(sprite, x, 39, LANE_WIDTH, TARGET_Y + 31 - 39);
+				context.drawImage(sprite, x, LANE_TOP, LANE_WIDTH, laneHeight);
 				context.restore();
 			} else {
 				context.fillStyle = "rgba(0, 0, 0, 0.82)";
-				context.fillRect(x, 39, LANE_WIDTH, TARGET_Y + 31 - 39);
+				context.fillRect(x, LANE_TOP, LANE_WIDTH, laneHeight);
 				context.strokeStyle = "#555";
-				context.strokeRect(x, 39, LANE_WIDTH, TARGET_Y + 31 - 39);
+				context.strokeRect(x, LANE_TOP, LANE_WIDTH, laneHeight);
 			}
 			drawText(
 				context,
@@ -427,7 +515,7 @@ export default class PlayState extends State {
 		);
 		context.save();
 		context.beginPath();
-		context.rect(laneLeft, 39, LANE_WIDTH * this.laneCount, TARGET_Y + 31 - 39);
+		context.rect(laneLeft, LANE_TOP, LANE_WIDTH * this.laneCount, laneHeight);
 		context.clip();
 		context.fillStyle = "#ffffff";
 		context.fillRect(laneLeft, TARGET_Y - 2, LANE_WIDTH * this.laneCount, 4);

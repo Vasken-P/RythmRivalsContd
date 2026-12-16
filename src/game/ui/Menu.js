@@ -6,6 +6,11 @@ import {
 	laneLabel,
 	setLaneBinding,
 } from "../../core/input/LaneInput.js";
+import {
+	disableHighscores,
+	isHighscoresEnabled,
+	loadLocalLeaderboards,
+} from "../../core/saving/Storage.js";
 import { ImageName, StateName } from "../../enums.js";
 import { toggleFullscreen } from "./Fullscreen.js";
 import { renderScreenBackground, renderSunlight } from "./ScreenBackground.js";
@@ -46,6 +51,7 @@ export default class Menu {
 		this.lanes = getLaneBindings();
 		this.lane = 0;
 		this.binding = false;
+		this.highscoresLoading = false;
 		this.lastMouse = { x: -1, y: -1 };
 		/** @type {Set<string>} */
 		this.keyPresses = new Set();
@@ -157,6 +163,7 @@ export default class Menu {
 						detail: "CHOOSE A SONG",
 					},
 					{ label: "MULTIPLAYER", detail: "COMING SOON" },
+					{ label: "LEADERBOARD", detail: "TOP SONG SCORES" },
 					{ label: "BACK", detail: "RETURN TO MAIN MENU" },
 				];
 			case "options":
@@ -168,6 +175,10 @@ export default class Menu {
 					{
 						label: `LANE ${this.lane + 1}: ${laneLabel(this.lanes[this.lane])}`,
 						detail: "LEFT OR RIGHT SELECTS A LANE. ENTER CHANGES THE KEY",
+					},
+					{
+						label: `HIGHSCORES: ${this.highscoresLoading ? "LOADING" : isHighscoresEnabled() ? "ON" : "OFF"}`,
+						detail: "TOGGLE SCORE SERVICE. SAVED SCORES ARE KEPT",
 					},
 					{ label: "BACK", detail: "RETURN TO MAIN MENU" },
 				];
@@ -185,6 +196,11 @@ export default class Menu {
 				: this.page === "options"
 					? 202
 					: 268;
+	}
+
+	/** @returns {number} Vertical spacing between menu rows. */
+	get itemSpacing() {
+		return this.page === "options" ? 34 : 40;
 	}
 
 	/** @returns {void} Keep the canvas's accessible name in sync with selection. */
@@ -256,15 +272,45 @@ export default class Menu {
 			this.transitions.run(() => {}, "forward");
 			if (this.ownsTransitions && this.reducedMotion)
 				this.transitions.update(1);
+		} else if (this.page === "play" && this.selected === 2) {
+			this.transitions.change(StateName.Leaderboard, "forward");
 		} else if (this.page === "options" && this.selected === 0) {
 			void toggleFullscreen();
 		} else if (this.page === "options" && this.selected === 1) {
 			this.binding = true;
 			this.message = "PRESS A KEY. ESC CANCELS";
 			this.announce();
+		} else if (this.page === "options" && this.selected === 2) {
+			this.toggleHighscores();
 		} else {
 			this.go("home");
 		}
+	}
+
+	/** @returns {void} Toggle score saving while preserving saved leaderboard data. */
+	toggleHighscores() {
+		if (this.highscoresLoading) return;
+		if (isHighscoresEnabled()) {
+			disableHighscores();
+			this.message = "HIGHSCORES OFF. SAVED SCORES KEPT";
+			this.announce();
+			return;
+		}
+
+		this.highscoresLoading = true;
+		this.message = "LOADING HIGHSCORES...";
+		this.announce();
+		void loadLocalLeaderboards()
+			.then(() => {
+				this.message = "HIGHSCORES ON";
+			})
+			.catch((error) => {
+				this.message = error instanceof Error ? error.message : String(error);
+			})
+			.finally(() => {
+				this.highscoresLoading = false;
+				this.announce();
+			});
 	}
 
 	/** @param {number} dt Elapsed seconds. @returns {void} */
@@ -317,13 +363,13 @@ export default class Menu {
 		this.lastMouse = { ...mouse };
 		const hovered =
 			mouse.x >= 40 && mouse.x <= 300
-				? Math.floor((mouse.y - this.listTop) / 40)
+				? Math.floor((mouse.y - this.listTop) / this.itemSpacing)
 				: -1;
 		if (
 			mouseMoved &&
 			hovered >= 0 &&
 			hovered < this.items.length &&
-			mouse.y < this.listTop + hovered * 40 + 32
+			mouse.y < this.listTop + hovered * this.itemSpacing + 32
 		) {
 			this.selected = hovered;
 		}
@@ -450,7 +496,7 @@ export default class Menu {
 				context,
 				item.label,
 				40,
-				this.listTop + index * 40,
+				this.listTop + index * this.itemSpacing,
 				selected,
 				selected && flashing,
 			);

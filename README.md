@@ -57,6 +57,14 @@ until its timing window expires. Each missed note or sustain piece costs 5
 health and resets combo; a successful required-note press or sustain piece
 restores 1 health, up to 100. At zero health the solo run ends. Pausing
 freezes holds; keep or re-press their lanes when resuming.
+Hold notes with tails as they pass the line. Releasing a held note breaks its
+remaining sustain: later presses cannot recover it. Missed sustain pieces do
+not affect health or score; a missed note head costs 5 health and resets combo.
+Successful required-note presses and held sustain pieces restore 1 health, up
+to 100. Press Shift with an octave note whose border flashes white and pink for
+a 200-point bonus; without Shift it remains hittable until its timing window
+expires. At zero health the solo run ends. Pausing freezes holds; keep or
+re-press their lanes when resuming.
 
 To mark an existing chart note as an octave note, add an event in the same
 difficulty section at the same tick, for example `1536 = E "octave 1"` for lane
@@ -70,6 +78,18 @@ already in use swaps the two lanes. Bindings are saved in browser storage.
 P, Escape, F, and modifier keys remain reserved for pause, fullscreen, and
 octave notes. If browser storage is unavailable, the menu warns that changes
 will not persist.
+
+## Highscores
+
+Highscores are stored as JSON in this browser's `localStorage`, separately for
+each song and difficulty. They persist across reloads in the same browser
+profile and game origin, but are not shared with other browsers or copied with
+the game folder. Open the game through a local web server and choose **Yes** on
+the startup highscores prompt.
+
+Use **Options → Highscores** to turn score tracking off or on. Turning it off
+stops score registration without deleting saved scores; turning it back on
+reloads them from browser storage.
 
 The menu's multiplayer option is a UI placeholder. Exit explains
 how to close the browser tab; browsers cannot reliably close a tab they did not
@@ -145,7 +165,7 @@ Using Matter.js? Uncomment its `<script>` tag in `index.html` and the build will
 - **Standard difficulty:** Play with four note keys and two optional percussion keys.
 - **Hard difficulty:** Play with seven note keys and two optional percussion keys.
 - **Health:** Missing required notes lowers health; hitting notes restores it. In solo play, reaching zero ends the run and the player must restart the chart. Health rules for multiplayer are still to be decided.
-- **Held notes:** Hold the matching key as the tail passes; briefly released sustain pieces can be recovered within their hit window.
+- **Held notes:** Hold the matching key through the tail. Releasing breaks the remaining sustain, which cannot be recovered; missed sustain pieces do not affect score or health.
 - **Octave-up notes:** Optional notes flash a different color. Hold `Shift` while pressing the matching key to earn bonus points. Missing an octave-up note causes health loss.
 - **Star gauge:** Accumulate a star meter during gameplay. When full, activate it for brief immunity to damage from missed notes.
 - **Boss mode:** Compete against Good Kid's score. Hit the yellow chart note with its lane key, then counter five alternating percussion notes with Space; a miss costs 50 health.

@@ -66,12 +66,21 @@ declare global {
 		readonly octave: boolean;
 	};
 
+	/** Tempo change with its position in chart ticks, beats, and milliseconds. */
+	type TempoChange = {
+		readonly tick: number;
+		readonly bpm: number;
+		readonly time: number;
+		readonly beat: number;
+	};
+
 	/** Parsed chart data return value */
 	type ParsedChart = {
 		readonly notes: Note[];
 		readonly maxLane: number;
 		readonly metadata: SongMetadata;
 		readonly bpm: number;
+		readonly tempoMap: readonly TempoChange[];
 		readonly resolution: number;
 	};
 

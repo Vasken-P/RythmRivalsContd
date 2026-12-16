@@ -123,9 +123,9 @@ test("session requires the chart lane before Space, freezes on pause, and damage
 			boss: true,
 		},
 	);
-	const press = (code) => {
+	const press = (code, shiftKey = false) => {
 		const event = new Event("keydown", { cancelable: true });
-		Object.assign(event, { code, repeat: false });
+		Object.assign(event, { code, repeat: false, shiftKey });
 		canvas.dispatchEvent(event);
 		return event;
 	};

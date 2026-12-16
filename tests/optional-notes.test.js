@@ -17,7 +17,11 @@ test("optional notes use sparse gaps and avoid nearby notes and holds", () => {
 		),
 		definition.difficulty,
 	);
-	const bonus = createOptionalNotes(chart.notes, chart.bpm, chart.maxLane + 1);
+	const bonus = createOptionalNotes(
+		chart.notes,
+		chart.tempoMap,
+		chart.maxLane + 1,
+	);
 	assert.ok(bonus.length > 0);
 	for (const [index, note] of bonus.entries()) {
 		assert.equal(note.optional, true);
@@ -43,7 +47,22 @@ test("optional notes use sparse gaps and avoid nearby notes and holds", () => {
 
 test("dense charts and long holds do not force bonus notes", () => {
 	const notes = [new Note(0, 0, 5000), new Note(1, 5000)];
-	assert.deepEqual(createOptionalNotes(notes, 120, 2), []);
-	assert.deepEqual(createOptionalNotes([], 120, 2), []);
-	assert.throws(() => createOptionalNotes(notes, 0, 2), RangeError);
+	const tempoMap = [{ tick: 0, bpm: 120, time: 0, beat: 0 }];
+	assert.deepEqual(createOptionalNotes(notes, tempoMap, 2), []);
+	assert.deepEqual(createOptionalNotes([], tempoMap, 2), []);
+	assert.throws(
+		() => createOptionalNotes(notes, [{ ...tempoMap[0], bpm: 0 }], 2),
+		RangeError,
+	);
+});
+
+test("optional notes follow the beat grid across tempo changes", () => {
+	const notes = [new Note(0, 0), new Note(1, 6000)];
+	const tempoMap = [
+		{ tick: 0, bpm: 120, time: 0, beat: 0 },
+		{ tick: 384, bpm: 90, time: 1000, beat: 2 },
+	];
+	const bonus = createOptionalNotes(notes, tempoMap, 2);
+
+	assert.ok(bonus.some((note) => Math.abs(note.strumTime - 11000 / 3) < 1e-9));
 });

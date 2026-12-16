@@ -10,7 +10,10 @@ const ChartParser = {
 	parse(chartText, difficulty = "EasySingle") {
 		const sections = ChartParser.splitSections(chartText);
 		const metadata = ChartParser.parseSongMetadata(sections.Song);
-		const bpm = ChartParser.parseSyncTrack(sections.SyncTrack);
+		const tempoMap = ChartParser.parseSyncTrack(
+			sections.SyncTrack,
+			metadata.resolution,
+		);
 		const chartNotes = ChartParser.parseNoteSection(sections[difficulty]);
 
 		if (chartNotes.length === 0) {
@@ -23,10 +26,15 @@ const ChartParser = {
 		);
 
 		return {
-			notes: ChartParser.ticksToNotes(chartNotes, bpm, metadata.resolution),
+			notes: ChartParser.ticksToNotes(
+				chartNotes,
+				tempoMap,
+				metadata.resolution,
+			),
 			maxLane,
 			metadata,
-			bpm,
+			bpm: tempoMap[0].bpm,
+			tempoMap,
 			resolution: metadata.resolution,
 		};
 	},
@@ -76,24 +84,57 @@ const ChartParser = {
 	},
 
 	/**
-	 * Reads the initial BPM from the SyncTrack section.
+	 * Builds a timed tempo map from the SyncTrack section.
 	 * @param {string | undefined} sectionText Raw SyncTrack section.
-	 * @returns {number} Initial beats per minute.
+	 * @param {number} resolution Ticks per beat.
+	 * @returns {TempoChange[]} Tempo changes.
 	 */
-	parseSyncTrack(sectionText) {
+	parseSyncTrack(sectionText, resolution) {
 		if (!sectionText) {
 			throw new Error('Chart is missing the required "SyncTrack" section.');
 		}
 
+		/** @type {Map<number, number>} */
+		const changesByTick = new Map();
 		for (const line of sectionText.split(/\r?\n/)) {
-			const match = line.match(/^\s*0\s*=\s*B\s+(\d+)\s*$/);
+			const match = line.match(/^\s*(\d+)\s*=\s*B\s+(\d+)\s*$/);
 			if (!match) continue;
 
-			const bpm = Number(match[1]) / 1000;
-			if (Number.isFinite(bpm) && bpm > 0) return bpm;
+			const tick = Number(match[1]);
+			const parsedBpm = Number(match[2]) / 1000;
+			if (
+				!Number.isSafeInteger(tick) ||
+				!Number.isFinite(parsedBpm) ||
+				parsedBpm <= 0
+			) {
+				throw new RangeError(
+					"Chart tempo changes must have valid ticks and positive BPMs.",
+				);
+			}
+			changesByTick.set(tick, parsedBpm);
 		}
 
-		throw new Error("Chart SyncTrack must define a positive BPM at tick 0.");
+		if (!changesByTick.has(0)) {
+			throw new Error("Chart SyncTrack must define a positive BPM at tick 0.");
+		}
+
+		const changes = [...changesByTick]
+			.map(([tick, bpm]) => ({ tick, bpm }))
+			.sort((first, second) => first.tick - second.tick);
+		/** @type {TempoChange[]} */
+		const tempoMap = [];
+		for (const change of changes) {
+			const previous = tempoMap[tempoMap.length - 1];
+			const time = previous
+				? previous.time +
+					((change.tick - previous.tick) * 60000) / (previous.bpm * resolution)
+				: 0;
+			const beat = previous
+				? previous.beat + ((time - previous.time) * previous.bpm) / 60000
+				: 0;
+			tempoMap.push({ ...change, time, beat });
+		}
+		return tempoMap;
 	},
 
 	/**
@@ -149,22 +190,33 @@ const ChartParser = {
 	},
 
 	/**
-	 * Converts chart ticks to milliseconds for a constant-tempo chart.
+	 * Converts chart ticks to milliseconds using each active tempo segment.
 	 * @param {NoteEntry[]} chartNotes Parsed note entries.
-	 * @param {number} bpm Initial beats per minute.
+	 * @param {TempoChange[]} tempoMap Tempo changes.
 	 * @param {number} resolution Ticks per beat.
 	 * @returns {Note[]} Timed notes sorted by strum time.
 	 */
-	ticksToNotes(chartNotes, bpm, resolution) {
-		const millisecondsPerTick = 60000 / (bpm * resolution);
+	ticksToNotes(chartNotes, tempoMap, resolution) {
+		/** @param {number} tick @returns {number} */
+		const tickToMilliseconds = (tick) => {
+			let segment = tempoMap[0];
+			for (const change of tempoMap) {
+				if (change.tick > tick) break;
+				segment = change;
+			}
+			return (
+				segment.time +
+				((tick - segment.tick) * 60000) / (segment.bpm * resolution)
+			);
+		};
 
 		return chartNotes
 			.map(
 				({ tick, lane, duration, octave }) =>
 					new Note(
 						lane,
-						tick * millisecondsPerTick,
-						duration * millisecondsPerTick,
+						tickToMilliseconds(tick),
+						tickToMilliseconds(tick + duration) - tickToMilliseconds(tick),
 						tick,
 						octave,
 					),
