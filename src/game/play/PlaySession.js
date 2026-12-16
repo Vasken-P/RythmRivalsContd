@@ -260,7 +260,7 @@ export default class PlaySession {
 		};
 		this.onBlur = () => {
 			this.heldLanes.clear();
-			if (!this.paused && !this.done) this.togglePause();
+			if (this.allowPause && !this.paused && !this.done) this.togglePause();
 		};
 		canvas.addEventListener("keydown", this.onKeyDown);
 		canvas.addEventListener("keyup", this.onKeyUp);

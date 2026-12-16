@@ -286,6 +286,7 @@ export default class PlayState extends State {
 				bpm: prepared.bpm,
 				audioBuffer: prepared.audioBuffer,
 				audioStartDelay: prepared.audioStartDelay,
+				timer: this.game.timer,
 				countdown,
 				allowPause: false,
 			});
