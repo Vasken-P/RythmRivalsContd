@@ -99,6 +99,7 @@ test("startup Yes loads browser scores after the title has rendered", async () =
 
 		assert.equal(mockStorage.reads(), 1);
 		assert.equal(state.showPrompt, false);
+		assert.equal(isHighscoresEnabled(), true);
 		assert.deepEqual(getLeaderboard(SongName.AloeLite, "EasySingle"), [
 			{ name: "PLAYER", score: 800, misses: 1 },
 		]);
@@ -222,7 +223,7 @@ test("disabling highscores keeps existing scores until the service is reenabled"
 	}
 });
 
-test("qualifying completed runs can register a six-character name", async () => {
+test("qualifying score prompt precedes results and does not open the leaderboard", async () => {
 	disableHighscores();
 	const mockStorage = mockBrowserStorage();
 	await loadLocalLeaderboards();
@@ -245,66 +246,37 @@ test("qualifying completed runs can register a six-character name", async () => 
 	});
 	try {
 		state.enter({
-			songId: SongName.Bubbly,
+			songId: SongName.AloeLite,
 			difficulty: "HardSingle",
 			score: 1400,
 			misses: 2,
 		});
 		assert.equal(state.qualifying, true);
+		assert.equal(state.showNamePrompt, true);
+		assert.equal(state.name, "");
 		const key = (value) => {
 			const event = new Event("keydown", { cancelable: true });
 			Object.assign(event, { key: value, repeat: false });
 			canvas.dispatchEvent(event);
-			presses.add(value.toUpperCase());
+			if (value === "Enter") presses.add("ENTER");
 		};
-		for (const character of "abcdefg") key(character);
+		for (const character of "abcdef") key(character);
 		assert.equal(state.name, "ABCDEF");
 		key("Enter");
-		state.update(0.016);
 		await new Promise(setImmediate);
+		state.update(0.016);
 
-		assert.deepEqual(changes, [
-			[
-				StateName.Leaderboard,
-				"forward",
-				{ songId: SongName.Bubbly, difficulty: "HardSingle" },
-			],
-		]);
-		assert.deepEqual(getLeaderboard(SongName.Bubbly, "HardSingle"), [
+		assert.equal(state.saved, true);
+		assert.equal(state.showNamePrompt, false);
+		assert.deepEqual(changes, []);
+		assert.equal(state.submissionComplete, true);
+		assert.deepEqual(getLeaderboard(SongName.AloeLite, "HardSingle"), [
 			{ name: "ABCDEF", score: 1400, misses: 2 },
 		]);
-	} finally {
-		state.exit();
-		disableHighscores();
-		mockStorage.restore();
-	}
-});
 
-test("failed runs cannot register a highscore", async () => {
-	disableHighscores();
-	const mockStorage = mockBrowserStorage();
-	await loadLocalLeaderboards();
-	const state = new GameOverState({
-		canvas: { element: new EventTarget() },
-		input: {
-			getMousePosition: () => ({ x: 0, y: 0 }),
-			isMouseButtonPressed: () => false,
-			isKeyPressed: () => false,
-		},
-		transitions: { change() {} },
-	});
-	try {
-		state.enter({
-			songId: SongName.Bubbly,
-			difficulty: "HardSingle",
-			score: 5000,
-			misses: 0,
-			failed: true,
-		});
-		assert.equal(state.qualifying, false);
-		await state.saveScore();
-		assert.deepEqual(getLeaderboard(SongName.Bubbly, "HardSingle"), []);
-		assert.deepEqual(mockStorage.saved(), {});
+		presses.add("ENTER");
+		state.update(0.016);
+		assert.deepEqual(changes, [[StateName.TitleScreen, "back"]]);
 	} finally {
 		state.exit();
 		disableHighscores();
@@ -324,6 +296,38 @@ test("highscores remain disabled when the player declines the startup prompt", a
 			false,
 		);
 	} finally {
+		mockStorage.restore();
+	}
+});
+
+test("failed runs cannot register a highscore", async () => {
+	disableHighscores();
+	const mockStorage = mockBrowserStorage();
+	await loadLocalLeaderboards();
+	const state = new GameOverState({
+		canvas: { element: new EventTarget() },
+		input: {
+			getMousePosition: () => ({ x: 0, y: 0 }),
+			isMouseButtonPressed: () => false,
+			isKeyPressed: () => false,
+		},
+		transitions: { change() {} },
+	});
+	try {
+		state.enter({
+			songId: SongName.AloeLite,
+			difficulty: "HardSingle",
+			score: 5000,
+			misses: 0,
+			failed: true,
+		});
+		assert.equal(state.qualifying, false);
+		await state.saveScore();
+		assert.deepEqual(getLeaderboard(SongName.AloeLite, "HardSingle"), []);
+		assert.deepEqual(mockStorage.saved(), {});
+	} finally {
+		state.exit();
+		disableHighscores();
 		mockStorage.restore();
 	}
 });
@@ -356,7 +360,7 @@ test("leaderboard state cycles both carousels and returns to the play menu", () 
 			change: (...args) => changes.push(args),
 		},
 	});
-	state.enter({ songId: SongName.Bubbly, difficulty: "HardSingle" });
+	state.enter({ songId: SongName.AloeLite, difficulty: "HardSingle" });
 	const initialSong = state.currentSongId;
 	presses.add("ARROWLEFT");
 	state.update(0.016);

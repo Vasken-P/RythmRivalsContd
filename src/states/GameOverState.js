@@ -26,7 +26,9 @@ export default class GameOverState extends State {
 	time = 0;
 	pressed = false;
 	qualifying = false;
+	showNamePrompt = false;
 	saved = false;
+	submissionComplete = false;
 	name = "";
 	saveError = "";
 	saving = false;
@@ -46,7 +48,9 @@ export default class GameOverState extends State {
 		this.time = 0;
 		this.pressed = false;
 		this.qualifying = false;
+		this.showNamePrompt = false;
 		this.saved = false;
+		this.submissionComplete = false;
 		this.name = "";
 		this.saveError = "";
 		this.saving = false;
@@ -55,6 +59,7 @@ export default class GameOverState extends State {
 		this.score = 0;
 		this.misses = 0;
 		this.failed = false;
+		this.removeNameInput();
 		if (!props || typeof props !== "object") return;
 		this.failed = "failed" in props && props.failed === true;
 		if (
@@ -86,8 +91,15 @@ export default class GameOverState extends State {
 				this.misses,
 			);
 		if (this.qualifying) {
+			this.showNamePrompt = true;
 			this.onNameKeyDown = (event) => {
-				if (event.repeat || this.saved) return;
+				if (
+					event.repeat ||
+					this.submissionComplete ||
+					this.saving ||
+					!this.showNamePrompt
+				)
+					return;
 				if (event.key === "Enter") {
 					event.preventDefault();
 					void this.saveScore();
@@ -98,31 +110,50 @@ export default class GameOverState extends State {
 				) {
 					event.preventDefault();
 					this.name += event.key.toUpperCase();
+					this.saveError = "";
 				} else if (event.key === "Backspace") {
 					event.preventDefault();
 					this.name = this.name.slice(0, -1);
+					this.saveError = "";
+				} else if (event.key === "Escape") {
+					event.preventDefault();
 				}
 			};
 			this.game.canvas.element.addEventListener("keydown", this.onNameKeyDown);
 		}
 	}
 
-	/** @returns {void} Remove the name-entry listener when leaving. */
-	exit() {
+	/** @returns {void} Stop capturing name input. */
+	removeNameInput() {
 		if (this.onNameKeyDown)
 			this.game.canvas.element.removeEventListener(
 				"keydown",
 				this.onNameKeyDown,
 			);
 		this.onNameKeyDown = null;
+	}
+
+	/** @returns {void} Reveal the result screen after prompt completion. */
+	finishNamePrompt() {
+		this.showNamePrompt = false;
+		this.submissionComplete = true;
+		this.removeNameInput();
+		// Do not let the prompt's Enter confirmation also dismiss the results.
+		this.game.input.isKeyPressed(Input.KEYS.ENTER);
+	}
+
+	/** @returns {void} Remove the name-entry listener when leaving. */
+	exit() {
+		this.removeNameInput();
 		super.exit();
 	}
 
-	/** @returns {Promise<void>} Save a qualifying score and open its leaderboard. */
+	/** @returns {Promise<void>} Save a qualifying score with the entered name. */
 	async saveScore() {
 		if (
 			!this.qualifying ||
 			this.saved ||
+			this.submissionComplete ||
 			this.saving ||
 			this.failed ||
 			this.songId === null ||
@@ -145,13 +176,11 @@ export default class GameOverState extends State {
 			if (!accepted) {
 				this.saving = false;
 				this.saveError = "SCORE DID NOT MAKE THE TOP 10";
+				this.finishNamePrompt();
 				return;
 			}
 			this.saved = true;
-			this.game.transitions.change(StateName.Leaderboard, "forward", {
-				songId: this.songId,
-				difficulty: this.difficulty,
-			});
+			this.finishNamePrompt();
 		} catch (error) {
 			this.saving = false;
 			this.saveError =
@@ -172,13 +201,13 @@ export default class GameOverState extends State {
 			mouse.x <= 300 &&
 			mouse.y >= 268 &&
 			mouse.y < 300;
-		if (this.qualifying && !this.saved) {
+		if (this.showNamePrompt && !this.submissionComplete) {
 			if (this.game.input.isKeyPressed(Input.KEYS.ENTER) || clicked) {
 				void this.saveScore();
 				return;
 			}
 			if (this.game.input.isKeyPressed(Input.KEYS.ESCAPE)) {
-				this.game.transitions.change(StateName.TitleScreen, "back");
+				this.finishNamePrompt();
 			}
 			return;
 		}
@@ -205,6 +234,38 @@ export default class GameOverState extends State {
 		);
 		renderSunlight(context, this.game.images, this.time);
 		drawMenuPanel(context);
+		if (this.showNamePrompt) {
+			drawText(context, "NEW HIGH SCORE", 40, 65, 24, "#ff6b57");
+			drawText(
+				context,
+				`Score: ${this.score}   Misses: ${this.misses}`,
+				40,
+				112,
+				12,
+				"#fff4d6",
+			);
+			drawText(context, "ENTER NAME (MAX 6):", 40, 164, 8, "#9ce5d8");
+			context.fillStyle = "rgba(5, 18, 30, 0.9)";
+			context.fillRect(40, 178, 256, 52);
+			context.strokeStyle = "#ff6b57";
+			context.lineWidth = 2;
+			context.strokeRect(40, 178, 256, 52);
+			drawText(context, `${this.name}_`, 48, 212, 12, "#fff4d6");
+			if (this.saveError)
+				drawText(context, this.saveError.toUpperCase(), 40, 250, 8, "#ffb2a8");
+			drawButton(
+				context,
+				this.saving ? "SAVING..." : "SAVE SCORE",
+				40,
+				268,
+				true,
+			);
+			drawHint(
+				context,
+				"TYPE NAME   BACKSPACE ERASES   ENTER SAVE   ESC SKIP",
+			);
+			return;
+		}
 		const result = this.props;
 		const failed =
 			result &&
@@ -234,17 +295,25 @@ export default class GameOverState extends State {
 			context.lineWidth = 2;
 			context.strokeRect(40, 188, 256, 70);
 			drawText(context, "NEW HIGH SCORE", 48, 204, 8, "#ff6b57");
-			drawText(context, "ENTER NAME (MAX 6):", 48, 222, 8, "#9ce5d8");
-			drawText(context, `${this.name}_`, 48, 242, 12, "#fff4d6");
 			const status = this.saving
 				? "SAVING..."
-				: this.saveError
-					? this.saveError.toUpperCase()
-					: "";
+				: this.saved
+					? "SCORE SAVED - BOARD IN PLAY MENU"
+					: this.saveError
+						? this.saveError.toUpperCase()
+						: "SCORE NOT SAVED";
 			if (status) {
 				const shortened =
 					status.length > 38 ? `${status.slice(0, 35)}...` : status;
-				drawText(context, shortened, 48, 253, 8, "#ffb2a8");
+				drawText(context, `PLAYER: ${this.name}`, 48, 222, 8, "#9ce5d8");
+				drawText(
+					context,
+					shortened,
+					48,
+					244,
+					8,
+					this.saved ? "#fff4d6" : "#ffb2a8",
+				);
 			}
 		}
 		if (
@@ -274,7 +343,9 @@ export default class GameOverState extends State {
 		}
 		drawButton(
 			context,
-			this.qualifying ? "SAVE & VIEW BOARD" : "BACK TO TITLE",
+			this.qualifying && !this.submissionComplete
+				? "RETRY SAVE"
+				: "BACK TO TITLE",
 			40,
 			268,
 			true,
@@ -282,8 +353,8 @@ export default class GameOverState extends State {
 		);
 		drawHint(
 			context,
-			this.qualifying
-				? "TYPE YOUR NAME   BACKSPACE ERASES   ENTER SAVE   ESC SKIP"
+			this.saved
+				? "ENTER RETURN TO TITLE   PLAY MENU TO VIEW BOARD"
 				: "ENTER  RETURN TO TITLE    F  FULLSCREEN",
 		);
 	}
