@@ -2,6 +2,7 @@ import Graphic from "../../../lib/Graphic.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../../config.js";
 import {
 	drawCenteredText,
+	drawCollectionArrowButton,
 	drawDifficultyArrow,
 	drawHint,
 	drawText,
@@ -42,6 +43,7 @@ export default class SongSelectScreen {
 	 *   song: import("../../config/songs.js").SongDefinition,
 	 *   previousSong: string,
 	 *   nextSong: string,
+	 *   collection?: string,
 	 *   carousel?: { name: string, baseline: number, opacity: number, selected: boolean }[],
 	 *   metadata: SongMetadata | null,
 	 *   difficulty: string,
@@ -90,22 +92,33 @@ export default class SongSelectScreen {
 		});
 
 		const songCenterX = CANVAS_WIDTH / 2;
+		const collection = (selection.collection ?? "ALL").toUpperCase();
+		const collectionWidth = collection.length * 12;
+		const collectionX = Math.floor(songCenterX - collectionWidth / 2);
+		drawCollectionArrowButton(context, collectionX - 32, 190, -1);
+		drawText(context, collection, collectionX, 211, 16, "#e1c4ff");
+		drawCollectionArrowButton(
+			context,
+			collectionX + collectionWidth + 8,
+			190,
+			1,
+		);
 		const carousel = selection.carousel ?? [
 			{
 				name: selection.previousSong,
-				baseline: 244,
+				baseline: 250,
 				opacity: 1,
 				selected: false,
 			},
 			{
 				name: song.name,
-				baseline: 278,
+				baseline: 280,
 				opacity: 1,
 				selected: true,
 			},
 			{
 				name: selection.nextSong,
-				baseline: 308,
+				baseline: 310,
 				opacity: 1,
 				selected: false,
 			},
@@ -154,8 +167,8 @@ export default class SongSelectScreen {
 		);
 		drawHint(
 			context,
-			"UP/DOWN W/S SONG  LEFT/RIGHT A/D DIFF  ENTER PLAY  ESC BACK",
-			12,
+			"UP/DOWN SONG  LEFT/RIGHT A/D DIFF  ENTER PLAY  ESC BACK",
+			10,
 		);
 	}
 }

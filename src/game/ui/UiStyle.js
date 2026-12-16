@@ -38,6 +38,41 @@ export function drawDifficultyArrow(context, x, y, direction) {
 }
 
 /**
+ * Draw a raised violet button with a directional chevron.
+ * @param {CanvasRenderingContext2D} context Canvas context.
+ * @param {number} x Left edge.
+ * @param {number} y Top edge.
+ * @param {-1 | 1} direction Chevron direction.
+ * @returns {void}
+ */
+export function drawCollectionArrowButton(context, x, y, direction) {
+	const size = 24;
+	context.save();
+	context.fillStyle = "#101e35";
+	context.fillRect(x + 3, y + 3, size, size);
+	context.fillStyle = "#8061a3";
+	context.fillRect(x, y, size, size);
+	context.fillStyle = "#dfc5ff";
+	context.fillRect(x, y, size, 2);
+	context.fillRect(x, y, 2, size);
+	context.fillStyle = "#5a4670";
+	context.fillRect(x, y + size - 2, size, 2);
+	context.fillRect(x + size - 2, y, 2, size);
+
+	context.fillStyle = "#f3e5ff";
+	if (direction < 0) {
+		context.fillRect(x + 12, y + 6, 4, 4);
+		context.fillRect(x + 8, y + 10, 8, 4);
+		context.fillRect(x + 12, y + 14, 4, 4);
+	} else {
+		context.fillRect(x + 8, y + 6, 4, 4);
+		context.fillRect(x + 8, y + 10, 8, 4);
+		context.fillRect(x + 8, y + 14, 4, 4);
+	}
+	context.restore();
+}
+
+/**
  * Draw centered pixel text.
  * @param {CanvasRenderingContext2D} context Canvas context.
  * @param {string} text Text to draw.
