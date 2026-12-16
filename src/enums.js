@@ -21,11 +21,13 @@ export const SongName = {
 	TTFTF: "ttf&f",
 };
 
+/** @type {{ GKSet1: "gk-set-1", GKSet2: "gk-set-2" }} */
 export const BossRushName = {
 	GKSet1: "gk-set-1",
 	GKSet2: "gk-set-2",
 };
 
+/** @type {{ BeginnerOnEasy: "beginner-on-easy", GK1: "gk1", GK2: "gk2", GK4: "gk4", WorldFamous: "world-famous" }} */
 export const CollectionName = {
 	BeginnerOnEasy: "beginner-on-easy",
 	GK1: "gk1",

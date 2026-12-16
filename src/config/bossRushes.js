@@ -25,6 +25,14 @@ export const BOSS_RUSH_DIFFICULTIES = Object.freeze([
 	"HardSingle",
 ]);
 
+/**
+ * @param {unknown} value Difficulty value.
+ * @returns {value is BossRushDifficulty} Whether the difficulty is supported.
+ */
+function isBossRushDifficulty(value) {
+	return BOSS_RUSH_DIFFICULTIES.some((difficulty) => difficulty === value);
+}
+
 /** @type {Readonly<Record<BossRushId, BossRushDefinition>>} */
 export const bossRushDefinitions = Object.freeze({
 	[BossRushName.GKSet1]: Object.freeze({
@@ -86,9 +94,13 @@ export function isBossRushRun(value) {
 		!("songIds" in value) ||
 		!Array.isArray(value.songIds) ||
 		!("index" in value) ||
+		typeof value.index !== "number" ||
 		!("difficulty" in value) ||
+		!isBossRushDifficulty(value.difficulty) ||
 		!("score" in value) ||
-		!("misses" in value)
+		typeof value.score !== "number" ||
+		!("misses" in value) ||
+		typeof value.misses !== "number"
 	)
 		return false;
 
