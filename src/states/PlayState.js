@@ -91,6 +91,43 @@ function hasSongSelection(props) {
 }
 
 /**
+ * @param {unknown} props Transition data.
+ * @returns {props is { multiplayer: MultiplayerPlayInfo }} Whether multiplayer data is prepared.
+ */
+function hasPreparedMultiplayerSong(props) {
+	if (!props || typeof props !== "object" || !("multiplayer" in props))
+		return false;
+	const multiplayer = props.multiplayer;
+	if (
+		!multiplayer ||
+		typeof multiplayer !== "object" ||
+		!("prepared" in multiplayer)
+	)
+		return false;
+	const prepared = multiplayer.prepared;
+	return (
+		!!prepared &&
+		typeof prepared === "object" &&
+		"notes" in prepared &&
+		Array.isArray(prepared.notes) &&
+		"songId" in prepared &&
+		typeof prepared.songId === "string" &&
+		"difficulty" in prepared &&
+		typeof prepared.difficulty === "string" &&
+		"bpm" in prepared &&
+		typeof prepared.bpm === "number" &&
+		"audioBuffer" in prepared &&
+		prepared.audioBuffer !== null &&
+		typeof prepared.audioBuffer === "object" &&
+		"audioStartDelay" in prepared &&
+		typeof prepared.audioStartDelay === "number" &&
+		"startAt" in multiplayer &&
+		typeof multiplayer.startAt === "number" &&
+		"client" in multiplayer
+	);
+}
+
+/**
  * Runs a chart-driven rhythm session or the built-in timing demo.
  *
  * @extends {State<unknown>}
@@ -150,6 +187,18 @@ export default class PlayState extends State {
 	/** @type {number} */
 	bossIdleTime = 0;
 
+	/** @type {import("@src/core/multiplayer/RoomClient.js").default | null} */
+	multiplayerClient = null;
+
+	/** @type {(() => void) | null} */
+	multiplayerUnsubscribe = null;
+
+	/** @type {MultiplayerRoomPlayer | null} */
+	remotePlayer = null;
+
+	multiplayerStatsElapsed = 0;
+	multiplayerFinishing = false;
+
 	/** @type {Timer} */
 	playTimer = new Timer();
 
@@ -181,6 +230,12 @@ export default class PlayState extends State {
 		this.laneCount = DEFAULT_LANES.length;
 		this.bossIdleTime = 0;
 		this.spriteErrorsReported.clear();
+		this.multiplayerClient = null;
+		this.multiplayerUnsubscribe?.();
+		this.multiplayerUnsubscribe = null;
+		this.remotePlayer = null;
+		this.multiplayerStatsElapsed = 0;
+		this.multiplayerFinishing = false;
 		const rushValue =
 			typeof props === "object" && props !== null && "bossRush" in props
 				? props.bossRush
@@ -203,6 +258,37 @@ export default class PlayState extends State {
 
 		if (!this.output) {
 			this.error = "Audio unavailable. Return to title and try again.";
+			return;
+		}
+
+		if (hasPreparedMultiplayerSong(props)) {
+			const multiplayer = props.multiplayer;
+			const prepared = multiplayer.prepared;
+			const client = multiplayer.client;
+			this.multiplayerClient = client;
+			this.songId = prepared.songId;
+			this.difficulty = prepared.difficulty.replace(/Single$/, "");
+			this.chartDifficulty = prepared.difficulty;
+			this.laneCount = Math.max(
+				1,
+				...prepared.notes.map((note) => note.lane + 1),
+			);
+			this.multiplayerUnsubscribe = client.on("room", (room) => {
+				this.remotePlayer =
+					room.players.find((player) => player.id !== client.playerId) ?? null;
+			});
+			const countdown = Math.max(
+				0,
+				(multiplayer.startAt - client.serverNow()) / 1000,
+			);
+			this.startSession(this.output, {
+				notes: prepared.notes,
+				bpm: prepared.bpm,
+				audioBuffer: prepared.audioBuffer,
+				audioStartDelay: prepared.audioStartDelay,
+				countdown,
+				allowPause: false,
+			});
 			return;
 		}
 
@@ -235,6 +321,8 @@ export default class PlayState extends State {
 		this.loadGeneration++;
 		this.healthSubscription?.();
 		this.healthSubscription = null;
+		this.multiplayerUnsubscribe?.();
+		this.multiplayerUnsubscribe = null;
 		this.playTimer.cancelAll();
 		this.session?.dispose();
 		this.session = null;
@@ -247,6 +335,8 @@ export default class PlayState extends State {
 		this.bossRush = null;
 		this.bossEnabled = false;
 		this.laneCount = DEFAULT_LANES.length;
+		this.multiplayerClient = null;
+		this.remotePlayer = null;
 		this.game.animationsPaused = false;
 		super.exit();
 	}
@@ -312,7 +402,7 @@ export default class PlayState extends State {
 	/**
 	 * Creates a session from the prepared song data or demo defaults.
 	 * @param {GainNode} output Shared audio output.
-	 * @param {{ notes?: import("@src/core/chart/Note.js").Note[], bpm?: number, audioBuffer?: AudioBuffer, audioStartDelay?: number, timer?: import("@lib/Timer.js").default }} options Prepared gameplay data.
+	 * @param {{ notes?: import("@src/core/chart/Note.js").Note[], bpm?: number, audioBuffer?: AudioBuffer, audioStartDelay?: number, timer?: import("@lib/Timer.js").default, countdown?: number, allowPause?: boolean }} options Prepared gameplay data.
 	 * @returns {void}
 	 */
 	startSession(output, options) {
@@ -322,7 +412,8 @@ export default class PlayState extends State {
 			{
 				...options,
 				boss: this.bossEnabled,
-				countdown: 3,
+				countdown: options.countdown ?? 3,
+				allowPause: options.allowPause ?? true,
 				onHit: (judgement) => playHitSound(output, judgement),
 			},
 			(paused) => {
@@ -400,8 +491,21 @@ export default class PlayState extends State {
 		input.isMouseButtonPressed(Input.MOUSE.LEFT);
 		this.bossIdleTime += _dt;
 		this.session.update(_dt);
+		if (this.multiplayerClient) {
+			this.multiplayerStatsElapsed += Math.max(0, _dt);
+			if (this.multiplayerStatsElapsed >= 0.5) {
+				this.multiplayerStatsElapsed %= 0.5;
+				void this.sendMultiplayerStats(false);
+			}
+		}
 		const failed = this.session.engine.health <= 0;
-		if (this.session.done && (!failed || this.displayHealth <= 0)) {
+		if (
+			this.session.done &&
+			(!failed || this.displayHealth <= 0) &&
+			!this.multiplayerFinishing
+		) {
+			this.multiplayerFinishing = Boolean(this.multiplayerClient);
+			if (this.multiplayerClient) void this.sendMultiplayerStats(true);
 			const nextRush = this.bossRush
 				? addBossRushResults(
 						this.bossRush,
@@ -418,8 +522,31 @@ export default class PlayState extends State {
 				failed,
 				songId: this.songId,
 				difficulty: this.chartDifficulty,
+				...(this.multiplayerClient
+					? { multiplayer: { client: this.multiplayerClient } }
+					: {}),
 				...(nextRush ? { bossRush: nextRush } : {}),
 			});
+		}
+	}
+
+	/** @param {boolean} finished Whether this is the final snapshot. @returns {Promise<void>} Send this player's latest score to the room. */
+	async sendMultiplayerStats(finished) {
+		if (!this.multiplayerClient || !this.session) return;
+		const stats = {
+			score: this.session.engine.score,
+			combo: this.session.engine.combo,
+			misses: this.session.engine.misses,
+			health: this.session.engine.health,
+		};
+		try {
+			if (finished) await this.multiplayerClient.finish(stats);
+			else await this.multiplayerClient.sendStats(stats);
+		} catch (error) {
+			this.error =
+				error instanceof Error
+					? error.message
+					: "Could not sync multiplayer score.";
 		}
 	}
 
@@ -487,6 +614,17 @@ export default class PlayState extends State {
 			8,
 			"#fff4d6",
 		);
+		if (this.multiplayerClient && this.remotePlayer) {
+			const remote = this.remotePlayer;
+			drawText(
+				context,
+				`P${remote.slot} SCORE: ${remote.score}  COMBO: ${remote.combo}`,
+				Math.floor((CANVAS_WIDTH - 34 * 6) / 2),
+				36,
+				8,
+				"#9ce5d8",
+			);
+		}
 		if (session.boss) {
 			drawText(
 				context,

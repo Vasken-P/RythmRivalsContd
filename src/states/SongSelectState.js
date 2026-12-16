@@ -6,6 +6,7 @@ import { collectionOptions, isCollectionId } from "../config/collections.js";
 import { songDefinitions } from "../config/songs.js";
 import { CANVAS_WIDTH } from "../config.js";
 import ChartParser from "../core/chart/ChartParser.js";
+import RoomClient from "../core/multiplayer/RoomClient.js";
 import { ImageName, StateName } from "../enums.js";
 import {
 	renderScreenBackground,
@@ -81,9 +82,23 @@ export default class SongSelectState extends State {
 	/** @type {CarouselItem[]} */
 	carouselItems = [];
 
+	/** @type {{ client: import("../core/multiplayer/RoomClient.js").default, roomCode: string, host: boolean } | null} */
+	multiplayer = null;
+
+	startingMultiplayer = false;
+
 	/** @param {unknown} props Transition data. @returns {void} */
 	enter(props) {
 		super.enter(props);
+		this.multiplayer =
+			typeof props === "object" &&
+			props !== null &&
+			"multiplayer" in props &&
+			isMultiplayerSessionInfo(props.multiplayer) &&
+			props.multiplayer.host
+				? props.multiplayer
+				: null;
+		this.startingMultiplayer = false;
 		const collectionId =
 			typeof props === "object" &&
 			props !== null &&
@@ -140,6 +155,7 @@ export default class SongSelectState extends State {
 		this.loadGeneration++;
 		this.loading = false;
 		this.carouselTimer.cancelAll();
+		this.multiplayer = null;
 		super.exit();
 	}
 
@@ -272,9 +288,12 @@ export default class SongSelectState extends State {
 	announce() {
 		const { song } = this.currentChoice;
 		const difficulty = this.selectedDifficulty.replace(/Single$/, "");
+		const nextAction = this.multiplayer
+			? "Enter to set the room song"
+			: "Enter to play";
 		this.game.canvas.element.setAttribute(
 			"aria-label",
-			`Rhythm Rivals song selection. ${song.name}, ${difficulty}${this.loading ? ", loading chart" : ""}. Use up and down or W and S to choose a song, left and right or A and D to choose difficulty, Enter to play, or Escape to go back.`,
+			`Rhythm Rivals song selection. ${song.name}, ${difficulty}${this.loading ? ", loading chart" : ""}. Use up and down or W and S to choose a song, left and right or A and D to choose difficulty, ${nextAction}, or Escape to go back.`,
 		);
 	}
 
@@ -359,6 +378,13 @@ export default class SongSelectState extends State {
 			}
 		}
 		if (input.isKeyPressed(Input.KEYS.ESCAPE)) {
+			if (this.multiplayer) {
+				void this.multiplayer.client.leave().catch((error) => {
+					console.error("Could not leave multiplayer room:", error);
+				});
+				this.game.transitions.change(StateName.Multiplayer, "back");
+				return;
+			}
 			this.game.transitions.change(StateName.TitleScreen, "back", {
 				menuPage: "play",
 			});
@@ -388,15 +414,37 @@ export default class SongSelectState extends State {
 		} else if (
 			(input.isKeyPressed(Input.KEYS.ENTER) ||
 				input.isKeyPressed(Input.KEYS.SPACE)) &&
+			!this.startingMultiplayer &&
 			!this.loading &&
 			!this.error &&
 			this.difficulties.includes(this.selectedDifficulty)
 		) {
-			this.game.transitions.change(StateName.Play, "gameplay", {
-				songId: this.currentChoice.id,
-				difficulty: this.selectedDifficulty,
-				collectionId: this.currentCollection.id,
-			});
+			if (this.multiplayer) {
+				this.startingMultiplayer = true;
+				void this.multiplayer.client
+					.setSong(this.currentChoice.id, this.selectedDifficulty)
+					.then(() =>
+						this.game.transitions.change(
+							StateName.MultiplayerLobby,
+							"forward",
+							{ multiplayer: this.multiplayer },
+						),
+					)
+					.catch((error) => {
+						this.startingMultiplayer = false;
+						this.error =
+							error instanceof Error
+								? `Could not set room song: ${error.message}`
+								: "Could not set the room song.";
+						this.announce();
+					});
+			} else {
+				this.game.transitions.change(StateName.Play, "gameplay", {
+					songId: this.currentChoice.id,
+					difficulty: this.selectedDifficulty,
+					collectionId: this.currentCollection.id,
+				});
+			}
 		}
 	}
 
@@ -432,6 +480,7 @@ export default class SongSelectState extends State {
 			difficultyCount: this.difficulties.length,
 			loading: this.loading,
 			error: this.error,
+			multiplayer: this.multiplayer !== null,
 		});
 	}
 }
@@ -446,4 +495,18 @@ function getCarouselY(slot) {
 	if (slot === 0) return 280;
 	if (slot === 1) return 310;
 	return 340 + (slot - 2) * 20;
+}
+
+/** @param {unknown} value Transition payload. @returns {value is MultiplayerSessionInfo} */
+function isMultiplayerSessionInfo(value) {
+	return (
+		!!value &&
+		typeof value === "object" &&
+		"client" in value &&
+		value.client instanceof RoomClient &&
+		"roomCode" in value &&
+		typeof value.roomCode === "string" &&
+		"host" in value &&
+		typeof value.host === "boolean"
+	);
 }

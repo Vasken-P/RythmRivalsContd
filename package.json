@@ -1,0 +1,17 @@
+{
+	"name": "rhythm-rivals",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"start": "node server/multiplayer-server.js",
+		"test": "node --test tests/*.test.js",
+		"test:multiplayer": "node --test tests/multiplayer-server.test.js"
+	},
+	"dependencies": {
+		"ws": "^8.18.3"
+	},
+	"devDependencies": {
+		"@types/node": "^22.15.0",
+		"@types/ws": "^8.18.1"
+	}
+}

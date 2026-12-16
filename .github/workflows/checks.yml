@@ -21,6 +21,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Install dependencies
+        run: npm ci
+
       - name: Biome
         run: npx --yes @biomejs/biome@2.5.7 check .
 

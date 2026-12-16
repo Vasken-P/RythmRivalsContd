@@ -46,7 +46,7 @@ function createMenu() {
 	return { menu, press, finish, destinations, destinationProps };
 }
 
-test("play menu opens boss rush and keeps singleplayer and multiplayer actions", () => {
+test("play menu opens boss rush, multiplayer, and singleplayer actions", () => {
 	const { menu, press, finish, destinations } = createMenu();
 	press("Enter");
 	finish();
@@ -62,14 +62,17 @@ test("play menu opens boss rush and keeps singleplayer and multiplayer actions",
 	next.press("ArrowDown");
 	next.press("ArrowDown");
 	next.press("Enter");
-	assert.equal(next.menu.message, "MULTIPLAYER IS COMING SOON");
-	assert.deepEqual(next.destinations, []);
+	next.finish();
+	assert.deepEqual(next.destinations, [StateName.Multiplayer]);
 	next.press("ArrowUp");
 	next.press("ArrowUp");
 	next.press("Enter");
 	next.finish();
-	assert.deepEqual(next.destinations, [StateName.SongSelect]);
-	assert.equal(next.destinationProps[0], undefined);
+	assert.deepEqual(next.destinations, [
+		StateName.Multiplayer,
+		StateName.SongSelect,
+	]);
+	assert.equal(next.destinationProps[1], undefined);
 });
 
 test("play menu opens the leaderboard from its new menu option", () => {
