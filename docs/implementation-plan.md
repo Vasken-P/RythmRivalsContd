@@ -129,8 +129,8 @@ loader, song assets, and the remaining contract features are still planned.
 **Depends on:** Issues 04 and 06  
 **Likely files:** `src/core/saving/`, `src/game/ui/`
 
-- [ ] Save the best score locally and display it in the appropriate screen.
-- [ ] Verify a lower score does not replace the best and the best survives a reload.
+- [x] Save per-song and per-difficulty top tens in browser storage and display them.
+- [x] Verify score ranking, persistence across reloads, and disabled-service behavior.
 
 ### Issue 10: Pause and resume gameplay
 

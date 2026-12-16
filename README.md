@@ -61,6 +61,18 @@ P, Escape, F, and modifier keys remain reserved for pause, fullscreen, and
 octave notes. If browser storage is unavailable, the menu warns that changes
 will not persist.
 
+## Highscores
+
+Highscores are stored as JSON in this browser's `localStorage`, separately for
+each song and difficulty. They persist across reloads in the same browser
+profile and game origin, but are not shared with other browsers or copied with
+the game folder. Open the game through a local web server and choose **Yes** on
+the startup highscores prompt.
+
+Use **Options → Highscores** to turn score tracking off or on. Turning it off
+stops score registration without deleting saved scores; turning it back on
+reloads them from browser storage.
+
 The menu's multiplayer option is a UI placeholder. Exit explains
 how to close the browser tab; browsers cannot reliably close a tab they did not
 open. Press Escape to return from a submenu.

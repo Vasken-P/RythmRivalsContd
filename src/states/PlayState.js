@@ -106,6 +106,9 @@ export default class PlayState extends State {
 	/** @type {string | null} */
 	difficulty = null;
 
+	/** @type {string | null} */
+	chartDifficulty = null;
+
 	/** @type {number} */
 	laneCount = DEFAULT_LANES.length;
 
@@ -131,6 +134,7 @@ export default class PlayState extends State {
 		this.loading = false;
 		this.error = null;
 		this.difficulty = null;
+		this.chartDifficulty = null;
 		this.songId = isSongSelection(props) ? props.songId : null;
 		this.pauseOverlay.reset();
 		this.laneCount = DEFAULT_LANES.length;
@@ -177,6 +181,7 @@ export default class PlayState extends State {
 		this.output = null;
 		this.loading = false;
 		this.difficulty = null;
+		this.chartDifficulty = null;
 		this.songId = null;
 		this.laneCount = DEFAULT_LANES.length;
 		this.game.animationsPaused = false;
@@ -218,6 +223,7 @@ export default class PlayState extends State {
 			if (generation !== this.loadGeneration) return;
 			const firstNoteTime = (chart.notes[0]?.strumTime ?? 0) / 1000;
 			this.difficulty = difficulty.replace(/Single$/, "");
+			this.chartDifficulty = difficulty;
 			this.laneCount = chart.maxLane + 1;
 			this.startSession(output, {
 				notes: [
@@ -330,6 +336,8 @@ export default class PlayState extends State {
 				score: this.session.engine.score,
 				misses: this.session.engine.misses,
 				failed,
+				songId: this.songId,
+				difficulty: this.chartDifficulty,
 			});
 		}
 	}
