@@ -90,7 +90,7 @@ test("home menu buttons are raised while mode menu positioning stays fixed", () 
 
 	press("Enter");
 	finish();
-	assert.equal(menu.listTop, 143);
+	assert.equal(menu.listTop, 123);
 	menu.dispose();
 });
 

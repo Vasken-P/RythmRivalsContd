@@ -193,7 +193,7 @@ export default class Menu {
 		return this.page === "home"
 			? 120
 			: this.page === "play"
-				? 143
+				? 123
 				: this.page === "options"
 					? 202
 					: 268;
