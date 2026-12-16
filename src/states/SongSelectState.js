@@ -2,6 +2,11 @@ import { Easing } from "../../lib/Easing.js";
 import Input from "../../lib/Input.js";
 import State from "../../lib/State.js";
 import Timer from "../../lib/Timer.js";
+import {
+	collectionOptions,
+	isCollectionId,
+} from "../config/collections.js";
+import { CANVAS_WIDTH } from "../config.js";
 import { songDefinitions } from "../config/songs.js";
 import ChartParser from "../core/chart/ChartParser.js";
 import { ImageName, StateName } from "../enums.js";
@@ -55,6 +60,9 @@ export default class SongSelectState extends State {
 	/** @type {number} */
 	selectedSongIndex = 0;
 
+	/** @type {number} */
+	selectedCollectionIndex = 0;
+
 	/** @type {string} */
 	selectedDifficulty = "";
 
@@ -79,9 +87,20 @@ export default class SongSelectState extends State {
 	/** @param {unknown} props Transition data. @returns {void} */
 	enter(props) {
 		super.enter(props);
-		this.songs = Object.entries(songDefinitions).map(([id, song]) => ({
+		const collectionId =
+			typeof props === "object" &&
+			props !== null &&
+			"collectionId" in props &&
+			isCollectionId(props.collectionId)
+				? props.collectionId
+				: null;
+		const requestedCollectionIndex = collectionOptions.findIndex(
+			(collection) => collection.id === collectionId,
+		);
+		this.selectedCollectionIndex = Math.max(0, requestedCollectionIndex);
+		this.songs = this.currentCollection.songIds.map((id) => ({
 			id,
-			song,
+			song: songDefinitions[id],
 		}));
 		this.difficulties = [];
 		this.metadata = null;
@@ -104,7 +123,7 @@ export default class SongSelectState extends State {
 		this.resetCarousel();
 		this.game.canvas.element.setAttribute(
 			"aria-label",
-			"Rhythm Rivals song selection. Use up and down or W and S to choose a song, left and right or A and D to choose difficulty, Enter to play, or Escape to go back.",
+			`Rhythm Rivals song selection. ${this.currentCollection.name} collection. Click the collection arrows to filter songs. Use up and down or W and S to choose a song, left and right or A and D to choose difficulty, Enter to play, or Escape to go back.`,
 		);
 		this.loadSelectedChart();
 	}
@@ -112,6 +131,11 @@ export default class SongSelectState extends State {
 	/** @returns {SongChoice} Current song. */
 	get currentChoice() {
 		return this.songs[this.selectedSongIndex];
+	}
+
+	/** @returns {import("../config/collections.js").SongCollection} Current collection. */
+	get currentCollection() {
+		return collectionOptions[this.selectedCollectionIndex];
 	}
 
 	/** @returns {void} Invalidate pending chart requests when leaving. */
@@ -271,6 +295,29 @@ export default class SongSelectState extends State {
 	}
 
 	/**
+	 * @param {number} direction Collection index change.
+	 * @returns {void} Filter songs to another collection.
+	 */
+	selectCollection(direction) {
+		const currentSongId = this.currentChoice.id;
+		this.selectedCollectionIndex =
+			(this.selectedCollectionIndex + direction + collectionOptions.length) %
+			collectionOptions.length;
+		this.songs = this.currentCollection.songIds.map((id) => ({
+			id,
+			song: songDefinitions[id],
+		}));
+		const preservedSongIndex = this.songs.findIndex(
+			(choice) => choice.id === currentSongId,
+		);
+		this.selectedSongIndex = Math.max(0, preservedSongIndex);
+		this.carouselTimer.cancelAll();
+		this.resetCarousel();
+		this.loadSelectedChart();
+		this.announce();
+	}
+
+	/**
 	 * @param {number} direction Difficulty index change.
 	 * @returns {void} Cycle through difficulties available in the selected chart.
 	 */
@@ -292,6 +339,28 @@ export default class SongSelectState extends State {
 		if (this.game.transitions.active) return;
 
 		const { input } = this.game;
+		const mouse = input.getMousePosition();
+		const collectionCenterX = CANVAS_WIDTH / 2;
+		if (
+			input.isMouseButtonPressed(Input.MOUSE.LEFT) &&
+			mouse.y >= 190 &&
+			mouse.y < 214
+		) {
+			if (
+				mouse.x >= collectionCenterX - 120 &&
+				mouse.x < collectionCenterX - 20
+			) {
+				this.selectCollection(-1);
+				return;
+			}
+			if (
+				mouse.x >= collectionCenterX + 20 &&
+				mouse.x < collectionCenterX + 120
+			) {
+				this.selectCollection(1);
+				return;
+			}
+		}
 		if (input.isKeyPressed(Input.KEYS.ESCAPE)) {
 			this.game.transitions.change(StateName.TitleScreen, "back", {
 				menuPage: "play",
@@ -329,6 +398,7 @@ export default class SongSelectState extends State {
 			this.game.transitions.change(StateName.Play, "gameplay", {
 				songId: this.currentChoice.id,
 				difficulty: this.selectedDifficulty,
+				collectionId: this.currentCollection.id,
 			});
 		}
 	}
@@ -352,6 +422,7 @@ export default class SongSelectState extends State {
 			song: this.currentChoice.song,
 			previousSong,
 			nextSong,
+			collection: this.currentCollection.name,
 			carousel: this.carouselItems.map((item) => ({
 				name: this.songs[item.songIndex].song.name,
 				baseline: item.y,
@@ -373,9 +444,9 @@ export default class SongSelectState extends State {
  * @returns {number} Vertical baseline for the carousel slot.
  */
 function getCarouselY(slot) {
-	if (slot <= -2) return 210;
-	if (slot === -1) return 244;
-	if (slot === 0) return 278;
-	if (slot === 1) return 308;
-	return 360 + (slot - 2) * 20;
+	if (slot <= -2) return 220;
+	if (slot === -1) return 250;
+	if (slot === 0) return 280;
+	if (slot === 1) return 310;
+	return 340 + (slot - 2) * 20;
 }

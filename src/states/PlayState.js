@@ -5,6 +5,9 @@ import Timer from "@lib/Timer.js";
 import { songDefinitions } from "@src/config/songs.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH, DEBUG_TOGGLE_KEY } from "@src/config.js";
 import {
+	isCollectionId,
+} from "@src/config/collections.js";
+import {
 	addBossRushResults,
 	isBossRushFinalSong,
 	isBossRushRun,
@@ -56,6 +59,7 @@ const PROGRESS_BAR_HEIGHT = 5;
  * @property {string} songId ID from the song catalog.
  * @property {string} [difficulty] Selected chart difficulty section.
  * @property {import("@src/config/bossRushes.js").BossRushRun} [bossRush] Active boss-rush run.
+ * @property {import("@src/config/collections.js").CollectionId | null} [collectionId] Selected song collection.
  */
 
 /**
@@ -133,6 +137,9 @@ export default class PlayState extends State {
 	/** @type {string | null} */
 	songId = null;
 
+	/** @type {import("@src/config/collections.js").CollectionId | null} */
+	collectionId = null;
+
 	/** @type {import("@src/config/bossRushes.js").BossRushRun | null} */
 	bossRush = null;
 
@@ -163,6 +170,13 @@ export default class PlayState extends State {
 		this.difficulty = null;
 		this.chartDifficulty = null;
 		this.songId = isSongSelection(props) ? props.songId : null;
+		this.collectionId =
+			typeof props === "object" &&
+			props !== null &&
+			"collectionId" in props &&
+			isCollectionId(props.collectionId)
+				? props.collectionId
+				: null;
 		this.bossRush = null;
 		this.bossEnabled = false;
 		this.pauseOverlay.reset();
@@ -230,6 +244,7 @@ export default class PlayState extends State {
 		this.difficulty = null;
 		this.chartDifficulty = null;
 		this.songId = null;
+		this.collectionId = null;
 		this.bossRush = null;
 		this.bossEnabled = false;
 		this.laneCount = DEFAULT_LANES.length;
@@ -367,7 +382,12 @@ export default class PlayState extends State {
 				transitions.change(
 					StateName.SongSelect,
 					"back",
-					this.songId ? { songId: this.songId } : undefined,
+					this.songId
+						? {
+								songId: this.songId,
+								collectionId: this.collectionId,
+							}
+						: undefined,
 				);
 			} else if (action === "volume-up" || action === "volume-down") {
 				const direction = action === "volume-up" ? 1 : -1;
