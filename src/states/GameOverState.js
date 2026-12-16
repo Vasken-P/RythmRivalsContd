@@ -5,6 +5,11 @@ import {
 	LEADERBOARD_NAME_MAX_LENGTH,
 	submitLeaderboardScore,
 } from "../core/saving/Storage.js";
+import {
+	bossRushDefinitions,
+	isBossRushRun,
+} from "../config/bossRushes.js";
+import { songDefinitions } from "../config/songs.js";
 import { ImageName, StateName } from "../enums.js";
 import {
 	renderScreenBackground,
@@ -36,6 +41,8 @@ export default class GameOverState extends State {
 	songId = null;
 	/** @type {string | null} */
 	difficulty = null;
+	/** @type {import("../config/bossRushes.js").BossRushRun | null} */
+	bossRush = null;
 	score = 0;
 	misses = 0;
 	failed = false;
@@ -56,12 +63,17 @@ export default class GameOverState extends State {
 		this.saving = false;
 		this.songId = null;
 		this.difficulty = null;
+		this.bossRush = null;
 		this.score = 0;
 		this.misses = 0;
 		this.failed = false;
 		this.removeNameInput();
 		if (!props || typeof props !== "object") return;
 		this.failed = "failed" in props && props.failed === true;
+		this.bossRush =
+			"bossRush" in props && isBossRushRun(props.bossRush)
+				? props.bossRush
+				: null;
 		if (
 			"score" in props &&
 			typeof props.score === "number" &&
@@ -82,6 +94,7 @@ export default class GameOverState extends State {
 			this.difficulty = props.difficulty;
 		this.qualifying =
 			!this.failed &&
+			!this.bossRush &&
 			this.songId !== null &&
 			this.difficulty !== null &&
 			isLeaderboardWorthy(
@@ -212,6 +225,28 @@ export default class GameOverState extends State {
 			return;
 		}
 		if (
+			this.bossRush &&
+			!this.failed &&
+			this.bossRush.index < this.bossRush.songIds.length - 1
+		) {
+			if (this.game.input.isKeyPressed(Input.KEYS.ENTER)) {
+				const nextRush = {
+					...this.bossRush,
+					index: this.bossRush.index + 1,
+				};
+				this.game.transitions.change(StateName.Play, "gameplay", {
+					songId: nextRush.songIds[nextRush.index],
+					difficulty: nextRush.difficulty,
+					bossRush: nextRush,
+				});
+			} else if (this.game.input.isKeyPressed(Input.KEYS.ESCAPE)) {
+				this.game.transitions.change(StateName.TitleScreen, "back", {
+					menuPage: "play",
+				});
+			}
+			return;
+		}
+		if (
 			this.game.input.isKeyPressed(Input.KEYS.ENTER) ||
 			this.game.input.isKeyPressed(Input.KEYS.ESCAPE) ||
 			clicked
@@ -269,14 +304,51 @@ export default class GameOverState extends State {
 			typeof result === "object" &&
 			"failed" in result &&
 			result.failed === true;
+		const rushSet = this.bossRush
+			? Object.values(bossRushDefinitions).find(
+					(set) => set.id === this.bossRush?.setId,
+				)
+			: null;
 		drawText(
 			context,
-			failed ? "OUT OF HEALTH" : "SONG COMPLETE",
+			failed
+				? this.bossRush
+					? "RUSH OVER"
+					: "OUT OF HEALTH"
+				: this.bossRush &&
+						this.bossRush.index === this.bossRush.songIds.length - 1
+					? "BOSS RUSH COMPLETE"
+					: "SONG COMPLETE",
 			40,
 			65,
 			24,
 			"#fff4d6",
 		);
+		if (this.bossRush) {
+			drawText(
+				context,
+				`${rushSet?.name.toUpperCase() ?? "BOSS RUSH"}  ${this.bossRush.index + 1}/${this.bossRush.songIds.length}`,
+				40,
+				112,
+				8,
+				"#9ce5d8",
+			);
+			if (
+				!this.failed &&
+				this.bossRush.index < this.bossRush.songIds.length - 1
+			) {
+				const nextSong =
+					songDefinitions[this.bossRush.songIds[this.bossRush.index + 1]];
+				drawText(
+					context,
+					`NEXT: ${nextSong?.name.toUpperCase() ?? "NEXT SONG"}`,
+					40,
+					132,
+					8,
+					"#9ce5d8",
+				);
+			}
+		}
 		drawText(
 			context,
 			`Score: ${this.score}   Misses: ${this.misses}`,
@@ -340,9 +412,13 @@ export default class GameOverState extends State {
 		}
 		drawButton(
 			context,
-			this.qualifying && !this.submissionComplete
-				? "RETRY SAVE"
-				: "BACK TO TITLE",
+			this.bossRush &&
+				!this.failed &&
+				this.bossRush.index < this.bossRush.songIds.length - 1
+				? "NEXT SONG"
+				: this.qualifying && !this.submissionComplete
+					? "RETRY SAVE"
+					: "BACK TO TITLE",
 			40,
 			268,
 			true,
@@ -350,9 +426,13 @@ export default class GameOverState extends State {
 		);
 		drawHint(
 			context,
-			this.saved
-				? "ENTER RETURN TO TITLE   PLAY MENU TO VIEW BOARD"
-				: "ENTER  RETURN TO TITLE    F  FULLSCREEN",
+			this.bossRush &&
+				!this.failed &&
+				this.bossRush.index < this.bossRush.songIds.length - 1
+				? "ENTER NEXT SONG   ESC ABANDON RUSH"
+				: this.saved
+					? "ENTER RETURN TO TITLE   PLAY MENU TO VIEW BOARD"
+					: "ENTER  RETURN TO TITLE    F  FULLSCREEN",
 		);
 	}
 }

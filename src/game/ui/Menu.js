@@ -162,6 +162,7 @@ export default class Menu {
 						label: "SINGLEPLAYER",
 						detail: "CHOOSE A SONG",
 					},
+					{ label: "BOSS RUSH", detail: "GOOD KID SETS" },
 					{ label: "MULTIPLAYER", detail: "COMING SOON" },
 					{ label: "LEADERBOARD", detail: "TOP SONG SCORES" },
 					{ label: "BACK", detail: "RETURN TO MAIN MENU" },
@@ -190,9 +191,9 @@ export default class Menu {
 	/** @returns {number} Top position of the current list. */
 	get listTop() {
 		return this.page === "home"
-			? 132
+			? 120
 			: this.page === "play"
-				? 155
+				? 143
 				: this.page === "options"
 					? 202
 					: 268;
@@ -268,11 +269,13 @@ export default class Menu {
 		} else if (this.page === "play" && this.selected === 0) {
 			this.go("start");
 		} else if (this.page === "play" && this.selected === 1) {
+			this.transitions.change(StateName.BossRushSelect, "forward");
+		} else if (this.page === "play" && this.selected === 2) {
 			this.message = "MULTIPLAYER IS COMING SOON";
 			this.transitions.run(() => {}, "forward");
 			if (this.ownsTransitions && this.reducedMotion)
 				this.transitions.update(1);
-		} else if (this.page === "play" && this.selected === 2) {
+		} else if (this.page === "play" && this.selected === 3) {
 			this.transitions.change(StateName.Leaderboard, "forward");
 		} else if (this.page === "options" && this.selected === 0) {
 			void toggleFullscreen();
@@ -408,7 +411,7 @@ export default class Menu {
 		context.save();
 		const background =
 			this.page === "play"
-				? this.selected === 1
+				? this.selected === 2
 					? ImageName.Multiplayer
 					: ImageName.SongSelect
 				: this.page === "home"

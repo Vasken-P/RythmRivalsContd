@@ -10,6 +10,56 @@ export function drawText(context, text, x, y, size, color) {
 	drawPixelText(context, text, x, y, scale);
 }
 
+/**
+ * Draw a narrow chevron beside a difficulty label.
+ * @param {CanvasRenderingContext2D} context Canvas context.
+ * @param {number} x Left edge.
+ * @param {number} y Top edge.
+ * @param {-1 | 1} direction Chevron direction.
+ * @returns {void}
+ */
+export function drawDifficultyArrow(context, x, y, direction) {
+	context.save();
+	context.strokeStyle = "#ffca62";
+	context.lineWidth = 3;
+	context.lineCap = "square";
+	context.beginPath();
+	if (direction < 0) {
+		context.moveTo(x + 8, y);
+		context.lineTo(x, y + 9);
+		context.lineTo(x + 8, y + 18);
+	} else {
+		context.moveTo(x, y);
+		context.lineTo(x + 8, y + 9);
+		context.lineTo(x, y + 18);
+	}
+	context.stroke();
+	context.restore();
+}
+
+/**
+ * Draw centered pixel text.
+ * @param {CanvasRenderingContext2D} context Canvas context.
+ * @param {string} text Text to draw.
+ * @param {number} centerX Horizontal center.
+ * @param {number} baseline Text baseline.
+ * @param {number} size Text size.
+ * @param {string} color Text color.
+ * @returns {void}
+ */
+export function drawCenteredText(context, text, centerX, baseline, size, color) {
+	const scale = Math.max(1, size / 8);
+	const width = text.length * 6 * scale;
+	drawText(
+		context,
+		text,
+		Math.floor(centerX - width / 2),
+		baseline,
+		size,
+		color,
+	);
+}
+
 /** Draw a vertical health bar whose green fill drains from top to bottom. @param {CanvasRenderingContext2D} context Canvas context. @param {number} health Health from 0 to 100. @param {number} x Left edge. @param {number} y Top edge. @param {number} width Bar width. @param {number} height Bar height. @returns {void} */
 export function drawHealthBar(context, health, x, y, width, height) {
 	const radius = 4;

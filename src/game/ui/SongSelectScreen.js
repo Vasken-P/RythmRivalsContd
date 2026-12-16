@@ -1,56 +1,11 @@
 import Graphic from "../../../lib/Graphic.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../../config.js";
-import { drawHint, drawText } from "./UiStyle.js";
-
-/**
- * Draw a narrow chevron beside the difficulty label.
- * @param {CanvasRenderingContext2D} context Canvas context.
- * @param {number} x Left edge.
- * @param {number} y Top edge.
- * @param {-1 | 1} direction Chevron direction.
- * @returns {void}
- */
-function drawDifficultyArrow(context, x, y, direction) {
-	context.save();
-	context.strokeStyle = "#ffca62";
-	context.lineWidth = 3;
-	context.lineCap = "square";
-	context.beginPath();
-	if (direction < 0) {
-		context.moveTo(x + 8, y);
-		context.lineTo(x, y + 9);
-		context.lineTo(x + 8, y + 18);
-	} else {
-		context.moveTo(x, y);
-		context.lineTo(x + 8, y + 9);
-		context.lineTo(x, y + 18);
-	}
-	context.stroke();
-	context.restore();
-}
-
-/**
- * Draw centered pixel text.
- * @param {CanvasRenderingContext2D} context Canvas context.
- * @param {string} text Text to draw.
- * @param {number} centerX Horizontal center.
- * @param {number} baseline Text baseline.
- * @param {number} size Text size.
- * @param {string} color Text color.
- * @returns {void}
- */
-function drawCenteredText(context, text, centerX, baseline, size, color) {
-	const scale = Math.max(1, size / 8);
-	const width = text.length * 6 * scale;
-	drawText(
-		context,
-		text,
-		Math.floor(centerX - width / 2),
-		baseline,
-		size,
-		color,
-	);
-}
+import {
+	drawCenteredText,
+	drawDifficultyArrow,
+	drawHint,
+	drawText,
+} from "./UiStyle.js";
 
 const TRACK_METADATA_FIELDS = [
 	["ARTIST", "Artist"],

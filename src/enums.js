@@ -4,6 +4,7 @@ export const StateName = {
 	TitleScreen: "title-screen",
 	Instructions: "instructions",
 	SongSelect: "song-select",
+	BossRushSelect: "boss-rush-select",
 	Leaderboard: "leaderboard",
 	Play: "play",
 	GameOver: "game-over",
@@ -18,6 +19,11 @@ export const SongName = {
 	Witches: "witches",
 	TMYK: "tmyk",
 	TTFTF: "ttf&f",
+};
+
+export const BossRushName = {
+	GKSet1: "gk-set-1",
+	GKSet2: "gk-set-2",
 };
 
 export const FontName = {};

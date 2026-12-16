@@ -18,6 +18,7 @@ import {
 import { CANVAS_HEIGHT, CANVAS_WIDTH, PIXEL_ART } from "./config.js";
 import { StateName } from "./enums.js";
 import { installFullscreen } from "./game/ui/Fullscreen.js";
+import BossRushSelectState from "./states/BossRushSelectState.js";
 import GameOverState from "./states/GameOverState.js";
 import InstructionsState from "./states/InstructionsState.js";
 import LeaderboardState from "./states/LeaderboardState.js";
@@ -35,6 +36,7 @@ const game = new Game(
 game.addState(StateName.TitleScreen, TitleScreenState);
 game.addState(StateName.Instructions, InstructionsState);
 game.addState(StateName.SongSelect, SongSelectState);
+game.addState(StateName.BossRushSelect, BossRushSelectState);
 game.addState(StateName.Leaderboard, LeaderboardState);
 game.addState(StateName.Play, PlayState);
 game.addState(StateName.GameOver, GameOverState);
