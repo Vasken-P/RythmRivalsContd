@@ -2,6 +2,9 @@ import { CANVAS_WIDTH } from "../../config.js";
 import { drawText } from "../ui/UiStyle.js";
 import { PERCUSSION_JUMP_DURATION } from "./BossBattle.js";
 
+const BOSS_SPRITE_SIZE = 128;
+const BOSS_SPRITE_BASELINE = 314;
+
 /**
  * Draw the stage beneath Good Kid's feet.
  * @param {CanvasRenderingContext2D} context Rendering context.
@@ -34,10 +37,10 @@ export function renderBossIdle(context, image, elapsed) {
 		0,
 		96,
 		96,
-		CANVAS_WIDTH - 104,
-		218,
-		96,
-		96,
+		CANVAS_WIDTH - BOSS_SPRITE_SIZE,
+		BOSS_SPRITE_BASELINE - BOSS_SPRITE_SIZE,
+		BOSS_SPRITE_SIZE,
+		BOSS_SPRITE_SIZE,
 	);
 	context.restore();
 }
@@ -60,10 +63,10 @@ export function renderBossThrow(context, image, elapsed) {
 		0,
 		96,
 		96,
-		CANVAS_WIDTH - 104,
-		218,
-		96,
-		96,
+		CANVAS_WIDTH - BOSS_SPRITE_SIZE,
+		BOSS_SPRITE_BASELINE - BOSS_SPRITE_SIZE,
+		BOSS_SPRITE_SIZE,
+		BOSS_SPRITE_SIZE,
 	);
 	context.restore();
 }

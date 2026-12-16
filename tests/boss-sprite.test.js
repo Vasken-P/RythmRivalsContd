@@ -7,6 +7,7 @@ import { ImageName } from "../src/enums.js";
 import {
 	renderBossIdle,
 	renderBossStage,
+	renderBossThrow,
 } from "../src/game/play/BossSprite.js";
 
 test("the stage is registered and positioned beneath Good Kid", () => {
@@ -57,7 +58,21 @@ test("boss idle animation uses the supplied four-frame sheet and loops", () => {
 		calls.map((call) => call[1]),
 		[0, 96, 192, 288, 0],
 	);
-	assert.deepEqual(calls[0].slice(2), [0, 96, 96, 536, 218, 96, 96]);
+	assert.deepEqual(calls[0].slice(2), [0, 96, 96, 512, 186, 128, 128]);
+});
+
+test("boss throw animation uses the same enlarged display size as idle", () => {
+	const sprite = { complete: true, naturalWidth: 864, naturalHeight: 96 };
+	const calls = [];
+	const context = {
+		save() {},
+		restore() {},
+		drawImage(...args) {
+			calls.push(args);
+		},
+	};
+	renderBossThrow(context, sprite, 0);
+	assert.deepEqual(calls, [[sprite, 0, 0, 96, 96, 512, 186, 128, 128]]);
 });
 
 test("boss idle does not draw before the sprite sheet loads", () => {
