@@ -94,15 +94,38 @@ Use **Options → Highscores** to turn score tracking off or on. Turning it off
 stops score registration without deleting saved scores; turning it back on
 reloads them from browser storage.
 
-The menu's multiplayer option is a UI placeholder. Exit explains
-how to close the browser tab; browsers cannot reliably close a tab they did not
-open. Press Escape to return from a submenu.
+## Online co-op
+
+Run the game and its room service from the repository root:
+
+```sh
+npm install
+npm start
+```
+
+Open `http://localhost:3000` in two browsers on the same machine, or use the
+server machine's LAN/public address on another device. Choose **Play → Multiplayer**;
+one player creates a room and selects a song, and the other joins with the
+six-character room code. Both players prepare the same chart/audio locally and
+select **Ready**. The room server schedules a shared start time; note judgments
+and audio playback remain local to each device. Score, combo, misses, health,
+and final results are relayed through the room service. Pausing is disabled
+during online play so one player's clock cannot drift from the other. The
+results screen always shows two podium columns, including ties and disconnects.
+
+The Node service serves the game and handles WebSocket rooms on the same origin.
+Rooms are in-memory, limited to two players, and are lost when the service
+restarts. The service has no account/authentication layer; deploy it only behind
+an appropriate trusted hosting setup. The client connects to `/multiplayer` on
+the same origin, so the Node service must serve the game page as well as WebSocket
+traffic (a static itch.io upload alone cannot host online rooms). The current co-op mode does not generate
+player attacks, but the room protocol can relay attack events for a future mode.
+Press Escape to leave a submenu or room.
 
 The menus use layered beach, cloud and ocean backgrounds registered in
 `src/assets.js`. Options and Instructions preview their own backgrounds on
 selection, as does Multiplayer in the mode chooser. Layers are drawn at their
 native pixel size with gentle independent motion.
-The multiplayer screen is not yet implemented.
 The candidate assets include a [CraftPix license notice](assets/Candidates/license.txt);
 check the license and source for each pack before distributing the project.
 
@@ -143,7 +166,7 @@ One keydown hits the earliest eligible note in its lane, and empty presses
 have no penalty. Notes are judged at the key event's audio time, not at the
 next frame; the existing game loop uses delta seconds for other animation.
 
-Run the timing tests with `node --test tests/*.test.js`.
+Run the tests with `npm test` (or `node --test tests/*.test.js`).
 
 ## 🕹️ itch.io Build
 
@@ -167,14 +190,14 @@ Using Matter.js? Uncomment its `<script>` tag in `index.html` and the build will
 
 - **Standard difficulty:** Play with four note keys and two optional percussion keys.
 - **Hard difficulty:** Play with seven note keys and two optional percussion keys.
-- **Health:** Missing required notes lowers health; hitting notes restores it. In solo play, reaching zero ends the run and the player must restart the chart. Health rules for multiplayer are still to be decided.
+- **Health:** Missing required notes lowers health; hitting notes restores it. In solo play, reaching zero ends the run. In online co-op, each player's local run ends at zero health and the result screen waits for both players.
 - **Held notes:** Hold the matching key through the tail. Releasing breaks the remaining sustain, which cannot be recovered; missed sustain pieces do not affect score or health.
 - **Octave-up notes:** Optional notes flash a different color. Hold `Shift` while pressing the matching key to earn bonus points. Missing an octave-up note causes health loss.
 - **Star gauge:** Accumulate a star meter during gameplay. When full, activate it for brief immunity to damage from missed notes.
 - **Boss Rush:** Play GK Set 1 or GK Set 2 at Easy, Medium or Hard in shuffled order. Score carries across songs, and Good Kid appears only in the set's final song.
-- **Co-op multiplayer:** Two players work together to play the same song. Controls and connection details are still to be decided.
+- **Co-op multiplayer:** Two online players play the same song against the same scheduled start time. Each device judges its own chart and audio; score/combo updates and final results are shared through the room service.
 
-**Controls:** For solo play, use `A S D F` for standard notes, `G` for percussion, and `A S D F G H J` for hard difficulty. Multiplayer controls are still to be decided.
+**Controls:** Use `A S D F` for standard notes, `G` for percussion, and `A S D F G H J` for hard difficulty. Online players use their locally configured lane bindings. Pause is disabled in multiplayer.
 
 ## 📜 Contract
 
