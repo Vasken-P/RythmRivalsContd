@@ -47,7 +47,7 @@ function createMenu() {
 }
 
 test("play menu opens boss rush and keeps singleplayer and multiplayer actions", () => {
-	const { menu, press, finish, destinations, destinationProps } = createMenu();
+	const { menu, press, finish, destinations } = createMenu();
 	press("Enter");
 	finish();
 	assert.equal(menu.page, "play");

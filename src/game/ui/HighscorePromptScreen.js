@@ -1,5 +1,5 @@
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../../config.js";
-import { drawCenteredText, drawHint, drawText } from "./UiStyle.js";
+import { drawCenteredText, drawHint } from "./UiStyle.js";
 
 const PANEL = { x: 152, y: 42, width: 336, height: 270 };
 const BUTTONS = [

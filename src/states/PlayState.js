@@ -2,16 +2,14 @@ import { Easing } from "@lib/Easing.js";
 import Input from "@lib/Input.js";
 import State from "@lib/State.js";
 import Timer from "@lib/Timer.js";
-import { songDefinitions } from "@src/config/songs.js";
-import { CANVAS_HEIGHT, CANVAS_WIDTH, DEBUG_TOGGLE_KEY } from "@src/config.js";
-import {
-	isCollectionId,
-} from "@src/config/collections.js";
 import {
 	addBossRushResults,
 	isBossRushFinalSong,
 	isBossRushRun,
 } from "@src/config/bossRushes.js";
+import { isCollectionId } from "@src/config/collections.js";
+import { songDefinitions } from "@src/config/songs.js";
+import { CANVAS_HEIGHT, CANVAS_WIDTH, DEBUG_TOGGLE_KEY } from "@src/config.js";
 import { playHitSound } from "@src/core/audio/HitSound.js";
 import ChartParser from "@src/core/chart/ChartParser.js";
 import { createOptionalNotes } from "@src/core/chart/OptionalNotes.js";
@@ -194,7 +192,8 @@ export default class PlayState extends State {
 				props.songId !== rushValue.songIds[rushValue.index] ||
 				props.difficulty !== rushValue.difficulty
 			) {
-				this.error = "Boss rush selection is invalid. Return to title and try again.";
+				this.error =
+					"Boss rush selection is invalid. Return to title and try again.";
 				return;
 			}
 			this.bossRush = rushValue;
@@ -540,7 +539,11 @@ export default class PlayState extends State {
 		if (session.boss) {
 			renderBossStage(context, getSprite(ImageName.GoodKidStage));
 			if (throwElapsed >= 0 && throwElapsed < THROW_DURATION) {
-				renderBossThrow(context, getSprite(ImageName.GoodKidThrow), throwElapsed);
+				renderBossThrow(
+					context,
+					getSprite(ImageName.GoodKidThrow),
+					throwElapsed,
+				);
 			} else {
 				renderBossIdle(
 					context,

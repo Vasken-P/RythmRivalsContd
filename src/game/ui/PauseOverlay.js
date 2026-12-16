@@ -1,11 +1,6 @@
 import Input from "../../../lib/Input.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../../config.js";
-import {
-	drawButton,
-	drawCenteredText,
-	drawHint,
-	drawText,
-} from "./UiStyle.js";
+import { drawButton, drawCenteredText, drawHint, drawText } from "./UiStyle.js";
 
 const PANEL = { x: 152, y: 42, width: 336, height: 270 };
 const BUTTONS = [

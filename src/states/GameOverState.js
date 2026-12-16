@@ -1,15 +1,12 @@
 import Input from "../../lib/Input.js";
 import State from "../../lib/State.js";
+import { bossRushDefinitions, isBossRushRun } from "../config/bossRushes.js";
+import { songDefinitions } from "../config/songs.js";
 import {
 	isLeaderboardWorthy,
 	LEADERBOARD_NAME_MAX_LENGTH,
 	submitLeaderboardScore,
 } from "../core/saving/Storage.js";
-import {
-	bossRushDefinitions,
-	isBossRushRun,
-} from "../config/bossRushes.js";
-import { songDefinitions } from "../config/songs.js";
 import { ImageName, StateName } from "../enums.js";
 import {
 	renderScreenBackground,

@@ -2,12 +2,9 @@ import { Easing } from "../../lib/Easing.js";
 import Input from "../../lib/Input.js";
 import State from "../../lib/State.js";
 import Timer from "../../lib/Timer.js";
-import {
-	collectionOptions,
-	isCollectionId,
-} from "../config/collections.js";
-import { CANVAS_WIDTH } from "../config.js";
+import { collectionOptions, isCollectionId } from "../config/collections.js";
 import { songDefinitions } from "../config/songs.js";
+import { CANVAS_WIDTH } from "../config.js";
 import ChartParser from "../core/chart/ChartParser.js";
 import { ImageName, StateName } from "../enums.js";
 import {

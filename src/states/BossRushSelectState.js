@@ -5,8 +5,8 @@ import {
 	bossRushDefinitions,
 	createBossRushRun,
 } from "../config/bossRushes.js";
-import { CANVAS_WIDTH } from "../config.js";
 import { songDefinitions } from "../config/songs.js";
+import { CANVAS_WIDTH } from "../config.js";
 import { ImageName, StateName } from "../enums.js";
 import {
 	renderScreenBackground,
@@ -113,7 +113,10 @@ export default class BossRushSelectState extends State {
 			this.returnToPlayMenu();
 			return;
 		}
-		if (input.isKeyPressed(Input.KEYS.ARROW_UP) || input.isKeyPressed(Input.KEYS.W)) {
+		if (
+			input.isKeyPressed(Input.KEYS.ARROW_UP) ||
+			input.isKeyPressed(Input.KEYS.W)
+		) {
 			this.selected = (this.selected + SETS.length - 1) % SETS.length;
 		} else if (
 			input.isKeyPressed(Input.KEYS.ARROW_DOWN) ||
@@ -207,15 +210,17 @@ export default class BossRushSelectState extends State {
 		const difficultyX = Math.floor(centerX - difficultyWidth / 2);
 		drawDifficultyArrow(context, difficultyX - 18, 204, -1);
 		drawText(context, difficultyLabel, difficultyX, 220, 16, "#ffca62");
-		drawDifficultyArrow(
-			context,
-			difficultyX + difficultyWidth + 10,
-			204,
-			1,
-		);
+		drawDifficultyArrow(context, difficultyX + difficultyWidth + 10, 204, 1);
 		drawCenteredText(context, "SONGS IN THIS SET", centerX, 250, 8, "#9ce5d8");
 		this.selectedSongs.forEach((song, index) => {
-			drawCenteredText(context, song.toUpperCase(), centerX, 266 + index * 14, 8, "#fff4d6");
+			drawCenteredText(
+				context,
+				song.toUpperCase(),
+				centerX,
+				266 + index * 14,
+				8,
+				"#fff4d6",
+			);
 		});
 		drawHint(
 			context,

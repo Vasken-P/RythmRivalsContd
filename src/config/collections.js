@@ -1,5 +1,5 @@
-import { songDefinitions } from "./songs.js";
 import { CollectionName, SongName } from "../enums.js";
+import { songDefinitions } from "./songs.js";
 
 /** @typedef {"beginner-on-easy" | "gk1" | "gk2" | "gk4" | "world-famous"} CollectionId */
 /**
@@ -24,10 +24,7 @@ export const collectionDefinitions = Object.freeze({
 	[CollectionName.GK2]: Object.freeze({
 		id: CollectionName.GK2,
 		name: "GK2",
-		songIds: Object.freeze([
-			SongName.AloeLite,
-			SongName.Drifting,
-		]),
+		songIds: Object.freeze([SongName.AloeLite, SongName.Drifting]),
 	}),
 	[CollectionName.GK4]: Object.freeze({
 		id: CollectionName.GK4,

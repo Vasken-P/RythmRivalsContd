@@ -82,7 +82,14 @@ export function drawCollectionArrowButton(context, x, y, direction) {
  * @param {string} color Text color.
  * @returns {void}
  */
-export function drawCenteredText(context, text, centerX, baseline, size, color) {
+export function drawCenteredText(
+	context,
+	text,
+	centerX,
+	baseline,
+	size,
+	color,
+) {
 	const scale = Math.max(1, size / 8);
 	const width = text.length * 6 * scale;
 	drawText(

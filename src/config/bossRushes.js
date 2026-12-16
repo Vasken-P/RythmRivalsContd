@@ -35,7 +35,11 @@ export const bossRushDefinitions = Object.freeze({
 	[BossRushName.GKSet2]: Object.freeze({
 		id: BossRushName.GKSet2,
 		name: "GK Set 2",
-		songIds: Object.freeze([SongName.AloeLite, SongName.Drifting, SongName.Bubbly]),
+		songIds: Object.freeze([
+			SongName.AloeLite,
+			SongName.Drifting,
+			SongName.Bubbly,
+		]),
 	}),
 });
 
@@ -57,7 +61,9 @@ export function createBossRushRun(setId, difficulty, random = Math.random) {
 	for (let index = songIds.length - 1; index > 0; index--) {
 		const sample = random();
 		if (!Number.isFinite(sample) || sample < 0 || sample >= 1) {
-			throw new RangeError("Boss rush random source must return a value in [0, 1).");
+			throw new RangeError(
+				"Boss rush random source must return a value in [0, 1).",
+			);
 		}
 		const swapIndex = Math.floor(sample * (index + 1));
 		[songIds[index], songIds[swapIndex]] = [songIds[swapIndex], songIds[index]];
@@ -113,9 +119,7 @@ export function isBossRushRun(value) {
  * @returns {boolean} Whether Good Kid should appear in this run's current song.
  */
 export function isBossRushFinalSong(run) {
-	return (
-		isBossRushRun(run) && run.index === run.songIds.length - 1
-	);
+	return isBossRushRun(run) && run.index === run.songIds.length - 1;
 }
 
 /**
@@ -126,19 +130,24 @@ export function isBossRushFinalSong(run) {
  * @returns {BossRushRun} Updated run totals.
  */
 export function addBossRushResults(run, score, misses) {
-	if (!isBossRushRun(run)) throw new TypeError("Boss rush run data is invalid.");
+	if (!isBossRushRun(run))
+		throw new TypeError("Boss rush run data is invalid.");
 	if (
 		!Number.isSafeInteger(score) ||
 		score < 0 ||
 		!Number.isSafeInteger(misses) ||
 		misses < 0
 	) {
-		throw new RangeError("Boss rush results must be non-negative safe integers.");
+		throw new RangeError(
+			"Boss rush results must be non-negative safe integers.",
+		);
 	}
 	const totalScore = run.score + score;
 	const totalMisses = run.misses + misses;
 	if (!Number.isSafeInteger(totalScore) || !Number.isSafeInteger(totalMisses)) {
-		throw new RangeError("Boss rush totals exceed the supported integer range.");
+		throw new RangeError(
+			"Boss rush totals exceed the supported integer range.",
+		);
 	}
 	return { ...run, score: totalScore, misses: totalMisses };
 }

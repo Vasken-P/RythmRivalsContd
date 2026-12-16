@@ -2,16 +2,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-	BOSS_RUSH_DIFFICULTIES,
 	addBossRushResults,
+	BOSS_RUSH_DIFFICULTIES,
 	bossRushDefinitions,
 	createBossRushRun,
 	isBossRushFinalSong,
 	isBossRushRun,
 } from "../src/config/bossRushes.js";
 import { BossRushName, SongName, StateName } from "../src/enums.js";
-import GameOverState from "../src/states/GameOverState.js";
 import PlaySession from "../src/game/play/PlaySession.js";
+import GameOverState from "../src/states/GameOverState.js";
 
 test("boss rush catalogs bind each set to its configured songs", () => {
 	assert.deepEqual(bossRushDefinitions[BossRushName.GKSet1].songIds, [
@@ -54,7 +54,10 @@ test("rush runs shuffle exactly their set songs and validate progress", () => {
 		true,
 	);
 	assert.equal(
-		isBossRushRun({ ...run, songIds: [SongName.TMYK, SongName.TMYK, SongName.Cicada] }),
+		isBossRushRun({
+			...run,
+			songIds: [SongName.TMYK, SongName.TMYK, SongName.Cicada],
+		}),
 		false,
 	);
 });
@@ -110,11 +113,12 @@ test("successful rush results require Enter and carry totals into the next song"
 test("regular play sessions can run without creating a boss battle", () => {
 	const context = { currentTime: 0, state: "running" };
 	const output = { context };
-	const session = new PlaySession(
-		new EventTarget(),
-		output,
-		{ notes: [], audioBuffer: { duration: 10 }, boss: false, countdown: 1 },
-	);
+	const session = new PlaySession(new EventTarget(), output, {
+		notes: [],
+		audioBuffer: { duration: 10 },
+		boss: false,
+		countdown: 1,
+	});
 
 	assert.equal(session.boss, null);
 	session.dispose();

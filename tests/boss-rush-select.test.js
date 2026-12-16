@@ -6,7 +6,7 @@ import {
 	BOSS_RUSH_DIFFICULTIES,
 	bossRushDefinitions,
 } from "../src/config/bossRushes.js";
-import { StateName, SongName } from "../src/enums.js";
+import { SongName, StateName } from "../src/enums.js";
 import BossRushSelectState from "../src/states/BossRushSelectState.js";
 
 /** Create a boss-rush selector with controllable keyboard and mouse input. */
@@ -63,10 +63,7 @@ test("set and difficulty selection starts the chosen rush", () => {
 	assert.deepEqual(state.selectedSongs, ["Aloe Lite", "Drifting", "Bubbly"]);
 	press(Input.KEYS.ARROW_RIGHT);
 	press(Input.KEYS.ARROW_RIGHT);
-	assert.equal(
-		BOSS_RUSH_DIFFICULTIES[state.selectedDifficulty],
-		"HardSingle",
-	);
+	assert.equal(BOSS_RUSH_DIFFICULTIES[state.selectedDifficulty], "HardSingle");
 	press(Input.KEYS.ENTER);
 
 	assert.equal(changes.length, 1);
