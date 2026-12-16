@@ -26,6 +26,14 @@ export const BossRushName = {
 	GKSet2: "gk-set-2",
 };
 
+export const CollectionName = {
+	BeginnerOnEasy: "beginner-on-easy",
+	GK1: "gk1",
+	GK2: "gk2",
+	GK4: "gk4",
+	WorldFamous: "world-famous",
+};
+
 export const FontName = {};
 
 export const ImageName = {
