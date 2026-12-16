@@ -2,6 +2,12 @@ import { Easing } from "@lib/Easing.js";
 import Input from "@lib/Input.js";
 import State from "@lib/State.js";
 import Timer from "@lib/Timer.js";
+import {
+	addBossRushResults,
+	isBossRushFinalSong,
+	isBossRushRun,
+} from "@src/config/bossRushes.js";
+import { isCollectionId } from "@src/config/collections.js";
 import { songDefinitions } from "@src/config/songs.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH, DEBUG_TOGGLE_KEY } from "@src/config.js";
 import { playHitSound } from "@src/core/audio/HitSound.js";
@@ -50,6 +56,8 @@ const PROGRESS_BAR_HEIGHT = 5;
  * @typedef {object} SongSelection
  * @property {string} songId ID from the song catalog.
  * @property {string} [difficulty] Selected chart difficulty section.
+ * @property {import("@src/config/bossRushes.js").BossRushRun} [bossRush] Active boss-rush run.
+ * @property {import("@src/config/collections.js").CollectionId | null} [collectionId] Selected song collection.
  */
 
 /**
@@ -127,6 +135,15 @@ export default class PlayState extends State {
 	/** @type {string | null} */
 	songId = null;
 
+	/** @type {import("@src/config/collections.js").CollectionId | null} */
+	collectionId = null;
+
+	/** @type {import("@src/config/bossRushes.js").BossRushRun | null} */
+	bossRush = null;
+
+	/** @type {boolean} */
+	bossEnabled = false;
+
 	/** @type {Set<string>} */
 	spriteErrorsReported = new Set();
 
@@ -151,10 +168,37 @@ export default class PlayState extends State {
 		this.difficulty = null;
 		this.chartDifficulty = null;
 		this.songId = isSongSelection(props) ? props.songId : null;
+		this.collectionId =
+			typeof props === "object" &&
+			props !== null &&
+			"collectionId" in props &&
+			isCollectionId(props.collectionId)
+				? props.collectionId
+				: null;
+		this.bossRush = null;
+		this.bossEnabled = false;
 		this.pauseOverlay.reset();
 		this.laneCount = DEFAULT_LANES.length;
 		this.bossIdleTime = 0;
 		this.spriteErrorsReported.clear();
+		const rushValue =
+			typeof props === "object" && props !== null && "bossRush" in props
+				? props.bossRush
+				: undefined;
+		if (rushValue !== undefined) {
+			if (
+				!isBossRushRun(rushValue) ||
+				!isSongSelection(props) ||
+				props.songId !== rushValue.songIds[rushValue.index] ||
+				props.difficulty !== rushValue.difficulty
+			) {
+				this.error =
+					"Boss rush selection is invalid. Return to title and try again.";
+				return;
+			}
+			this.bossRush = rushValue;
+			this.bossEnabled = isBossRushFinalSong(rushValue);
+		}
 		this.output = this.game.sounds.getOutput();
 
 		if (!this.output) {
@@ -199,6 +243,9 @@ export default class PlayState extends State {
 		this.difficulty = null;
 		this.chartDifficulty = null;
 		this.songId = null;
+		this.collectionId = null;
+		this.bossRush = null;
+		this.bossEnabled = false;
 		this.laneCount = DEFAULT_LANES.length;
 		this.game.animationsPaused = false;
 		super.exit();
@@ -274,7 +321,7 @@ export default class PlayState extends State {
 			output,
 			{
 				...options,
-				boss: true,
+				boss: this.bossEnabled,
 				countdown: 3,
 				onHit: (judgement) => playHitSound(output, judgement),
 			},
@@ -334,7 +381,12 @@ export default class PlayState extends State {
 				transitions.change(
 					StateName.SongSelect,
 					"back",
-					this.songId ? { songId: this.songId } : undefined,
+					this.songId
+						? {
+								songId: this.songId,
+								collectionId: this.collectionId,
+							}
+						: undefined,
 				);
 			} else if (action === "volume-up" || action === "volume-down") {
 				const direction = action === "volume-up" ? 1 : -1;
@@ -350,13 +402,23 @@ export default class PlayState extends State {
 		this.session.update(_dt);
 		const failed = this.session.engine.health <= 0;
 		if (this.session.done && (!failed || this.displayHealth <= 0)) {
+			const nextRush = this.bossRush
+				? addBossRushResults(
+						this.bossRush,
+						this.session.engine.score,
+						this.session.engine.misses,
+					)
+				: null;
+			const score = nextRush?.score ?? this.session.engine.score;
+			const misses = nextRush?.misses ?? this.session.engine.misses;
 			transitions.change(StateName.GameOver, "forward", {
-				score: this.session.engine.score,
-				misses: this.session.engine.misses,
+				score,
+				misses,
 				bossScore: this.session.boss?.score,
 				failed,
 				songId: this.songId,
 				difficulty: this.chartDifficulty,
+				...(nextRush ? { bossRush: nextRush } : {}),
 			});
 		}
 	}
@@ -399,7 +461,7 @@ export default class PlayState extends State {
 		context.fillStyle = "rgba(14, 42, 56, 0.98)";
 		context.fillRect(0, 0, CANVAS_WIDTH, HUD_HEIGHT);
 
-		const scoreText = `SCORE: ${session.engine.score}`;
+		const scoreText = `SCORE: ${(this.bossRush?.score ?? 0) + session.engine.score}`;
 		const missesText = `MISSES: ${session.engine.misses}`;
 		const comboText = `COMBO: ${session.engine.combo}`;
 		const difficultyText = `DIFFICULTY: ${this.difficulty?.toUpperCase() ?? "DEMO"}`;
@@ -425,14 +487,16 @@ export default class PlayState extends State {
 			8,
 			"#fff4d6",
 		);
-		drawText(
-			context,
-			`GOOD KID: ${session.boss?.score ?? 0}`,
-			450,
-			12,
-			8,
-			"#fff4d6",
-		);
+		if (session.boss) {
+			drawText(
+				context,
+				`GOOD KID: ${session.boss.score}`,
+				450,
+				12,
+				8,
+				"#fff4d6",
+			);
+		}
 
 		var progress =
 			session.clock.currentTime / session.clock.buffer.duration > 0
@@ -470,17 +534,23 @@ export default class PlayState extends State {
 			return sprite;
 		};
 
-		renderBossStage(context, getSprite(ImageName.GoodKidStage));
 		const bossTime = session.conductor.songPosition;
 		const throwElapsed = bossTime - (session.boss?.throwStart ?? -Infinity);
-		if (throwElapsed >= 0 && throwElapsed < THROW_DURATION) {
-			renderBossThrow(context, getSprite(ImageName.GoodKidThrow), throwElapsed);
-		} else {
-			renderBossIdle(
-				context,
-				getSprite(ImageName.GoodKidIdle),
-				this.bossIdleTime,
-			);
+		if (session.boss) {
+			renderBossStage(context, getSprite(ImageName.GoodKidStage));
+			if (throwElapsed >= 0 && throwElapsed < THROW_DURATION) {
+				renderBossThrow(
+					context,
+					getSprite(ImageName.GoodKidThrow),
+					throwElapsed,
+				);
+			} else {
+				renderBossIdle(
+					context,
+					getSprite(ImageName.GoodKidIdle),
+					this.bossIdleTime,
+				);
+			}
 		}
 
 		for (let lane = 0; lane < this.laneCount; lane++) {

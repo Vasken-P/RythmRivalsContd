@@ -10,6 +10,98 @@ export function drawText(context, text, x, y, size, color) {
 	drawPixelText(context, text, x, y, scale);
 }
 
+/**
+ * Draw a narrow chevron beside a difficulty label.
+ * @param {CanvasRenderingContext2D} context Canvas context.
+ * @param {number} x Left edge.
+ * @param {number} y Top edge.
+ * @param {-1 | 1} direction Chevron direction.
+ * @returns {void}
+ */
+export function drawDifficultyArrow(context, x, y, direction) {
+	context.save();
+	context.strokeStyle = "#ffca62";
+	context.lineWidth = 3;
+	context.lineCap = "square";
+	context.beginPath();
+	if (direction < 0) {
+		context.moveTo(x + 8, y);
+		context.lineTo(x, y + 9);
+		context.lineTo(x + 8, y + 18);
+	} else {
+		context.moveTo(x, y);
+		context.lineTo(x + 8, y + 9);
+		context.lineTo(x, y + 18);
+	}
+	context.stroke();
+	context.restore();
+}
+
+/**
+ * Draw a raised violet button with a directional chevron.
+ * @param {CanvasRenderingContext2D} context Canvas context.
+ * @param {number} x Left edge.
+ * @param {number} y Top edge.
+ * @param {-1 | 1} direction Chevron direction.
+ * @returns {void}
+ */
+export function drawCollectionArrowButton(context, x, y, direction) {
+	const size = 24;
+	context.save();
+	context.fillStyle = "#101e35";
+	context.fillRect(x + 3, y + 3, size, size);
+	context.fillStyle = "#8061a3";
+	context.fillRect(x, y, size, size);
+	context.fillStyle = "#dfc5ff";
+	context.fillRect(x, y, size, 2);
+	context.fillRect(x, y, 2, size);
+	context.fillStyle = "#5a4670";
+	context.fillRect(x, y + size - 2, size, 2);
+	context.fillRect(x + size - 2, y, 2, size);
+
+	context.fillStyle = "#f3e5ff";
+	if (direction < 0) {
+		context.fillRect(x + 12, y + 6, 4, 4);
+		context.fillRect(x + 8, y + 10, 8, 4);
+		context.fillRect(x + 12, y + 14, 4, 4);
+	} else {
+		context.fillRect(x + 8, y + 6, 4, 4);
+		context.fillRect(x + 8, y + 10, 8, 4);
+		context.fillRect(x + 8, y + 14, 4, 4);
+	}
+	context.restore();
+}
+
+/**
+ * Draw centered pixel text.
+ * @param {CanvasRenderingContext2D} context Canvas context.
+ * @param {string} text Text to draw.
+ * @param {number} centerX Horizontal center.
+ * @param {number} baseline Text baseline.
+ * @param {number} size Text size.
+ * @param {string} color Text color.
+ * @returns {void}
+ */
+export function drawCenteredText(
+	context,
+	text,
+	centerX,
+	baseline,
+	size,
+	color,
+) {
+	const scale = Math.max(1, size / 8);
+	const width = text.length * 6 * scale;
+	drawText(
+		context,
+		text,
+		Math.floor(centerX - width / 2),
+		baseline,
+		size,
+		color,
+	);
+}
+
 /** Draw a vertical health bar whose green fill drains from top to bottom. @param {CanvasRenderingContext2D} context Canvas context. @param {number} health Health from 0 to 100. @param {number} x Left edge. @param {number} y Top edge. @param {number} width Bar width. @param {number} height Bar height. @returns {void} */
 export function drawHealthBar(context, health, x, y, width, height) {
 	const radius = 4;

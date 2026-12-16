@@ -33,17 +33,20 @@ entered without song data, it uses the built-in synthesized timing demo.
 The highway shows only the lanes needed by the selected chart, up to eight
 supported lanes.
 
-Good Kid competes during singleplayer, earning 250 points per required chart
-note when it reaches the line. Beat that score without running out of health to
-win. Good Kid periodically throws a yellow note into the chart, replacing a
-regular tap note. Hit it with its usual lane key at the target line to start a
-bounce chain. Then press `Space` as each percussion note reaches its target
-outside the highway. After each counter it flips across to the other side,
-then falls a little faster each time until five successful counters end the volley. Missing
-the yellow note or a bounce costs 50 health, resets combo and ends the volley. Good Kid
+Standard singleplayer runs have no Good Kid opponent. Boss Rush offers GK Set 1
+(Tell Me You Know, Witches and Cicada) and GK Set 2 (Aloe Lite, Drifting and
+Bubbly). Choose Easy, Medium or Hard, then play the set's songs in a shuffled
+order. Score and misses carry across songs; press Enter after each song to
+continue. Good Kid appears only in the final song of the rush. It periodically
+throws a yellow note into the chart, replacing a regular tap note. Hit it with
+its usual lane key at the target line to start a bounce chain. Then press
+`Space` as each percussion note reaches its target outside the highway. After
+each counter it flips across to the other side, then falls a little faster
+each time until five successful counters end the volley. Missing the yellow
+note or a bounce costs 50 health, resets combo and ends the volley. Good Kid
 then waits eight seconds before the next throw. The attack and cooldown freeze
-when paused; empty Space presses are harmless. If Space is also bound to a lane,
-it judges both that lane and the boss note.
+when paused; empty Space presses are harmless. If Space is also bound to a
+lane, it judges both that lane and the boss note.
 
 Each lane uses its own colored music-note sprite for both notes and targets;
 the target lights up while its lane key is held. Muted bonus-note sprites
@@ -168,7 +171,7 @@ Using Matter.js? Uncomment its `<script>` tag in `index.html` and the build will
 - **Held notes:** Hold the matching key through the tail. Releasing breaks the remaining sustain, which cannot be recovered; missed sustain pieces do not affect score or health.
 - **Octave-up notes:** Optional notes flash a different color. Hold `Shift` while pressing the matching key to earn bonus points. Missing an octave-up note causes health loss.
 - **Star gauge:** Accumulate a star meter during gameplay. When full, activate it for brief immunity to damage from missed notes.
-- **Boss mode:** Compete against Good Kid's score. Hit the yellow chart note with its lane key, then counter five alternating percussion notes with Space; a miss costs 50 health.
+- **Boss Rush:** Play GK Set 1 or GK Set 2 at Easy, Medium or Hard in shuffled order. Score carries across songs, and Good Kid appears only in the set's final song.
 - **Co-op multiplayer:** Two players work together to play the same song. Controls and connection details are still to be decided.
 
 **Controls:** For solo play, use `A S D F` for standard notes, `G` for percussion, and `A S D F G H J` for hard difficulty. Multiplayer controls are still to be decided.

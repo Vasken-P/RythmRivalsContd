@@ -1,8 +1,9 @@
 // @ts-nocheck -- Node's built-in test modules are not included in the browser project's types.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { collectionDefinitions } from "../src/config/collections.js";
 import { songDefinitions } from "../src/config/songs.js";
-import { SongName, StateName } from "../src/enums.js";
+import { CollectionName, SongName, StateName } from "../src/enums.js";
 import SongSelectScreen from "../src/game/ui/SongSelectScreen.js";
 import SongSelectState from "../src/states/SongSelectState.js";
 
@@ -28,6 +29,8 @@ const expertOnlyChart = `${chartSongMetadata}\n[ExpertSingle]\n{\n  0 = N 0 0\n}
 function createSongSelectState() {
 	const keys = new Set();
 	const changes = [];
+	let mouse = { x: 0, y: 0 };
+	let clicked = false;
 	const canvas = { setAttribute() {} };
 	const state = new SongSelectState({
 		canvas: { element: canvas },
@@ -38,6 +41,12 @@ function createSongSelectState() {
 				keys.delete(normalized);
 				return true;
 			},
+			isMouseButtonPressed() {
+				const wasClicked = clicked;
+				clicked = false;
+				return wasClicked;
+			},
+			getMousePosition: () => mouse,
 		},
 		images: { get: () => undefined },
 		transitions: {
@@ -51,6 +60,11 @@ function createSongSelectState() {
 		changes,
 		press(key) {
 			keys.add(key.toUpperCase());
+			state.update(0.016);
+		},
+		click(x, y) {
+			mouse = { x, y };
+			clicked = true;
 			state.update(0.016);
 		},
 	};
@@ -99,6 +113,27 @@ test("difficulty arrows are narrow, taller-than-wide chevrons", () => {
 			Math.max(...ys) - Math.min(...ys) > Math.max(...xs) - Math.min(...xs),
 		);
 	}
+});
+
+test("collection catalog includes the requested song memberships", () => {
+	assert.deepEqual(
+		collectionDefinitions[CollectionName.BeginnerOnEasy].songIds,
+		[SongName.Witches, SongName.TMYK],
+	);
+	assert.deepEqual(collectionDefinitions[CollectionName.GK1].songIds, [
+		SongName.TMYK,
+		SongName.Witches,
+	]);
+	assert.deepEqual(collectionDefinitions[CollectionName.GK2].songIds, [
+		SongName.AloeLite,
+		SongName.Drifting,
+	]);
+	assert.deepEqual(collectionDefinitions[CollectionName.GK4].songIds, [
+		SongName.Bubbly,
+	]);
+	assert.deepEqual(collectionDefinitions[CollectionName.WorldFamous].songIds, [
+		SongName.TTFTF,
+	]);
 });
 
 test("album art is centered without cropping or an opaque overlay", () => {
@@ -215,7 +250,11 @@ test("song selector reads chart difficulties and launches the chosen one", async
 			[
 				StateName.Play,
 				"gameplay",
-				{ songId: SongName.AloeLite, difficulty: previousDifficulty },
+				{
+					songId: SongName.AloeLite,
+					difficulty: previousDifficulty,
+					collectionId: null,
+				},
 			],
 		]);
 	} finally {
@@ -296,16 +335,63 @@ test("changing songs resets difficulty to the new song default and Escape return
 		assert.ok(enteringNextItem);
 		assert.ok(enteringNextItem.opacity < 1);
 		state.update(0.125);
-		assert.ok(enteringNextItem.y < 360);
-		assert.ok(enteringNextItem.y > 308);
+		assert.ok(enteringNextItem.y < 340);
+		assert.ok(enteringNextItem.y > 310);
 		state.update(0.125);
-		assert.equal(departingSelectedItem.y, 244);
-		assert.equal(enteringNextItem.y, 308);
+		assert.equal(departingSelectedItem.y, 250);
+		assert.equal(enteringNextItem.y, 310);
 		await new Promise(setImmediate);
 
 		press("Escape");
 		assert.deepEqual(changes, [
 			[StateName.TitleScreen, "back", { menuPage: "play" }],
+		]);
+	} finally {
+		globalThis.fetch = originalFetch;
+	}
+});
+
+test("collection arrow controls filter songs and preserve the selected song", async () => {
+	const originalFetch = globalThis.fetch;
+	globalThis.fetch = async () => ({
+		ok: true,
+		text: async () => chartWithAllDifficulties,
+	});
+
+	try {
+		const { state, changes, click, press } = createSongSelectState();
+		state.enter({ songId: SongName.Witches });
+		await new Promise(setImmediate);
+		assert.equal(state.currentCollection.name, "ALL");
+		assert.equal(state.songs.length, Object.keys(songDefinitions).length);
+
+		click(360, 202);
+		assert.equal(state.currentCollection.name, "Beginner on Easy");
+		assert.deepEqual(
+			state.songs.map(({ id }) => id),
+			[SongName.Witches, SongName.TMYK],
+		);
+		assert.equal(state.currentChoice.id, SongName.Witches);
+		await new Promise(setImmediate);
+
+		click(360, 202);
+		assert.equal(state.currentCollection.name, "GK1");
+		assert.deepEqual(
+			state.songs.map(({ id }) => id),
+			[SongName.TMYK, SongName.Witches],
+		);
+		assert.equal(state.currentChoice.id, SongName.Witches);
+		await new Promise(setImmediate);
+
+		press("Enter");
+		assert.deepEqual(changes[0], [
+			StateName.Play,
+			"gameplay",
+			{
+				songId: SongName.Witches,
+				difficulty: "EasySingle",
+				collectionId: CollectionName.GK1,
+			},
 		]);
 	} finally {
 		globalThis.fetch = originalFetch;

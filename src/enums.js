@@ -4,6 +4,7 @@ export const StateName = {
 	TitleScreen: "title-screen",
 	Instructions: "instructions",
 	SongSelect: "song-select",
+	BossRushSelect: "boss-rush-select",
 	Leaderboard: "leaderboard",
 	Play: "play",
 	GameOver: "game-over",
@@ -18,6 +19,21 @@ export const SongName = {
 	Witches: "witches",
 	TMYK: "tmyk",
 	TTFTF: "ttf&f",
+};
+
+/** @type {{ GKSet1: "gk-set-1", GKSet2: "gk-set-2" }} */
+export const BossRushName = {
+	GKSet1: "gk-set-1",
+	GKSet2: "gk-set-2",
+};
+
+/** @type {{ BeginnerOnEasy: "beginner-on-easy", GK1: "gk1", GK2: "gk2", GK4: "gk4", WorldFamous: "world-famous" }} */
+export const CollectionName = {
+	BeginnerOnEasy: "beginner-on-easy",
+	GK1: "gk1",
+	GK2: "gk2",
+	GK4: "gk4",
+	WorldFamous: "world-famous",
 };
 
 export const FontName = {};
