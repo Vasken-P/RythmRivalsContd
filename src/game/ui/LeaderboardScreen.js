@@ -1,5 +1,10 @@
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../../config.js";
-import { drawHint, drawMenuPanel, drawText } from "./UiStyle.js";
+import {
+	drawCenteredText,
+	drawHint,
+	drawMenuPanel,
+	drawText,
+} from "./UiStyle.js";
 
 const SONG_SPACING = 176;
 const DIFFICULTY_SPACING = 132;
@@ -9,27 +14,6 @@ const MEDALS = ["#d9a83b", "#9aaeb5", "#b87950"];
 const MEDAL_TEXT = ["#ffe08a", "#e1edf0", "#e5a377"];
 
 /** @typedef {{ name: string, score: number, misses: number }} LeaderboardEntry */
-
-/**
- * @param {CanvasRenderingContext2D} context Canvas context.
- * @param {string} text Text to center.
- * @param {number} centerX Horizontal center.
- * @param {number} baseline Text baseline.
- * @param {number} size Text size.
- * @param {string} color Text color.
- * @returns {void}
- */
-function drawCenteredText(context, text, centerX, baseline, size, color) {
-	const width = text.length * 6 * Math.max(1, size / 8);
-	drawText(
-		context,
-		text,
-		Math.floor(centerX - width / 2),
-		baseline,
-		size,
-		color,
-	);
-}
 
 /**
  * @param {CanvasRenderingContext2D} context Canvas context.
