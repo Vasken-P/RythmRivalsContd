@@ -73,15 +73,43 @@ export default class InstructionsState extends State {
 			8,
 			"#fff4d6",
 		);
-		drawText(context, "AT THE HIT LINE.", 40, 165, 16, "#fff4d6");
-		drawText(context, "P OR ESC PAUSES.", 40, 195, 16, "#fff4d6");
-		drawText(context, "HOLD NOTES WITH TAILS.", 40, 218, 8, "#fff4d6");
-		drawText(context, "GRAY NOTES ARE OPTIONAL.", 40, 250, 8, "#fff4d6");
+		drawText(
+			context,
+			"HIT NOTES AT THE LINE. P / ESC PAUSES.",
+			40,
+			165,
+			8,
+			"#fff4d6",
+		);
+		drawText(
+			context,
+			"HOLD TAILS. GRAY NOTES ARE OPTIONAL.",
+			40,
+			183,
+			8,
+			"#fff4d6",
+		);
 		drawText(
 			context,
 			"SHIFT + FLASHING NOTE FOR BONUS.",
 			40,
-			234,
+			201,
+			8,
+			"#fff4d6",
+		);
+		drawText(
+			context,
+			"YELLOW NOTE, THEN SPACE TO BOUNCE.",
+			40,
+			219,
+			8,
+			"#fff4d6",
+		);
+		drawText(
+			context,
+			"5 BOUNCES! MISS: -50 HP. BEAT HIS SCORE.",
+			40,
+			237,
 			8,
 			"#fff4d6",
 		);

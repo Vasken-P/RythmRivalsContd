@@ -16,6 +16,48 @@ export const fontDefinitions = [];
  * @type {readonly ImageDefinition[]}
  */
 export const imageDefinitions = [
+	{
+		name: ImageName.GoodKidIdle,
+		path: "./assets/Images/GoodKid_idle_sheet.png",
+		width: 384,
+		height: 96,
+	},
+	{
+		name: ImageName.GoodKidStage,
+		path: "./assets/Images/GoodKid_stage.png",
+		width: 112,
+		height: 24,
+	},
+	{
+		name: ImageName.GoodKidThrow,
+		path: "./assets/Images/Boss%20Animation/Good%20kid/GoodKid_throw_withnote_sheet.png",
+		width: 864,
+		height: 96,
+	},
+	{
+		name: ImageName.BossNote,
+		path: "./assets/Images/Boss%20Animation/Good%20kid/SpecialNote_sheet.png",
+		width: 256,
+		height: 32,
+	},
+	{
+		name: ImageName.BossNoteThrown,
+		path: "./assets/Images/Boss%20Animation/Good%20kid/SpecialNote_thrown_sheet.png",
+		width: 84,
+		height: 14,
+	},
+	{
+		name: ImageName.PercussionNote,
+		path: "./assets/Images/Boss%20Animation/Good%20kid/PercussionNote_sheet.png",
+		width: 128,
+		height: 32,
+	},
+	{
+		name: ImageName.PercussionFlip,
+		path: "./assets/Images/Boss%20Animation/Good%20kid/PercussionFlip_sheet.png",
+		width: 384,
+		height: 32,
+	},
 	...[
 		{ name: ImageName.LaneMaroon, color: "Maroon" },
 		{ name: ImageName.LaneBrown, color: "Brown" },

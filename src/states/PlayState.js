@@ -9,6 +9,18 @@ import ChartParser from "@src/core/chart/ChartParser.js";
 import { createOptionalNotes } from "@src/core/chart/OptionalNotes.js";
 import { DEFAULT_LANES, laneLabel } from "@src/core/input/LaneInput.js";
 import { ImageName, StateName } from "@src/enums.js";
+import { THROW_DURATION } from "@src/game/play/BossBattle.js";
+import {
+	percussionPosition,
+	renderBossCombo,
+	renderBossIdle,
+	renderBossImpact,
+	renderBossNote,
+	renderBossStage,
+	renderBossThrow,
+	renderPercussionFlip,
+	renderPercussionNote,
+} from "@src/game/play/BossSprite.js";
 import {
 	NOTE_LANES,
 	renderNoteHead,
@@ -118,6 +130,9 @@ export default class PlayState extends State {
 	/** @type {Set<string>} */
 	spriteErrorsReported = new Set();
 
+	/** @type {number} */
+	bossIdleTime = 0;
+
 	/** @type {Timer} */
 	playTimer = new Timer();
 
@@ -138,6 +153,7 @@ export default class PlayState extends State {
 		this.songId = isSongSelection(props) ? props.songId : null;
 		this.pauseOverlay.reset();
 		this.laneCount = DEFAULT_LANES.length;
+		this.bossIdleTime = 0;
 		this.spriteErrorsReported.clear();
 		this.output = this.game.sounds.getOutput();
 
@@ -258,6 +274,7 @@ export default class PlayState extends State {
 			output,
 			{
 				...options,
+				boss: true,
 				countdown: 3,
 				onHit: (judgement) => playHitSound(output, judgement),
 			},
@@ -329,12 +346,14 @@ export default class PlayState extends State {
 			return;
 		}
 		input.isMouseButtonPressed(Input.MOUSE.LEFT);
+		this.bossIdleTime += _dt;
 		this.session.update(_dt);
 		const failed = this.session.engine.health <= 0;
 		if (this.session.done && (!failed || this.displayHealth <= 0)) {
 			transitions.change(StateName.GameOver, "forward", {
 				score: this.session.engine.score,
 				misses: this.session.engine.misses,
+				bossScore: this.session.boss?.score,
 				failed,
 				songId: this.songId,
 				difficulty: this.chartDifficulty,
@@ -405,6 +424,14 @@ export default class PlayState extends State {
 			8,
 			"#fff4d6",
 		);
+		drawText(
+			context,
+			`GOOD KID: ${session.boss?.score ?? 0}`,
+			450,
+			12,
+			8,
+			"#fff4d6",
+		);
 
 		var progress =
 			session.clock.currentTime / session.clock.buffer.duration > 0
@@ -441,6 +468,19 @@ export default class PlayState extends State {
 			}
 			return sprite;
 		};
+
+		renderBossStage(context, getSprite(ImageName.GoodKidStage));
+		const bossTime = session.conductor.songPosition;
+		const throwElapsed = bossTime - (session.boss?.throwStart ?? -Infinity);
+		if (throwElapsed >= 0 && throwElapsed < THROW_DURATION) {
+			renderBossThrow(context, getSprite(ImageName.GoodKidThrow), throwElapsed);
+		} else {
+			renderBossIdle(
+				context,
+				getSprite(ImageName.GoodKidIdle),
+				this.bossIdleTime,
+			);
+		}
 
 		for (let lane = 0; lane < this.laneCount; lane++) {
 			const x = laneLeft + lane * LANE_WIDTH;
@@ -516,15 +556,34 @@ export default class PlayState extends State {
 				}
 			}
 			if (note.status !== "pending" || y > TARGET_Y + 25) continue;
-			renderNoteHead(
-				context,
-				note.optional ? optionalImages[note.lane] : noteImages[note.lane],
-				laneLeft + note.lane * LANE_WIDTH + LANE_WIDTH / 2,
-				Math.round(y),
-				note.optional ? "#999999" : (NOTE_LANES[note.lane]?.color ?? "#ffffff"),
-				note.octave,
-				session.conductor.songPosition,
-			);
+			const x = laneLeft + note.lane * LANE_WIDTH + LANE_WIDTH / 2;
+			if (note === session.boss?.specialNote) {
+				context.save();
+				context.strokeStyle =
+					Math.floor(bossTime / 120) % 2 ? "#ffffff" : "#ffd23f";
+				context.lineWidth = 2;
+				context.strokeRect(x - 19, Math.round(y) - 19, 38, 38);
+				renderBossNote(
+					context,
+					getSprite(ImageName.BossNote),
+					x,
+					Math.round(y),
+					bossTime,
+				);
+				context.restore();
+			} else {
+				renderNoteHead(
+					context,
+					note.optional ? optionalImages[note.lane] : noteImages[note.lane],
+					x,
+					Math.round(y),
+					note.optional
+						? "#999999"
+						: (NOTE_LANES[note.lane]?.color ?? "#ffffff"),
+					note.octave,
+					session.conductor.songPosition,
+				);
+			}
 		}
 		for (let lane = 0; lane < this.laneCount; lane++) {
 			const hit = session.recentHits[lane];
@@ -544,6 +603,85 @@ export default class PlayState extends State {
 			context.restore();
 		}
 		context.restore();
+
+		const specialNote = session.boss?.specialNote;
+		if (specialNote && throwElapsed >= 0 && throwElapsed < THROW_DURATION) {
+			const progress = throwElapsed / THROW_DURATION;
+			const targetX = laneLeft + specialNote.lane * LANE_WIDTH + LANE_WIDTH / 2;
+			renderBossNote(
+				context,
+				getSprite(ImageName.BossNoteThrown),
+				(CANVAS_WIDTH - 56) * (1 - progress) + targetX * progress,
+				245 * (1 - progress) + 45 * progress,
+				bossTime,
+				true,
+			);
+		}
+		const attack = session.boss?.attack;
+		if (attack) {
+			const leftX = laneLeft - 24;
+			const rightX = laneLeft + LANE_WIDTH * this.laneCount + 24;
+			const x = attack.side === "left" ? leftX : rightX;
+			context.save();
+			context.strokeStyle = "#fff4a8";
+			context.lineWidth = 2;
+			context.strokeRect(x - 18, TARGET_Y - 18, 36, 36);
+			drawText(context, "SPACE", x - 15, 307, 6, "#fff4d6");
+			if (bossTime >= attack.start) {
+				const position = percussionPosition(
+					attack,
+					bossTime,
+					leftX,
+					rightX,
+					45,
+					TARGET_Y,
+				);
+				if (position.jumping) {
+					renderPercussionFlip(
+						context,
+						getSprite(ImageName.PercussionFlip),
+						position.x,
+						position.y,
+						position.frame,
+					);
+				} else if (position.y <= TARGET_Y + 25) {
+					renderPercussionNote(
+						context,
+						getSprite(ImageName.PercussionNote),
+						position.x,
+						position.y,
+						bossTime,
+					);
+				}
+			}
+			context.restore();
+		}
+		const impact = session.boss?.impact;
+		if (impact) {
+			const age = bossTime - impact.time;
+			const x =
+				impact.side === "chart"
+					? laneLeft + impact.lane * LANE_WIDTH + LANE_WIDTH / 2
+					: impact.side === "left"
+						? laneLeft - 24
+						: laneLeft + LANE_WIDTH * this.laneCount + 24;
+			renderBossImpact(context, x, TARGET_Y, age, impact.count);
+			if (impact.side !== "chart") {
+				renderBossCombo(
+					context,
+					impact.side,
+					laneLeft,
+					laneLeft + LANE_WIDTH * this.laneCount,
+					TARGET_Y,
+					impact.count,
+					age,
+				);
+			} else if (age >= 0 && age < 700) {
+				context.fillStyle = "rgba(14, 42, 56, 0.9)";
+				context.fillRect(220, 48, 200, 20);
+				drawText(context, "BOUNCE CHAIN! SPACE!", 232, 62, 8, "#fff4a8");
+			}
+		}
 
 		if (session.paused) {
 			this.pauseOverlay.render(context, this.game.sounds.masterVolume);

@@ -1,5 +1,7 @@
 import { Note } from "../chart/Note.js";
 
+export const NOTE_MISS_DAMAGE = 5;
+
 const HEALTH_PENALTY = 5;
 
 /** @typedef {{ note: Note, time: number, resolved: boolean }} SustainPiece */
@@ -238,6 +240,7 @@ export default class RhythmEngine {
 		if (note.optional) return;
 		this.combo = 0;
 		this.misses++;
+		this.health = Math.max(0, this.health - NOTE_MISS_DAMAGE);
 
 		this.health = Math.max(0, this.health - HEALTH_PENALTY);
 	}
