@@ -603,7 +603,7 @@ test("missing notes exhausts health and ends the session", () => {
 		}),
 	};
 	const notes = Array.from(
-		{ length: 10 },
+		{ length: 20 },
 		(_, index) => new Note(0, 1000 + index * 100),
 	);
 	const session = new PlaySession(
@@ -611,7 +611,7 @@ test("missing notes exhausts health and ends the session", () => {
 		{ context },
 		{ notes, audioBuffer: { duration: 30 } },
 	);
-	context.currentTime = 3;
+	context.currentTime = 3.2;
 	session.update();
 	assert.equal(session.engine.health, 0);
 	assert.equal(session.done, true);

@@ -42,6 +42,23 @@ test("presses respect lanes, exact boundaries, and one note per press", () => {
 	assert.equal(engine.press(1, 1100), null);
 });
 
+test("health subscribers receive the current value and subsequent changes", () => {
+	const engine = new RhythmEngine([new Note(0, 1000)], 100);
+	const healthUpdates = [];
+	const unsubscribe = engine.subscribeHealth((health) =>
+		healthUpdates.push(health),
+	);
+
+	engine.health = 80;
+	engine.health = 80;
+	engine.press(0, 1000);
+	assert.deepEqual(healthUpdates, [100, 80, 81]);
+
+	unsubscribe();
+	engine.health = 60;
+	assert.deepEqual(healthUpdates, [100, 80, 81]);
+});
+
 test("late notes miss once and reset combo regardless of frame time", () => {
 	const notes = [new Note(0, 1000), new Note(1, 1500), new Note(2, 1600)];
 	const engine = new RhythmEngine(notes, 100);

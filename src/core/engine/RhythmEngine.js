@@ -23,7 +23,6 @@ export default class RhythmEngine {
 		this.score = 0;
 		this.combo = 0;
 		this.misses = 0;
-		this.health = 100;
 		/** @type {Map<number, number>} */
 		this.heldSince = new Map();
 		/** @type {Map<Note, number>} */
@@ -47,6 +46,39 @@ export default class RhythmEngine {
 				});
 			}
 		}
+	}
+
+	/** @type {number} */
+	_health = 100;
+
+	/** @type {Set<(health: number) => void>} */
+	healthObservers = new Set();
+
+	/** @returns {number} Current health. */
+	get health() {
+		return this._health;
+	}
+
+	/** @param {number} health Updated health. */
+	set health(health) {
+		const nextHealth = Math.max(0, Math.min(100, health));
+		if (nextHealth === this._health) return;
+		this._health = nextHealth;
+		for (const observer of this.healthObservers) observer(nextHealth);
+	}
+
+	/**
+	 * Subscribe to health changes. The observer is called immediately with the
+	 * current value and again whenever health changes.
+	 * @param {(health: number) => void} observer Health-change observer.
+	 * @returns {() => void} Unsubscribe callback.
+	 */
+	subscribeHealth(observer) {
+		this.healthObservers.add(observer);
+		observer(this.health);
+		return () => {
+			this.healthObservers.delete(observer);
+		};
 	}
 
 	/**
@@ -206,6 +238,7 @@ export default class RhythmEngine {
 		if (note.optional) return;
 		this.combo = 0;
 		this.misses++;
+
 		this.health = Math.max(0, this.health - HEALTH_PENALTY);
 	}
 }
