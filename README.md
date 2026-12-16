@@ -110,7 +110,7 @@ The menus use layered beach, cloud and ocean backgrounds registered in
 `src/assets.js`. Options and Instructions preview their own backgrounds on
 selection, as does Multiplayer in the mode chooser. Layers are drawn at their
 native pixel size with gentle independent motion.
-The candidate assets include a [CraftPix license notice](assets/Candidates/license.txt);
+The background assets include a [CraftPix license notice](assets/Images/Backgrounds/license.txt);
 check the license and source for each pack before distributing the project.
 
 The canvas renders at 640×360 and scales by a whole number of device pixels;
