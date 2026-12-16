@@ -403,6 +403,7 @@ export default class PlayState extends State {
 		const missesText = `MISSES: ${session.engine.misses}`;
 		const comboText = `COMBO: ${session.engine.combo}`;
 		const difficultyText = `DIFFICULTY: ${this.difficulty?.toUpperCase() ?? "DEMO"}`;
+		/** @param {string} text @returns {number} */
 		const textWidth = (text) => text.length * 6;
 		const statsWidth = textWidth(missesText) + 16 + textWidth(comboText);
 		const statsLeft = Math.floor((CANVAS_WIDTH - statsWidth) / 2);

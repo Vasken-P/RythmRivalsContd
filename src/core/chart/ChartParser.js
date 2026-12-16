@@ -197,6 +197,7 @@ const ChartParser = {
 	 * @returns {Note[]} Timed notes sorted by strum time.
 	 */
 	ticksToNotes(chartNotes, tempoMap, resolution) {
+		/** @param {number} tick @returns {number} */
 		const tickToMilliseconds = (tick) => {
 			let segment = tempoMap[0];
 			for (const change of tempoMap) {
