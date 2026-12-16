@@ -11,7 +11,7 @@ export const StateName = {
 
 /** Stable IDs for entries in the song catalog. */
 export const SongName = {
-	AloeLite: "aloe-lite",	
+	AloeLite: "aloe-lite",
 	Bubbly: "bubbly",
 	Cicada: "cicada",
 	Drifting: "drifting",

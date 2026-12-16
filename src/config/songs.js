@@ -67,5 +67,5 @@ export const songDefinitions = Object.freeze({
 		audioPath: "./assets/songs/TTF&F/through-the-fire-and-flames.mp3",
 		difficulty: "EasySingle",
 		audioStartOffset: -0.25,
-	})
+	}),
 });

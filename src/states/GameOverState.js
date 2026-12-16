@@ -260,10 +260,7 @@ export default class GameOverState extends State {
 				268,
 				true,
 			);
-			drawHint(
-				context,
-				"TYPE NAME   BACKSPACE ERASES   ENTER SAVE   ESC SKIP",
-			);
+			drawHint(context, "TYPE NAME   BACKSPACE ERASES   ENTER SAVE   ESC SKIP");
 			return;
 		}
 		const result = this.props;

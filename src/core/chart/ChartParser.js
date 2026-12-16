@@ -26,7 +26,11 @@ const ChartParser = {
 		);
 
 		return {
-			notes: ChartParser.ticksToNotes(chartNotes, tempoMap, metadata.resolution),
+			notes: ChartParser.ticksToNotes(
+				chartNotes,
+				tempoMap,
+				metadata.resolution,
+			),
 			maxLane,
 			metadata,
 			bpm: tempoMap[0].bpm,
@@ -123,8 +127,7 @@ const ChartParser = {
 			const previous = tempoMap[tempoMap.length - 1];
 			const time = previous
 				? previous.time +
-					((change.tick - previous.tick) * 60000) /
-						(previous.bpm * resolution)
+					((change.tick - previous.tick) * 60000) / (previous.bpm * resolution)
 				: 0;
 			const beat = previous
 				? previous.beat + ((time - previous.time) * previous.bpm) / 60000

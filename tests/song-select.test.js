@@ -272,8 +272,7 @@ test("changing songs resets difficulty to the new song default and Escape return
 
 		const previousSongId =
 			state.songs[
-				(state.selectedSongIndex - 1 + state.songs.length) %
-					state.songs.length
+				(state.selectedSongIndex - 1 + state.songs.length) % state.songs.length
 			].id;
 		press("W");
 		assert.equal(state.currentChoice.id, previousSongId);

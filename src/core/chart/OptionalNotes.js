@@ -55,8 +55,7 @@ export function createOptionalNotes(notes, tempoMap, laneCount) {
 			halfBeat++
 		) {
 			const beat = halfBeat / 2;
-			const time =
-				segment.time + ((beat - segment.beat) * 60000) / segment.bpm;
+			const time = segment.time + ((beat - segment.beat) * 60000) / segment.bpm;
 			if (time >= last) break;
 			if (time >= first) candidateTimes.push(time);
 		}
