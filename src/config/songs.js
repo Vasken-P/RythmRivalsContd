@@ -20,6 +20,14 @@ export const songDefinitions = Object.freeze({
 		difficulty: "EasySingle",
 		audioStartOffset: -0.65,
 	}),
+	[SongName.Bubbly]: Object.freeze({
+		name: "Bubbly",
+		coverPath: "./assets/songs/Bubbly/album.jpg",
+		chartPath: "./assets/songs/Bubbly/notes.chart",
+		audioPath: "./assets/songs/Bubbly/good-kid-bubbly-8-bit.mp3",
+		difficulty: "EasySingle",
+		audioStartOffset: -3.35,
+	}),
 	[SongName.Cicada]: Object.freeze({
 		name: "Cicada",
 		coverPath: "./assets/songs/Cicada/album.jpg",
