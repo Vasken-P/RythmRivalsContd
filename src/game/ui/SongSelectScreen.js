@@ -50,7 +50,8 @@ export default class SongSelectScreen {
 	 *   difficultyNumber: number,
 	 *   difficultyCount: number,
 	 *   loading: boolean,
-	 *   error: string | null
+	 *   error: string | null,
+	 *   multiplayer?: boolean
 	 * }} selection Current selection and loading status.
 	 * @returns {void}
 	 */
@@ -167,7 +168,9 @@ export default class SongSelectScreen {
 		);
 		drawHint(
 			context,
-			"UP/DOWN SONG  LEFT/RIGHT A/D DIFF  ENTER PLAY  ESC BACK",
+			selection.multiplayer
+				? "UP/DOWN SONG  LEFT/RIGHT DIFF  ENTER SET ROOM SONG  ESC BACK"
+				: "UP/DOWN SONG  LEFT/RIGHT A/D DIFF  ENTER PLAY  ESC BACK",
 			10,
 		);
 	}

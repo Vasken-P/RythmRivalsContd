@@ -2,6 +2,7 @@ import Input from "../../lib/Input.js";
 import State from "../../lib/State.js";
 import { bossRushDefinitions, isBossRushRun } from "../config/bossRushes.js";
 import { songDefinitions } from "../config/songs.js";
+import RoomClient from "../core/multiplayer/RoomClient.js";
 import {
 	isLeaderboardWorthy,
 	LEADERBOARD_NAME_MAX_LENGTH,
@@ -45,6 +46,12 @@ export default class GameOverState extends State {
 	failed = false;
 	/** @type {((event: KeyboardEvent) => void) | null} */
 	onNameKeyDown = null;
+	/** @type {import("../core/multiplayer/RoomClient.js").default | null} */
+	multiplayerClient = null;
+	/** @type {{ players: { id: string, name: string, slot: number, connected: boolean, score: number, combo: number, misses: number, health: number }[] } | null} */
+	multiplayerResults = null;
+	/** @type {(() => void) | null} */
+	multiplayerUnsubscribe = null;
 
 	/** @param {unknown} props Transition data. @returns {void} */
 	enter(props) {
@@ -64,8 +71,26 @@ export default class GameOverState extends State {
 		this.score = 0;
 		this.misses = 0;
 		this.failed = false;
+		this.multiplayerClient = null;
+		this.multiplayerResults = null;
+		this.multiplayerUnsubscribe?.();
+		this.multiplayerUnsubscribe = null;
 		this.removeNameInput();
 		if (!props || typeof props !== "object") return;
+		if (
+			"multiplayer" in props &&
+			props.multiplayer &&
+			typeof props.multiplayer === "object" &&
+			"client" in props.multiplayer &&
+			props.multiplayer.client instanceof RoomClient
+		) {
+			const client = props.multiplayer.client;
+			this.multiplayerClient = client;
+			this.multiplayerResults = client.results;
+			this.multiplayerUnsubscribe = client.on("results", (results) => {
+				this.multiplayerResults = results;
+			});
+		}
 		this.failed = "failed" in props && props.failed === true;
 		this.bossRush =
 			"bossRush" in props && isBossRushRun(props.bossRush)
@@ -90,6 +115,7 @@ export default class GameOverState extends State {
 		if ("difficulty" in props && typeof props.difficulty === "string")
 			this.difficulty = props.difficulty;
 		this.qualifying =
+			!this.multiplayerClient &&
 			!this.failed &&
 			!this.bossRush &&
 			this.songId !== null &&
@@ -155,7 +181,19 @@ export default class GameOverState extends State {
 	/** @returns {void} Remove the name-entry listener when leaving. */
 	exit() {
 		this.removeNameInput();
+		this.multiplayerUnsubscribe?.();
+		this.multiplayerUnsubscribe = null;
 		super.exit();
+	}
+
+	/** @returns {void} Close the active room before returning to the title. */
+	leaveMultiplayer() {
+		void this.multiplayerClient?.leave().catch((error) => {
+			console.error("Could not leave multiplayer room:", error);
+		});
+		this.game.transitions.change(StateName.TitleScreen, "back", {
+			menuPage: "play",
+		});
 	}
 
 	/** @returns {Promise<void>} Save a qualifying score with the entered name. */
@@ -221,6 +259,20 @@ export default class GameOverState extends State {
 			}
 			return;
 		}
+		if (this.multiplayerClient && !this.multiplayerResults) {
+			if (this.game.input.isKeyPressed(Input.KEYS.ESCAPE))
+				this.leaveMultiplayer();
+			return;
+		}
+		if (this.multiplayerClient) {
+			if (
+				this.game.input.isKeyPressed(Input.KEYS.ENTER) ||
+				this.game.input.isKeyPressed(Input.KEYS.ESCAPE) ||
+				clicked
+			)
+				this.leaveMultiplayer();
+			return;
+		}
 		if (
 			this.bossRush &&
 			!this.failed &&
@@ -266,6 +318,10 @@ export default class GameOverState extends State {
 		);
 		renderSunlight(context, this.game.images, this.time);
 		drawMenuPanel(context);
+		if (this.multiplayerClient) {
+			this.renderMultiplayerResults(context);
+			return;
+		}
 		if (this.showNamePrompt) {
 			drawText(context, "NEW HIGH SCORE", 40, 65, 24, "#ff6b57");
 			drawText(
@@ -431,5 +487,111 @@ export default class GameOverState extends State {
 					? "ENTER RETURN TO TITLE   PLAY MENU TO VIEW BOARD"
 					: "ENTER  RETURN TO TITLE    F  FULLSCREEN",
 		);
+	}
+
+	/** @param {CanvasRenderingContext2D} context Rendering context. @returns {void} */
+	renderMultiplayerResults(context) {
+		drawText(context, "MATCH RESULTS", 40, 62, 24, "#fff4d6");
+		if (!this.multiplayerResults) {
+			const waitingFor = this.multiplayerClient?.room?.players.find(
+				(player) => player.id !== this.multiplayerClient?.playerId,
+			);
+			drawText(
+				context,
+				"WAITING FOR BOTH PLAYERS TO FINISH",
+				40,
+				116,
+				12,
+				"#9ce5d8",
+			);
+			drawText(
+				context,
+				waitingFor?.finished
+					? "PREPARING FINAL SCORES..."
+					: "YOUR SCORE IS SAVED IN THE ROOM",
+				40,
+				148,
+				8,
+				"#fff4d6",
+			);
+			drawHint(context, "ESC LEAVE ROOM");
+			return;
+		}
+
+		const players = [...this.multiplayerResults.players].sort((left, right) =>
+			left.score === right.score
+				? left.slot - right.slot
+				: right.score - left.score,
+		);
+		while (players.length < 2) {
+			players.push({
+				id: "disconnected-player",
+				name: "PLAYER LEFT",
+				slot: 2,
+				connected: false,
+				score: 0,
+				combo: 0,
+				misses: 0,
+				health: 0,
+			});
+		}
+		const tied = players[0].score === players[1].score;
+		players.slice(0, 2).forEach((player, index) => {
+			const x = index === 0 ? 108 : 372;
+			const height = tied ? 116 : index === 0 ? 142 : 98;
+			const top = 260 - height;
+			const color = tied ? "#9ce5d8" : index === 0 ? "#ffd23f" : "#b7c9d4";
+			context.fillStyle = "rgba(5, 18, 30, 0.9)";
+			context.fillRect(x - 24, 94, 208, 166);
+			context.strokeStyle = color;
+			context.lineWidth = 2;
+			context.strokeRect(x - 24, 94, 208, 166);
+			drawText(
+				context,
+				tied ? "TIE" : index === 0 ? "1ST PLACE" : "2ND PLACE",
+				x,
+				116,
+				12,
+				color,
+			);
+			drawText(
+				context,
+				player.name.slice(0, 16).toUpperCase(),
+				x,
+				144,
+				12,
+				"#fff4d6",
+			);
+			drawText(context, `SCORE ${player.score}`, x, 170, 8, "#9ce5d8");
+			drawText(
+				context,
+				`COMBO ${player.combo}  MISS ${player.misses}`,
+				x,
+				190,
+				8,
+				"#fff4d6",
+			);
+			drawText(
+				context,
+				player.connected ? `HEALTH ${player.health}%` : "DISCONNECTED",
+				x,
+				210,
+				8,
+				player.connected ? "#9ce5d8" : "#ffb2a8",
+			);
+			context.fillStyle = color;
+			context.fillRect(x, top, 136, height);
+			context.fillStyle = "rgba(14, 42, 56, 0.85)";
+			context.fillRect(x + 5, top + 5, 126, height - 5);
+			drawText(
+				context,
+				tied ? "==" : index === 0 ? "1" : "2",
+				x + 61,
+				top + Math.min(height - 8, 44),
+				24,
+				color,
+			);
+		});
+		drawHint(context, "ENTER OR ESC RETURN TO TITLE");
 	}
 }

@@ -23,6 +23,7 @@ const BOSS_MISS_DAMAGE = 50;
  * @property {number} [countdown] Seconds before starting or resuming playback.
  * @property {string[]} [lanes] Physical key codes for the note lanes.
  * @property {boolean} [boss] Enable the Good Kid battle.
+ * @property {boolean} [allowPause] Whether local pause input is enabled.
  */
 
 /**
@@ -131,6 +132,7 @@ export default class PlaySession {
 		this.canvas = canvas;
 		this.onPauseChange = onPauseChange;
 		this.onHit = options.onHit;
+		this.allowPause = options.allowPause ?? true;
 		this.lanes = options.lanes ?? getLaneBindings();
 		this.countdownDuration = options.countdown ?? 0;
 		this.countdown = this.countdownDuration;
@@ -191,6 +193,7 @@ export default class PlaySession {
 			if (event.repeat) return;
 			if (event.code === "KeyP" || event.code === "Escape") {
 				event.preventDefault();
+				if (!this.allowPause) return;
 				if (this.paused && output.context.state !== "running") {
 					void (
 						/** @type {AudioContext} */ (output.context)

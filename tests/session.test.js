@@ -174,6 +174,32 @@ test("input is judged at audio time and pause freezes the transport", () => {
 	assert.equal(session.engine.score, 1750);
 });
 
+test("multiplayer sessions ignore local pause input", () => {
+	const canvas = new EventTarget();
+	const context = {
+		currentTime: 0,
+		state: "running",
+		createBufferSource: () => ({
+			connect() {},
+			disconnect() {},
+			start() {},
+			stop() {},
+		}),
+	};
+	const session = new PlaySession(
+		canvas,
+		{ context },
+		{ audioBuffer: { duration: 5 }, allowPause: false },
+	);
+	for (const code of ["KeyP", "Escape"]) {
+		const event = new Event("keydown", { cancelable: true });
+		Object.assign(event, { code, repeat: false });
+		canvas.dispatchEvent(event);
+		assert.equal(session.paused, false);
+	}
+	session.dispose();
+});
+
 test("lane key state follows press, release, and focus loss", () => {
 	const canvas = new EventTarget();
 	const context = {

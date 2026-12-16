@@ -22,6 +22,8 @@ import BossRushSelectState from "./states/BossRushSelectState.js";
 import GameOverState from "./states/GameOverState.js";
 import InstructionsState from "./states/InstructionsState.js";
 import LeaderboardState from "./states/LeaderboardState.js";
+import MultiplayerLobbyState from "./states/MultiplayerLobbyState.js";
+import MultiplayerState from "./states/MultiplayerState.js";
 import PlayState from "./states/PlayState.js";
 import SongSelectState from "./states/SongSelectState.js";
 import TitleScreenState from "./states/TitleScreenState.js";
@@ -38,6 +40,8 @@ game.addState(StateName.Instructions, InstructionsState);
 game.addState(StateName.SongSelect, SongSelectState);
 game.addState(StateName.BossRushSelect, BossRushSelectState);
 game.addState(StateName.Leaderboard, LeaderboardState);
+game.addState(StateName.Multiplayer, MultiplayerState);
+game.addState(StateName.MultiplayerLobby, MultiplayerLobbyState);
 game.addState(StateName.Play, PlayState);
 game.addState(StateName.GameOver, GameOverState);
 

@@ -163,7 +163,7 @@ export default class Menu {
 						detail: "CHOOSE A SONG",
 					},
 					{ label: "BOSS RUSH", detail: "GOOD KID SETS" },
-					{ label: "MULTIPLAYER", detail: "COMING SOON" },
+					{ label: "MULTIPLAYER", detail: "CREATE OR JOIN A ROOM" },
 					{ label: "LEADERBOARD", detail: "TOP SONG SCORES" },
 					{ label: "BACK", detail: "RETURN TO MAIN MENU" },
 				];
@@ -271,10 +271,7 @@ export default class Menu {
 		} else if (this.page === "play" && this.selected === 1) {
 			this.transitions.change(StateName.BossRushSelect, "forward");
 		} else if (this.page === "play" && this.selected === 2) {
-			this.message = "MULTIPLAYER IS COMING SOON";
-			this.transitions.run(() => {}, "forward");
-			if (this.ownsTransitions && this.reducedMotion)
-				this.transitions.update(1);
+			this.transitions.change(StateName.Multiplayer, "forward");
 		} else if (this.page === "play" && this.selected === 3) {
 			this.transitions.change(StateName.Leaderboard, "forward");
 		} else if (this.page === "options" && this.selected === 0) {

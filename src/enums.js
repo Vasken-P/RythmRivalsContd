@@ -6,6 +6,8 @@ export const StateName = {
 	SongSelect: "song-select",
 	BossRushSelect: "boss-rush-select",
 	Leaderboard: "leaderboard",
+	Multiplayer: "multiplayer",
+	MultiplayerLobby: "multiplayer-lobby",
 	Play: "play",
 	GameOver: "game-over",
 };
