@@ -664,9 +664,7 @@ export default class PlayState extends State {
 			drawText(
 				context,
 				remoteStatsText,
-				Math.floor(
-					(CANVAS_WIDTH - textWidth(remoteStatsText)) / 2,
-				),
+				Math.floor((CANVAS_WIDTH - textWidth(remoteStatsText)) / 2),
 				36,
 				8,
 				"#9ce5d8",
@@ -737,7 +735,7 @@ export default class PlayState extends State {
 				);
 			}
 		}
-		
+
 		context.fillStyle = "rgba(0, 0, 0, 0.8)";
 		context.beginPath();
 		context.roundRect(
@@ -874,8 +872,7 @@ export default class PlayState extends State {
 			if (age < 0 || age >= HIT_EFFECT_DURATION) continue;
 			const x = laneLeft + lane * LANE_WIDTH + LANE_WIDTH / 2;
 			const spread =
-				HIT_EFFECT_SPREAD_START +
-				Math.floor(age / HIT_EFFECT_SPREAD_INTERVAL);
+				HIT_EFFECT_SPREAD_START + Math.floor(age / HIT_EFFECT_SPREAD_INTERVAL);
 			context.save();
 			context.globalAlpha = 1 - age / HIT_EFFECT_DURATION;
 			context.strokeStyle = hit.judgement === "perfect" ? "#fff4a8" : "#ffffff";
