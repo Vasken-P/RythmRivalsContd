@@ -2,7 +2,7 @@ import { isDarkluxUnlocked } from "../core/saving/Storage.js";
 import { CollectionName, SongName } from "../enums.js";
 import { songDefinitions } from "./songs.js";
 
-/** @typedef {"beginner-on-easy" | "gk1" | "gk2" | "gk4" | "world-famous" | "darklux"} CollectionId */
+/** @typedef {"beginner-on-easy" | "gk1" | "gk2" | "world-famous" | "darklux"} CollectionId */
 /**
  * @typedef {object} SongCollection
  * @property {CollectionId | null} id Stable collection ID, or null for All.
