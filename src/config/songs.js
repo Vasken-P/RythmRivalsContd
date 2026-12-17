@@ -60,6 +60,14 @@ export const songDefinitions = Object.freeze({
 		difficulty: "EasySingle",
 		audioStartOffset: -1.2,
 	}),
+	[SongName.Discipline]: Object.freeze({
+		name: "Discipline",
+		coverPath: "./assets/songs/Discipline/album.jpg",
+		chartPath: "./assets/songs/Discipline/notes.chart",
+		audioPath: "./assets/songs/Discipline/discipline-8-bit.mp3",
+		difficulty: "EasySingle",
+		audioStartOffset: -1.3,
+	}),
 	[SongName.Drifting]: Object.freeze({
 		name: "Drifting",
 		coverPath: "./assets/songs/Drifting/album.jpg",
