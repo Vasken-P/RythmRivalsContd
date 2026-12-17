@@ -1,11 +1,36 @@
 // @ts-nocheck -- Node's built-in test modules are not included in the browser project's types.
 import assert from "node:assert/strict";
-import { test } from "node:test";
-import { collectionDefinitions } from "../src/config/collections.js";
+import { existsSync, readFileSync } from "node:fs";
+import { after, test } from "node:test";
+import {
+	collectionDefinitions,
+	getCollectionOptions,
+} from "../src/config/collections.js";
 import { songDefinitions } from "../src/config/songs.js";
+import ChartParser from "../src/core/chart/ChartParser.js";
 import { CollectionName, SongName, StateName } from "../src/enums.js";
 import SongSelectScreen from "../src/game/ui/SongSelectScreen.js";
 import SongSelectState from "../src/states/SongSelectState.js";
+
+const previousStorage = Object.getOwnPropertyDescriptor(
+	globalThis,
+	"localStorage",
+);
+const storage = new Map();
+Object.defineProperty(globalThis, "localStorage", {
+	configurable: true,
+	value: {
+		getItem: (key) => storage.get(key) ?? null,
+		setItem: (key, value) => storage.set(key, String(value)),
+	},
+});
+after(() => {
+	if (previousStorage) {
+		Object.defineProperty(globalThis, "localStorage", previousStorage);
+	} else {
+		delete globalThis.localStorage;
+	}
+});
 
 const chartSongMetadata = `[Song]
 {
@@ -24,6 +49,18 @@ const chartWithAllDifficulties = [
 	),
 ].join("\n");
 const expertOnlyChart = `${chartSongMetadata}\n[ExpertSingle]\n{\n  0 = N 0 0\n}`;
+const newSongIds = [
+	SongName.BasketCase,
+	SongName.EnterSandman,
+	SongName.SweetChildOMine,
+	SongName.Thunderstruck,
+	SongName.WarPigs,
+	SongName.WhenIComeAround,
+	SongName.SmokeOnTheWater,
+	SongName.LastChristmas,
+	SongName.BadApple,
+	SongName.TheChain,
+];
 
 /** Create a song selector with mocked input, services and chart requests. */
 function createSongSelectState() {
@@ -69,6 +106,29 @@ function createSongSelectState() {
 		},
 	};
 }
+
+test("new songs reference existing artwork, audio, and playable chart data", () => {
+	for (const songId of newSongIds) {
+		const song = songDefinitions[songId];
+		assert.ok(song, `Song ${songId} is registered`);
+		assert.ok(existsSync(song.coverPath.slice(2)), `${song.name} artwork exists`);
+		assert.ok(existsSync(song.audioPath.slice(2)), `${song.name} audio exists`);
+		assert.ok(existsSync(song.chartPath.slice(2)), `${song.name} chart exists`);
+
+		const chart = readFileSync(song.chartPath.slice(2), "utf8");
+		assert.ok(
+			ChartParser.parse(chart, song.difficulty).notes.length > 0,
+			`${song.name} default difficulty has notes`,
+		);
+	}
+});
+
+test("song registrations are alphabetized by display name", () => {
+	const names = Object.values(songDefinitions).map(({ name }) =>
+		name.toLowerCase(),
+	);
+	assert.deepEqual(names, [...names].sort());
+});
 
 test("difficulty arrows are narrow, taller-than-wide chevrons", () => {
 	const paths = [];
@@ -363,7 +423,7 @@ test("collection arrow controls filter songs and preserve the selected song", as
 		state.enter({ songId: SongName.Witches });
 		await new Promise(setImmediate);
 		assert.equal(state.currentCollection.name, "ALL");
-		assert.equal(state.songs.length, Object.keys(songDefinitions).length);
+		assert.equal(state.songs.length, getCollectionOptions()[0].songIds.length);
 
 		click(360, 202);
 		assert.equal(state.currentCollection.name, "Beginner on Easy");

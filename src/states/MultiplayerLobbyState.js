@@ -1,5 +1,6 @@
 import Input from "../../lib/Input.js";
 import State from "../../lib/State.js";
+import { isSongUnlocked } from "../config/collections.js";
 import { songDefinitions } from "../config/songs.js";
 import ChartParser from "../core/chart/ChartParser.js";
 import { createOptionalNotes } from "../core/chart/OptionalNotes.js";
@@ -129,6 +130,10 @@ export default class MultiplayerLobbyState extends State {
 
 	/** @param {{ songId: string, difficulty: string }} selection Song from the host. @returns {Promise<void>} */
 	async prepareSong(selection) {
+		if (!isSongUnlocked(selection.songId)) {
+			this.error = "The host selected a song that is locked in this game.";
+			return;
+		}
 		const song = songDefinitions[selection.songId];
 		if (!song) {
 			this.error =

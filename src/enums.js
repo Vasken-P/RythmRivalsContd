@@ -16,11 +16,22 @@ export const StateName = {
 export const SongName = {
 	AloeLite: "aloe-lite",
 	Bubbly: "bubbly",
+	BurnItDown: "burnitdown",
 	Cicada: "cicada",
 	Drifting: "drifting",
 	Witches: "witches",
 	TMYK: "tmyk",
 	TTFTF: "ttf&f",
+	BasketCase: "basket-case",
+	EnterSandman: "enter-sandman",
+	SweetChildOMine: "sweet-child-o-mine",
+	Thunderstruck: "thunderstruck",
+	WarPigs: "war-pigs",
+	WhenIComeAround: "when-i-come-around",
+	SmokeOnTheWater: "smoke-on-the-water",
+	LastChristmas: "last-christmas",
+	BadApple: "bad-apple",
+	TheChain: "the-chain",
 };
 
 /** @type {{ GKSet1: "gk-set-1", GKSet2: "gk-set-2" }} */
@@ -29,13 +40,14 @@ export const BossRushName = {
 	GKSet2: "gk-set-2",
 };
 
-/** @type {{ BeginnerOnEasy: "beginner-on-easy", GK1: "gk1", GK2: "gk2", GK4: "gk4", WorldFamous: "world-famous" }} */
+/** @type {{ BeginnerOnEasy: "beginner-on-easy", GK1: "gk1", GK2: "gk2", GK4: "gk4", WorldFamous: "world-famous", Darklux: "darklux" }} */
 export const CollectionName = {
 	BeginnerOnEasy: "beginner-on-easy",
 	GK1: "gk1",
 	GK2: "gk2",
 	GK4: "gk4",
 	WorldFamous: "world-famous",
+	Darklux: "darklux",
 };
 
 export const FontName = {};

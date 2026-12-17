@@ -1,5 +1,6 @@
 const LEADERBOARD_SIZE = 10;
 const STORAGE_KEY = "rhythm-rivals-highscores";
+const DARKLUX_UNLOCK_KEY = "rhythm-rivals-darklux-unlocked";
 export const LEADERBOARD_NAME_MAX_LENGTH = 6;
 
 /**
@@ -45,6 +46,22 @@ function getLocalStorage() {
 			`Could not access browser local storage: ${error instanceof Error ? error.message : String(error)}`,
 		);
 	}
+}
+
+/** @returns {boolean} Whether the Darklux collection has been unlocked. */
+export function isDarkluxUnlocked() {
+	return getLocalStorage().getItem(DARKLUX_UNLOCK_KEY) === "true";
+}
+
+/**
+ * Persist the Darklux unlock once.
+ * @returns {boolean} Whether this call newly unlocked the collection.
+ */
+export function unlockDarklux() {
+	const storage = getLocalStorage();
+	if (storage.getItem(DARKLUX_UNLOCK_KEY) === "true") return false;
+	storage.setItem(DARKLUX_UNLOCK_KEY, "true");
+	return true;
 }
 
 /**
