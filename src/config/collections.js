@@ -15,7 +15,7 @@ export const collectionDefinitions = Object.freeze({
 	[CollectionName.BeginnerOnEasy]: Object.freeze({
 		id: CollectionName.BeginnerOnEasy,
 		name: "Beginner on Easy",
-		songIds: Object.freeze([	
+		songIds: Object.freeze([
 			SongName.MarryYou,
 			SongName.TMYK,
 			SongName.TheChain,
