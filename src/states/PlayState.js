@@ -920,7 +920,7 @@ export default class PlayState extends State {
 				"#fff4d6",
 			);
 		}
-		drawHint(context, `${session.feedback}    SHIFT+F FULLSCREEN`);
+		drawHint(context, session.feedback);
 		if (session.clock.output.context.state !== "running") {
 			drawText(
 				context,

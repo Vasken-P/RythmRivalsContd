@@ -121,6 +121,6 @@ export default class InstructionsState extends State {
 			true,
 			this.pressed && (this.game.transitions.transition?.elapsed ?? 1) < 0.1,
 		);
-		drawHint(context, "ENTER / ESC  BACK    F  FULLSCREEN");
+		drawHint(context, "ENTER / ESC  BACK");
 	}
 }

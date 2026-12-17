@@ -45,9 +45,6 @@ game.addState(StateName.MultiplayerLobby, MultiplayerLobbyState);
 game.addState(StateName.Play, PlayState);
 game.addState(StateName.GameOver, GameOverState);
 
-installFullscreen(
-	() => game.services.stateMachine.currentState instanceof PlayState,
-	() => game.services.transitions.active,
-);
+installFullscreen();
 game.services.transitions.change(StateName.TitleScreen);
 game.start();
