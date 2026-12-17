@@ -34,7 +34,7 @@ export const SongName = {
 	TheChain: "the-chain",
 	MarryYou: "marry-you",
 	VivaLaVida: "viva-la-vida",
-	Discipline: "discipline"
+	Discipline: "discipline",
 };
 
 /** @type {{ GKSet1: "gk-set-1", GKSet2: "gk-set-2" }} */
