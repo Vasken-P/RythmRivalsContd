@@ -42,12 +42,12 @@ export const BossRushName = {
 	GKSet2: "gk-set-2",
 };
 
-/** @type {{ BeginnerOnEasy: "beginner-on-easy", GK1: "gk1", GK2: "gk2", GK4: "gk4", WorldFamous: "world-famous", Darklux: "darklux" }} */
+/** @type {{ BeginnerOnEasy: "beginner-on-easy", GK1: "gk1", GK2: "gk2", GreenDay: "green-day", WorldFamous: "world-famous", Darklux: "darklux" }} */
 export const CollectionName = {
 	BeginnerOnEasy: "beginner-on-easy",
 	GK1: "gk1",
 	GK2: "gk2",
-	GK4: "gk4",
+	GreenDay: "green-day",
 	WorldFamous: "world-famous",
 	Darklux: "darklux",
 };

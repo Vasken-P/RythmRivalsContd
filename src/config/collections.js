@@ -15,7 +15,7 @@ export const collectionDefinitions = Object.freeze({
 	[CollectionName.BeginnerOnEasy]: Object.freeze({
 		id: CollectionName.BeginnerOnEasy,
 		name: "Beginner on Easy",
-		songIds: Object.freeze([SongName.Witches, SongName.TMYK]),
+		songIds: Object.freeze([SongName.Witches, SongName.TMYK, SongName.MarryYou, SongName.TheChain]),
 	}),
 	[CollectionName.GK1]: Object.freeze({
 		id: CollectionName.GK1,
@@ -27,10 +27,10 @@ export const collectionDefinitions = Object.freeze({
 		name: "GK2",
 		songIds: Object.freeze([SongName.AloeLite, SongName.Drifting]),
 	}),
-	[CollectionName.GK4]: Object.freeze({
-		id: CollectionName.GK4,
-		name: "GK4",
-		songIds: Object.freeze([SongName.Bubbly]),
+	[CollectionName.GreenDay]: Object.freeze({
+		id: CollectionName.GreenDay,
+		name: "Green Day",
+		songIds: Object.freeze([SongName.BasketCase, SongName.WhenIComeAround]),
 	}),
 	[CollectionName.WorldFamous]: Object.freeze({
 		id: CollectionName.WorldFamous,
