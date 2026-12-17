@@ -11,32 +11,8 @@ export async function toggleFullscreen() {
 	}
 }
 
-/**
- * Install fullscreen controls without taking the F lane away from gameplay.
- * @param {() => boolean} playing Whether gameplay is active.
- * @param {() => boolean} transitioning Whether navigation is in progress.
- * @returns {void}
- */
-export function installFullscreen(playing, transitioning) {
-	/** @param {KeyboardEvent} event Keyboard input. @returns {void} */
-	const onKeyDown = (event) => {
-		if (
-			event.code !== "KeyF" ||
-			event.repeat ||
-			event.ctrlKey ||
-			event.altKey ||
-			event.metaKey ||
-			document.activeElement?.getAttribute("data-rebinding") === "true" ||
-			transitioning() ||
-			(playing() && !event.shiftKey)
-		)
-			return;
-		event.preventDefault();
-		event.stopImmediatePropagation();
-		void toggleFullscreen();
-	};
-	window.addEventListener("keydown", onKeyDown, true);
-
+/** Keep Escape available when the browser locks keyboard input in fullscreen. */
+export function installFullscreen() {
 	/** @returns {Promise<void>} Lock Escape when supported, and release it on exit. */
 	const syncKeyboardLock = async () => {
 		const keyboard = navigator.keyboard;

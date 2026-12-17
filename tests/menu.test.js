@@ -87,6 +87,19 @@ test("play menu opens the leaderboard from its new menu option", () => {
 	assert.deepEqual(destinations, [StateName.Leaderboard]);
 });
 
+test("I does not shortcut to instructions, which remain available in the menu", () => {
+	const { press, finish, destinations } = createMenu();
+	press("I");
+	finish();
+	assert.deepEqual(destinations, []);
+
+	press("ArrowDown");
+	press("ArrowDown");
+	press("Enter");
+	finish();
+	assert.deepEqual(destinations, [StateName.Instructions]);
+});
+
 test("home menu buttons are raised while mode menu positioning stays fixed", () => {
 	const { menu, press, finish } = createMenu();
 	assert.equal(menu.listTop, 120);

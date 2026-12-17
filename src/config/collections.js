@@ -1,7 +1,8 @@
+import { isDarkluxUnlocked } from "../core/saving/Storage.js";
 import { CollectionName, SongName } from "../enums.js";
 import { songDefinitions } from "./songs.js";
 
-/** @typedef {"beginner-on-easy" | "gk1" | "gk2" | "gk4" | "world-famous"} CollectionId */
+/** @typedef {"beginner-on-easy" | "gk1" | "gk2" | "world-famous" | "darklux"} CollectionId */
 /**
  * @typedef {object} SongCollection
  * @property {CollectionId | null} id Stable collection ID, or null for All.
@@ -14,7 +15,12 @@ export const collectionDefinitions = Object.freeze({
 	[CollectionName.BeginnerOnEasy]: Object.freeze({
 		id: CollectionName.BeginnerOnEasy,
 		name: "Beginner on Easy",
-		songIds: Object.freeze([SongName.Witches, SongName.TMYK]),
+		songIds: Object.freeze([
+			SongName.MarryYou,
+			SongName.TMYK,
+			SongName.TheChain,
+			SongName.Witches,
+		]),
 	}),
 	[CollectionName.GK1]: Object.freeze({
 		id: CollectionName.GK1,
@@ -26,37 +32,71 @@ export const collectionDefinitions = Object.freeze({
 		name: "GK2",
 		songIds: Object.freeze([SongName.AloeLite, SongName.Drifting]),
 	}),
-	[CollectionName.GK4]: Object.freeze({
-		id: CollectionName.GK4,
-		name: "GK4",
-		songIds: Object.freeze([SongName.Bubbly]),
+	[CollectionName.GreenDay]: Object.freeze({
+		id: CollectionName.GreenDay,
+		name: "Green Day",
+		songIds: Object.freeze([SongName.BasketCase, SongName.WhenIComeAround]),
 	}),
 	[CollectionName.WorldFamous]: Object.freeze({
 		id: CollectionName.WorldFamous,
 		name: "World Famous",
-		songIds: Object.freeze([SongName.TTFTF]),
+		songIds: Object.freeze([
+			SongName.TTFTF,
+			SongName.Thunderstruck,
+			SongName.SmokeOnTheWater,
+		]),
+	}),
+	[CollectionName.Darklux]: Object.freeze({
+		id: CollectionName.Darklux,
+		name: "Darklux",
+		songIds: Object.freeze([
+			SongName.EnterSandman,
+			SongName.SweetChildOMine,
+			SongName.WarPigs,
+		]),
 	}),
 });
 
-/** @type {readonly SongCollection[]} */
-export const collectionOptions = Object.freeze([
-	Object.freeze({
-		id: null,
-		name: "ALL",
-		songIds: Object.freeze(Object.keys(songDefinitions)),
-	}),
-	...Object.values(collectionDefinitions),
-]);
+/** @returns {readonly SongCollection[]} Collections currently available to play. */
+export function getCollectionOptions() {
+	const darkluxUnlocked = isDarkluxUnlocked();
+	const darkluxSongs = collectionDefinitions[CollectionName.Darklux].songIds;
+	const allSongIds = Object.keys(songDefinitions).filter(
+		(songId) => !darkluxSongs.includes(songId),
+	);
+	return Object.freeze([
+		Object.freeze({
+			id: null,
+			name: "ALL",
+			songIds: Object.freeze(allSongIds),
+		}),
+		...Object.values(collectionDefinitions).filter(
+			(collection) =>
+				collection.id !== CollectionName.Darklux || darkluxUnlocked,
+		),
+	]);
+}
+
+/**
+ * @param {string} songId Song catalog ID.
+ * @returns {boolean} Whether the song is unlocked for play.
+ */
+export function isSongUnlocked(songId) {
+	const darkluxSongs = collectionDefinitions[CollectionName.Darklux].songIds;
+	return !darkluxSongs.includes(songId) || isDarkluxUnlocked();
+}
 
 /**
  * @param {unknown} value Collection ID.
  * @returns {value is CollectionId} Whether the ID exists in the catalog.
  */
 export function isCollectionId(value) {
+	if (typeof value !== "string") return false;
+	const collection = Object.values(collectionDefinitions).find(
+		(candidate) => candidate.id === value,
+	);
 	return (
-		typeof value === "string" &&
-		Object.values(collectionDefinitions).some(
-			(collection) => collection.id === value,
-		)
+		!!collection &&
+		(collection.id !== CollectionName.Darklux || isDarkluxUnlocked())
 	);
 }

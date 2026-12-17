@@ -485,7 +485,7 @@ export default class GameOverState extends State {
 				? "ENTER NEXT SONG   ESC ABANDON RUSH"
 				: this.saved
 					? "ENTER RETURN TO TITLE   PLAY MENU TO VIEW BOARD"
-					: "ENTER  RETURN TO TITLE    F  FULLSCREEN",
+					: "ENTER  RETURN TO TITLE",
 		);
 	}
 

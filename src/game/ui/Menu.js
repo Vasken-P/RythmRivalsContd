@@ -26,7 +26,6 @@ const MENU_KEYS = [
 	Input.KEYS.ARROW_DOWN,
 	Input.KEYS.ARROW_LEFT,
 	Input.KEYS.ARROW_RIGHT,
-	Input.KEYS.I,
 ];
 
 /** Canvas menu with keyboard and mouse navigation. */
@@ -212,7 +211,7 @@ export default class Menu {
 		);
 		const description =
 			this.page === "options"
-				? `Lanes ${this.lanes.map(laneLabel).join(" ")}. Pause P or Escape. F toggles fullscreen. ${this.binding ? `Press a key for lane ${this.lane + 1}, or Escape to cancel.` : this.message}`
+				? `Lanes ${this.lanes.map(laneLabel).join(" ")}. Pause P or Escape. ${this.binding ? `Press a key for lane ${this.lane + 1}, or Escape to cancel.` : this.message}`
 				: this.page === "exit"
 					? "Close the browser tab or window to exit."
 					: "";
@@ -331,10 +330,6 @@ export default class Menu {
 		}
 		if (this.binding) {
 			input.isMouseButtonPressed(Input.MOUSE.LEFT);
-			return;
-		}
-		if (pressed(Input.KEYS.I) && this.page === "home") {
-			this.go("instructions");
 			return;
 		}
 		if (pressed(Input.KEYS.ESCAPE) && this.page !== "home") {
@@ -506,7 +501,7 @@ export default class Menu {
 			this.message ||
 				(this.page === "options"
 					? "LEFT / RIGHT LANE   ENTER CHANGE   CLICK LANE   ESC BACK"
-					: "UP / DOWN SELECT   ENTER CONFIRM   ESC BACK   F FULLSCREEN"),
+					: "UP / DOWN SELECT   ENTER CONFIRM   ESC BACK"),
 		);
 		context.restore();
 	}

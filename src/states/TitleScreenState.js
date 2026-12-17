@@ -2,13 +2,20 @@ import Input from "../../lib/Input.js";
 import State from "../../lib/State.js";
 import {
 	disableHighscores,
+	isDarkluxUnlocked,
 	loadLocalLeaderboards,
+	unlockDarklux,
 } from "../core/saving/Storage.js";
+import DarkluxDiscoveryPopup, {
+	DARKLUX_DISCOVERY_MESSAGE,
+} from "../game/ui/DarkluxDiscoveryPopup.js";
 import HighscorePromptScreen from "../game/ui/HighscorePromptScreen.js";
 import Menu from "../game/ui/Menu.js";
 
 let startupPromptAnswered = false;
 const TITLE_REVEAL_DURATION = 0.75;
+const DARKLUX_CODE = "felipe";
+const DARKLUX_POPUP_DURATION = 4;
 
 /**
  * Shows the title until the player starts the game or opens the instructions.
@@ -22,7 +29,12 @@ export default class TitleScreenState extends State {
 	/** @type {HighscorePromptScreen} */
 	promptScreen = new HighscorePromptScreen();
 
+	/** @type {DarkluxDiscoveryPopup} */
+	darkluxPopup = new DarkluxDiscoveryPopup();
+
 	showPrompt = false;
+	showDarkluxPopup = false;
+	darkluxPopupTime = 0;
 	startupPromptPending = false;
 	startupTitleRendered = false;
 	promptSelection = 0;
@@ -35,6 +47,10 @@ export default class TitleScreenState extends State {
 	onPromptKeyDown = null;
 	/** @type {((event: MouseEvent) => void) | null} */
 	onPromptClick = null;
+	/** @type {((event: KeyboardEvent) => void) | null} */
+	onDarkluxKeyDown = null;
+	darkluxSequenceIndex = 0;
+	darkluxUnlocked = false;
 
 	/** @param {unknown} props Transition data. @returns {void} */
 	enter(props) {
@@ -53,7 +69,55 @@ export default class TitleScreenState extends State {
 		this.promptError = "";
 		this.highscoresLoading = false;
 		this.startupRevealTime = 0;
+		this.darkluxSequenceIndex = 0;
+		this.darkluxUnlocked = isDarkluxUnlocked();
+		this.showDarkluxPopup = false;
+		this.darkluxPopupTime = 0;
+		this.onDarkluxKeyDown = (event) => this.handleDarkluxKeyDown(event);
+		this.game.canvas.element.addEventListener("keydown", this.onDarkluxKeyDown);
 		this.createMenu();
+	}
+
+	/** @param {KeyboardEvent} event Title-screen keyboard input. @returns {void} */
+	handleDarkluxKeyDown(event) {
+		if (
+			this.darkluxUnlocked ||
+			event.repeat ||
+			event.ctrlKey ||
+			event.altKey ||
+			event.metaKey ||
+			event.key.length !== 1
+		)
+			return;
+
+		const key = event.key.toLowerCase();
+		if (key === DARKLUX_CODE[this.darkluxSequenceIndex]) {
+			this.darkluxSequenceIndex++;
+		} else {
+			this.darkluxSequenceIndex = key === DARKLUX_CODE[0] ? 1 : 0;
+		}
+		if (this.darkluxSequenceIndex !== DARKLUX_CODE.length) return;
+
+		this.darkluxSequenceIndex = 0;
+		try {
+			const newlyUnlocked = unlockDarklux();
+			this.darkluxUnlocked = true;
+			if (newlyUnlocked) {
+				this.showDarkluxPopup = true;
+				this.darkluxPopupTime = DARKLUX_POPUP_DURATION;
+				this.game.canvas.element.setAttribute(
+					"aria-label",
+					`Rhythm Rivals title screen. ${DARKLUX_DISCOVERY_MESSAGE}`,
+				);
+			}
+		} catch (error) {
+			const message = `Could not unlock Darklux: ${error instanceof Error ? error.message : String(error)}`;
+			this.game.canvas.element.setAttribute(
+				"aria-label",
+				`Rhythm Rivals title screen. ${message}`,
+			);
+			console.error("Could not unlock Darklux collection:", error);
+		}
 	}
 
 	/** @returns {void} Create the main menu after the startup choice. */
@@ -165,6 +229,14 @@ export default class TitleScreenState extends State {
 	exit() {
 		this.menu?.dispose();
 		this.menu = null;
+		if (this.onDarkluxKeyDown)
+			this.game.canvas.element.removeEventListener(
+				"keydown",
+				this.onDarkluxKeyDown,
+			);
+		this.onDarkluxKeyDown = null;
+		this.showDarkluxPopup = false;
+		this.darkluxPopupTime = 0;
 		if (this.onPromptKeyDown)
 			this.game.canvas.element.removeEventListener(
 				"keydown",
@@ -183,6 +255,10 @@ export default class TitleScreenState extends State {
 	 */
 	update(_dt) {
 		const elapsed = Math.max(0, _dt);
+		if (this.showDarkluxPopup) {
+			this.darkluxPopupTime = Math.max(0, this.darkluxPopupTime - elapsed);
+			if (this.darkluxPopupTime === 0) this.showDarkluxPopup = false;
+		}
 		if (this.startupPromptPending) {
 			this.startupRevealTime += elapsed;
 			if (this.menu) this.menu.time += elapsed;
@@ -212,5 +288,6 @@ export default class TitleScreenState extends State {
 				this.highscoresLoading,
 			);
 		}
+		if (this.showDarkluxPopup) this.darkluxPopup.render(context);
 	}
 }

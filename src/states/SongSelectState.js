@@ -2,7 +2,7 @@ import { Easing } from "../../lib/Easing.js";
 import Input from "../../lib/Input.js";
 import State from "../../lib/State.js";
 import Timer from "../../lib/Timer.js";
-import { collectionOptions, isCollectionId } from "../config/collections.js";
+import { getCollectionOptions, isCollectionId } from "../config/collections.js";
 import { songDefinitions } from "../config/songs.js";
 import { CANVAS_WIDTH } from "../config.js";
 import ChartParser from "../core/chart/ChartParser.js";
@@ -48,6 +48,9 @@ export default class SongSelectState extends State {
 
 	/** @type {SongChoice[]} */
 	songs = [];
+
+	/** @type {readonly import("../config/collections.js").SongCollection[]} */
+	collections = [];
 
 	/** @type {string[]} */
 	difficulties = [];
@@ -99,6 +102,7 @@ export default class SongSelectState extends State {
 				? props.multiplayer
 				: null;
 		this.startingMultiplayer = false;
+		this.collections = getCollectionOptions();
 		const collectionId =
 			typeof props === "object" &&
 			props !== null &&
@@ -106,7 +110,7 @@ export default class SongSelectState extends State {
 			isCollectionId(props.collectionId)
 				? props.collectionId
 				: null;
-		const requestedCollectionIndex = collectionOptions.findIndex(
+		const requestedCollectionIndex = this.collections.findIndex(
 			(collection) => collection.id === collectionId,
 		);
 		this.selectedCollectionIndex = Math.max(0, requestedCollectionIndex);
@@ -147,7 +151,7 @@ export default class SongSelectState extends State {
 
 	/** @returns {import("../config/collections.js").SongCollection} Current collection. */
 	get currentCollection() {
-		return collectionOptions[this.selectedCollectionIndex];
+		return this.collections[this.selectedCollectionIndex];
 	}
 
 	/** @returns {void} Invalidate pending chart requests when leaving. */
@@ -317,8 +321,8 @@ export default class SongSelectState extends State {
 	selectCollection(direction) {
 		const currentSongId = this.currentChoice.id;
 		this.selectedCollectionIndex =
-			(this.selectedCollectionIndex + direction + collectionOptions.length) %
-			collectionOptions.length;
+			(this.selectedCollectionIndex + direction + this.collections.length) %
+			this.collections.length;
 		this.songs = this.currentCollection.songIds.map((id) => ({
 			id,
 			song: songDefinitions[id],
