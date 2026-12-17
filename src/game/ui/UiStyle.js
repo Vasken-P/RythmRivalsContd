@@ -106,7 +106,7 @@ export function drawCenteredText(
 export function drawHealthBar(context, health, x, y, width, height) {
 	const radius = 4;
 	const fillHeight = (height * Math.max(0, Math.min(100, health))) / 100;
-	context.fillStyle = "rgba(0, 0, 0, 0.75)";
+	context.fillStyle = "rgba(0, 0, 0, 0.8)";
 	context.beginPath();
 	context.roundRect(x - 4, y - 4, width + 8, height + 8, radius);
 	context.fill();

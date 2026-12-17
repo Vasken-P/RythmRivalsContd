@@ -56,7 +56,7 @@ const NOTE_TRAVEL_TIME = 1500;
 const LANE_TOP = 63;
 const LANE_BOTTOM_PADDING = 31;
 const LANE_LABEL_INSET = 4;
-const LANE_BACKDROP_PADDING = 7;
+const LANE_BACKDROP_PADDING = 10;
 const HUD_HEIGHT = LANE_TOP;
 const PROGRESS_BAR_HEIGHT = 5;
 const HUD_GLYPH_WIDTH = 6;
@@ -700,7 +700,7 @@ export default class PlayState extends State {
 		drawHealthBar(
 			context,
 			this.displayHealth,
-			laneLeft - 20,
+			laneLeft - 24,
 			LANE_TOP + (LANE_HEIGHT - healthBarHeight) / 2,
 			8,
 			healthBarHeight,
@@ -738,7 +738,7 @@ export default class PlayState extends State {
 			}
 		}
 		
-		context.fillStyle = "rgba(0, 0, 0, 0.9)";
+		context.fillStyle = "rgba(0, 0, 0, 0.8)";
 		context.beginPath();
 		context.roundRect(
 			laneLeft - LANE_BACKDROP_PADDING,
