@@ -74,10 +74,7 @@ export default class TitleScreenState extends State {
 		this.showDarkluxPopup = false;
 		this.darkluxPopupTime = 0;
 		this.onDarkluxKeyDown = (event) => this.handleDarkluxKeyDown(event);
-		this.game.canvas.element.addEventListener(
-			"keydown",
-			this.onDarkluxKeyDown,
-		);
+		this.game.canvas.element.addEventListener("keydown", this.onDarkluxKeyDown);
 		this.createMenu();
 	}
 
@@ -114,8 +111,11 @@ export default class TitleScreenState extends State {
 				);
 			}
 		} catch (error) {
-			this.menu.message = `Could not unlock Darklux: ${error instanceof Error ? error.message : String(error)}`;
-			this.menu.announce();
+			const message = `Could not unlock Darklux: ${error instanceof Error ? error.message : String(error)}`;
+			this.game.canvas.element.setAttribute(
+				"aria-label",
+				`Rhythm Rivals title screen. ${message}`,
+			);
 			console.error("Could not unlock Darklux collection:", error);
 		}
 	}

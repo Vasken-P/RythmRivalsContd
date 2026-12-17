@@ -1,5 +1,5 @@
-import { CollectionName, SongName } from "../enums.js";
 import { isDarkluxUnlocked } from "../core/saving/Storage.js";
+import { CollectionName, SongName } from "../enums.js";
 import { songDefinitions } from "./songs.js";
 
 /** @typedef {"beginner-on-easy" | "gk1" | "gk2" | "gk4" | "world-famous" | "darklux"} CollectionId */
@@ -35,7 +35,11 @@ export const collectionDefinitions = Object.freeze({
 	[CollectionName.WorldFamous]: Object.freeze({
 		id: CollectionName.WorldFamous,
 		name: "World Famous",
-		songIds: Object.freeze([SongName.TTFTF, SongName.Thunderstruck, SongName.SmokeOnTheWater]),
+		songIds: Object.freeze([
+			SongName.TTFTF,
+			SongName.Thunderstruck,
+			SongName.SmokeOnTheWater,
+		]),
 	}),
 	[CollectionName.Darklux]: Object.freeze({
 		id: CollectionName.Darklux,

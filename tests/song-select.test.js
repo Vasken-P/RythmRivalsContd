@@ -50,16 +50,18 @@ const chartWithAllDifficulties = [
 ].join("\n");
 const expertOnlyChart = `${chartSongMetadata}\n[ExpertSingle]\n{\n  0 = N 0 0\n}`;
 const newSongIds = [
+	SongName.BadApple,
 	SongName.BasketCase,
 	SongName.EnterSandman,
+	SongName.LastChristmas,
+	SongName.MarryYou,
+	SongName.SmokeOnTheWater,
 	SongName.SweetChildOMine,
+	SongName.TheChain,
 	SongName.Thunderstruck,
+	SongName.VivaLaVida,
 	SongName.WarPigs,
 	SongName.WhenIComeAround,
-	SongName.SmokeOnTheWater,
-	SongName.LastChristmas,
-	SongName.BadApple,
-	SongName.TheChain,
 ];
 
 /** Create a song selector with mocked input, services and chart requests. */
@@ -111,7 +113,10 @@ test("new songs reference existing artwork, audio, and playable chart data", () 
 	for (const songId of newSongIds) {
 		const song = songDefinitions[songId];
 		assert.ok(song, `Song ${songId} is registered`);
-		assert.ok(existsSync(song.coverPath.slice(2)), `${song.name} artwork exists`);
+		assert.ok(
+			existsSync(song.coverPath.slice(2)),
+			`${song.name} artwork exists`,
+		);
 		assert.ok(existsSync(song.audioPath.slice(2)), `${song.name} audio exists`);
 		assert.ok(existsSync(song.chartPath.slice(2)), `${song.name} chart exists`);
 
@@ -193,6 +198,8 @@ test("collection catalog includes the requested song memberships", () => {
 	]);
 	assert.deepEqual(collectionDefinitions[CollectionName.WorldFamous].songIds, [
 		SongName.TTFTF,
+		SongName.Thunderstruck,
+		SongName.SmokeOnTheWater,
 	]);
 });
 

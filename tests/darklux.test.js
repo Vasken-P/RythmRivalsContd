@@ -81,8 +81,10 @@ test("typing Felipe once unlocks Darklux and makes its songs playable", () => {
 			SongName.WhenIComeAround,
 			SongName.SmokeOnTheWater,
 			SongName.LastChristmas,
+			SongName.MarryYou,
 			SongName.BadApple,
 			SongName.TheChain,
+			SongName.VivaLaVida,
 		]) {
 			assert.equal(getCollectionOptions()[0].songIds.includes(songId), true);
 			assert.equal(isSongUnlocked(songId), true);
@@ -100,23 +102,23 @@ test("typing Felipe once unlocks Darklux and makes its songs playable", () => {
 			"you discovered a new collection, rock on!",
 		);
 		const popupFills = [];
+		const popupOutlines = [];
 		state.menu.render = () => {};
 		state.render({
 			fillRect(...args) {
 				popupFills.push(args);
 			},
-			strokeRect() {},
+			strokeRect() {
+				popupOutlines.push(this.strokeStyle);
+			},
 		});
 		assert.ok(popupFills.length > 0);
+		assert.deepEqual(popupOutlines, ["#8061a3", "#dfc5ff"]);
 		assert.deepEqual(
 			getCollectionOptions().find(
 				(collection) => collection.id === CollectionName.Darklux,
 			).songIds,
-			[
-				SongName.EnterSandman,
-				SongName.SweetChildOMine,
-				SongName.WarPigs,
-			],
+			[SongName.EnterSandman, SongName.SweetChildOMine, SongName.WarPigs],
 		);
 		for (const songId of [
 			SongName.EnterSandman,

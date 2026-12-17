@@ -22,12 +22,9 @@ export const songDefinitions = Object.freeze({
 	}),
 	[SongName.BadApple]: Object.freeze({
 		name: "Bad Apple!! (ft. nomico)",
-		coverPath:
-			"./assets/songs/Bad Apple/album.jpg",
-		chartPath:
-			"./assets/songs/Bad Apple/notes.chart",
-		audioPath:
-			"./assets/songs/Bad Apple/bad-apple-8-bit.mp3",
+		coverPath: "./assets/songs/Bad Apple/album.jpg",
+		chartPath: "./assets/songs/Bad Apple/notes.chart",
+		audioPath: "./assets/songs/Bad Apple/bad-apple-8-bit.mp3",
 		difficulty: "EasySingle",
 		audioStartOffset: -14.09,
 	}),
@@ -87,14 +84,19 @@ export const songDefinitions = Object.freeze({
 		difficulty: "EasySingle",
 		audioStartOffset: -0.51,
 	}),
+	[SongName.MarryYou]: Object.freeze({
+		name: "Marry You",
+		coverPath: "./assets/songs/Marry You/album.jpg",
+		chartPath: "./assets/songs/Marry You/notes.chart",
+		audioPath: "./assets/songs/Marry You/marry-you-8-bit.mp3",
+		difficulty: "EasySingle",
+		audioStartOffset: -0.17,
+	}),
 	[SongName.SmokeOnTheWater]: Object.freeze({
 		name: "Smoke on the Water",
-		coverPath:
-			"./assets/songs/Smoke on the Water/album.jpg",
-		chartPath:
-			"./assets/songs/Smoke on the Water/notes.chart",
-		audioPath:
-			"./assets/songs/Smoke on the Water/smoke-on-the-water-8-bit.mp3",
+		coverPath: "./assets/songs/Smoke on the Water/album.jpg",
+		chartPath: "./assets/songs/Smoke on the Water/notes.chart",
+		audioPath: "./assets/songs/Smoke on the Water/smoke-on-the-water-8-bit.mp3",
 		difficulty: "EasySingle",
 		audioStartOffset: -2.32,
 	}),
@@ -102,7 +104,8 @@ export const songDefinitions = Object.freeze({
 		name: "Sweet Child o' Mine",
 		coverPath: "./assets/songs/Sweet Child o' Mine/album.jpg",
 		chartPath: "./assets/songs/Sweet Child o' Mine/notes.chart",
-		audioPath: "./assets/songs/Sweet Child o' Mine/sweet-child-o-mine-8-bit.mp3",
+		audioPath:
+			"./assets/songs/Sweet Child o' Mine/sweet-child-o-mine-8-bit.mp3",
 		difficulty: "EasySingle",
 		audioStartOffset: -0.66,
 	}),
@@ -137,6 +140,14 @@ export const songDefinitions = Object.freeze({
 		audioPath: "./assets/songs/TTF&F/through-the-fire-and-flames.mp3",
 		difficulty: "EasySingle",
 		audioStartOffset: -0.25,
+	}),
+	[SongName.VivaLaVida]: Object.freeze({
+		name: "Viva la Vida",
+		coverPath: "./assets/songs/Viva la Vida/album.jpg",
+		chartPath: "./assets/songs/Viva la Vida/notes.chart",
+		audioPath: "./assets/songs/Viva la Vida/viva-la-vida-8-bit.mp3",
+		difficulty: "EasySingle",
+		audioStartOffset: -0.54,
 	}),
 	[SongName.WarPigs]: Object.freeze({
 		name: "War Pigs",

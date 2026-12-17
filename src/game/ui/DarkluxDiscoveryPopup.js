@@ -14,10 +14,10 @@ export default class DarkluxDiscoveryPopup {
 		context.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 		context.fillStyle = "rgba(14, 42, 56, 0.98)";
 		context.fillRect(PANEL.x, PANEL.y, PANEL.width, PANEL.height);
-		context.strokeStyle = "#ff6b57";
+		context.strokeStyle = "#8061a3";
 		context.lineWidth = 3;
 		context.strokeRect(PANEL.x, PANEL.y, PANEL.width, PANEL.height);
-		context.strokeStyle = "#9d3c38";
+		context.strokeStyle = "#dfc5ff";
 		context.lineWidth = 1;
 		context.strokeRect(
 			PANEL.x + 7,

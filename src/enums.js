@@ -32,6 +32,8 @@ export const SongName = {
 	LastChristmas: "last-christmas",
 	BadApple: "bad-apple",
 	TheChain: "the-chain",
+	MarryYou: "marry-you",
+	VivaLaVida: "viva-la-vida",
 };
 
 /** @type {{ GKSet1: "gk-set-1", GKSet2: "gk-set-2" }} */

@@ -7,10 +7,7 @@ import {
 	isBossRushFinalSong,
 	isBossRushRun,
 } from "@src/config/bossRushes.js";
-import {
-	isCollectionId,
-	isSongUnlocked,
-} from "@src/config/collections.js";
+import { isCollectionId, isSongUnlocked } from "@src/config/collections.js";
 import { songDefinitions } from "@src/config/songs.js";
 import { CANVAS_HEIGHT, CANVAS_WIDTH, DEBUG_TOGGLE_KEY } from "@src/config.js";
 import { playHitSound } from "@src/core/audio/HitSound.js";
@@ -268,7 +265,8 @@ export default class PlayState extends State {
 			const multiplayer = props.multiplayer;
 			const prepared = multiplayer.prepared;
 			if (!isSongUnlocked(prepared.songId)) {
-				this.error = "This song is locked. Find the Darklux easter egg to play it.";
+				this.error =
+					"This song is locked. Find the Darklux easter egg to play it.";
 				return;
 			}
 			const client = multiplayer.client;
@@ -302,7 +300,8 @@ export default class PlayState extends State {
 
 		if (isSongSelection(props)) {
 			if (!isSongUnlocked(props.songId)) {
-				this.error = "This song is locked. Find the Darklux easter egg to play it.";
+				this.error =
+					"This song is locked. Find the Darklux easter egg to play it.";
 				return;
 			}
 			const song = songDefinitions[props.songId];
