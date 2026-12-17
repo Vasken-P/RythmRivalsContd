@@ -58,7 +58,7 @@ export const songDefinitions = Object.freeze({
 		chartPath: "./assets/songs/Cicada/notes.chart",
 		audioPath: "./assets/songs/Cicada/good-kid-cicada-8-bit.mp3",
 		difficulty: "EasySingle",
-		audioStartOffset: -1.2,
+		audioStartOffset: -1.18,
 	}),
 	[SongName.Discipline]: Object.freeze({
 		name: "Discipline",
@@ -66,7 +66,7 @@ export const songDefinitions = Object.freeze({
 		chartPath: "./assets/songs/Discipline/notes.chart",
 		audioPath: "./assets/songs/Discipline/discipline-8-bit.mp3",
 		difficulty: "EasySingle",
-		audioStartOffset: -1.3,
+		audioStartOffset: -1.2,
 	}),
 	[SongName.Drifting]: Object.freeze({
 		name: "Drifting",

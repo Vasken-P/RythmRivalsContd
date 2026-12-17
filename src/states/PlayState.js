@@ -45,12 +45,39 @@ import {
 	drawText,
 } from "@src/game/ui/UiStyle.js";
 
+const MAX_HEALTH = 100;
+const DEFAULT_COUNTDOWN_SECONDS = 3;
+const HEALTH_TWEEN_DURATION_SECONDS = 0.2;
+const MULTIPLAYER_STATS_INTERVAL_SECONDS = 0.5;
+const HEALTH_BAR_HEIGHT_RATIO = 0.75;
 const LANE_WIDTH = 52;
-const TARGET_Y = 280;
+const TARGET_Y = 288;
 const NOTE_TRAVEL_TIME = 1500;
-const LANE_TOP = 39;
+const LANE_TOP = 63;
+const LANE_BOTTOM_PADDING = 31;
+const LANE_LABEL_INSET = 4;
+const LANE_BACKDROP_PADDING = 7;
 const HUD_HEIGHT = LANE_TOP;
 const PROGRESS_BAR_HEIGHT = 5;
+const HUD_GLYPH_WIDTH = 6;
+const HUD_STATS_GAP = 16;
+const LANE_SPRITE_OPACITY = 0.8;
+const TARGET_LINE_HEIGHT = 4;
+const NOTE_STEM_WIDTH = 6;
+const NOTE_SPAWN_Y = 45;
+const NOTE_RENDER_MARGIN = 25;
+const HIT_EFFECT_DURATION = 260;
+const HIT_EFFECT_SPREAD_START = 22;
+const HIT_EFFECT_SPREAD_INTERVAL = 30;
+const HIT_EFFECT_MARKER_SIZE = 4;
+const GAMEPLAY_STROKE_WIDTH = 2;
+const BOSS_NOTE_SPRITE_SIZE = 56;
+const BOSS_NOTE_OUTLINE_SIZE = 38;
+const BOSS_NOTE_BLINK_INTERVAL = 120;
+const BOSS_ATTACK_INDICATOR_SIZE = 36;
+const BOSS_ATTACK_SIDE_OFFSET = 24;
+const BOSS_CHAIN_FEEDBACK_DURATION = 700;
+const BOSS_THROW_START_Y = 245;
 
 /**
  * @typedef {object} SongSelection
@@ -140,10 +167,10 @@ export default class PlayState extends State {
 	session = null;
 
 	/** @type {number} */
-	health = 100;
+	health = MAX_HEALTH;
 
 	/** @type {number} */
-	displayHealth = 100;
+	displayHealth = MAX_HEALTH;
 
 	/** @type {(() => void) | null} */
 	healthSubscription = null;
@@ -208,8 +235,8 @@ export default class PlayState extends State {
 		this.healthSubscription?.();
 		this.healthSubscription = null;
 		this.playTimer.cancelAll();
-		this.health = 100;
-		this.displayHealth = 100;
+		this.health = MAX_HEALTH;
+		this.displayHealth = MAX_HEALTH;
 		this.loadGeneration++;
 		this.session = null;
 		this.loading = false;
@@ -423,7 +450,7 @@ export default class PlayState extends State {
 			{
 				...options,
 				boss: this.bossEnabled,
-				countdown: options.countdown ?? 3,
+				countdown: options.countdown ?? DEFAULT_COUNTDOWN_SECONDS,
 				allowPause: options.allowPause ?? true,
 				onHit: (judgement) => playHitSound(output, judgement),
 			},
@@ -442,9 +469,14 @@ export default class PlayState extends State {
 			if (this.displayHealth === health) return;
 
 			this.playTimer.cancelAll();
-			this.playTimer.tween(this, { displayHealth: health }, 0.2, {
-				easing: Easing.easeOutQuad,
-			});
+			this.playTimer.tween(
+				this,
+				{ displayHealth: health },
+				HEALTH_TWEEN_DURATION_SECONDS,
+				{
+					easing: Easing.easeOutQuad,
+				},
+			);
 		});
 		this.loading = false;
 		this.error = null;
@@ -504,8 +536,8 @@ export default class PlayState extends State {
 		this.session.update(_dt);
 		if (this.multiplayerClient) {
 			this.multiplayerStatsElapsed += Math.max(0, _dt);
-			if (this.multiplayerStatsElapsed >= 0.5) {
-				this.multiplayerStatsElapsed %= 0.5;
+			if (this.multiplayerStatsElapsed >= MULTIPLAYER_STATS_INTERVAL_SECONDS) {
+				this.multiplayerStatsElapsed %= MULTIPLAYER_STATS_INTERVAL_SECONDS;
 				void this.sendMultiplayerStats(false);
 			}
 		}
@@ -595,7 +627,7 @@ export default class PlayState extends State {
 
 		const session = this.session;
 		const laneLeft = (CANVAS_WIDTH - LANE_WIDTH * this.laneCount) / 2;
-		const laneHeight = TARGET_Y + 31 - LANE_TOP;
+		const LANE_HEIGHT = TARGET_Y + LANE_BOTTOM_PADDING - LANE_TOP;
 		context.fillStyle = "rgba(14, 42, 56, 0.98)";
 		context.fillRect(0, 0, CANVAS_WIDTH, HUD_HEIGHT);
 
@@ -604,15 +636,16 @@ export default class PlayState extends State {
 		const comboText = `COMBO: ${session.engine.combo}`;
 		const difficultyText = `DIFFICULTY: ${this.difficulty?.toUpperCase() ?? "DEMO"}`;
 		/** @param {string} text @returns {number} */
-		const textWidth = (text) => text.length * 6;
-		const statsWidth = textWidth(missesText) + 16 + textWidth(comboText);
+		const textWidth = (text) => text.length * HUD_GLYPH_WIDTH;
+		const statsWidth =
+			textWidth(missesText) + HUD_STATS_GAP + textWidth(comboText);
 		const statsLeft = Math.floor((CANVAS_WIDTH - statsWidth) / 2);
 		drawText(context, scoreText, 12, 24, 8, "#fff4d6");
 		drawText(context, missesText, statsLeft, 24, 8, "#fff4d6");
 		drawText(
 			context,
 			comboText,
-			statsLeft + textWidth(missesText) + 16,
+			statsLeft + textWidth(missesText) + HUD_STATS_GAP,
 			24,
 			8,
 			"#fff4d6",
@@ -627,10 +660,13 @@ export default class PlayState extends State {
 		);
 		if (this.multiplayerClient && this.remotePlayer) {
 			const remote = this.remotePlayer;
+			const remoteStatsText = `P${remote.slot} SCORE: ${remote.score}  COMBO: ${remote.combo}`;
 			drawText(
 				context,
-				`P${remote.slot} SCORE: ${remote.score}  COMBO: ${remote.combo}`,
-				Math.floor((CANVAS_WIDTH - 34 * 6) / 2),
+				remoteStatsText,
+				Math.floor(
+					(CANVAS_WIDTH - textWidth(remoteStatsText)) / 2,
+				),
 				36,
 				8,
 				"#9ce5d8",
@@ -659,13 +695,13 @@ export default class PlayState extends State {
 			progress,
 		);
 
-		const healthBarHeight = laneHeight * 0.75;
+		const healthBarHeight = LANE_HEIGHT * HEALTH_BAR_HEIGHT_RATIO;
 
 		drawHealthBar(
 			context,
 			this.displayHealth,
-			laneLeft - 12,
-			LANE_TOP + (laneHeight - healthBarHeight) / 2,
+			laneLeft - 20,
+			LANE_TOP + (LANE_HEIGHT - healthBarHeight) / 2,
 			8,
 			healthBarHeight,
 		);
@@ -701,28 +737,38 @@ export default class PlayState extends State {
 				);
 			}
 		}
+		
+		context.fillStyle = "rgba(0, 0, 0, 0.9)";
+		context.beginPath();
+		context.roundRect(
+			laneLeft - LANE_BACKDROP_PADDING,
+			HUD_HEIGHT,
+			LANE_WIDTH * this.laneCount + LANE_BACKDROP_PADDING * 2,
+			LANE_HEIGHT + LANE_BACKDROP_PADDING,
+			4,
+		);
+		context.fill();
 
 		for (let lane = 0; lane < this.laneCount; lane++) {
 			const x = laneLeft + lane * LANE_WIDTH;
+			const label = laneLabel(session.lanes[lane]);
 			const sprite = getSprite(NOTE_LANES[lane].laneImage);
 			if (sprite?.complete && sprite.naturalWidth && sprite.naturalHeight) {
 				context.save();
-				context.globalAlpha *= 0.8;
-				context.drawImage(sprite, x, LANE_TOP, LANE_WIDTH, laneHeight);
+				context.globalAlpha *= LANE_SPRITE_OPACITY;
+				context.drawImage(sprite, x, LANE_TOP, LANE_WIDTH, LANE_HEIGHT);
 				context.restore();
 			} else {
 				context.fillStyle = "rgba(0, 0, 0, 0.82)";
-				context.fillRect(x, LANE_TOP, LANE_WIDTH, laneHeight);
+				context.fillRect(x, LANE_TOP, LANE_WIDTH, LANE_HEIGHT);
 				context.strokeStyle = "#555";
-				context.strokeRect(x, LANE_TOP, LANE_WIDTH, laneHeight);
+				context.strokeRect(x, LANE_TOP, LANE_WIDTH, LANE_HEIGHT);
 			}
 			drawText(
 				context,
-				laneLabel(session.lanes[lane]),
-				Math.round(
-					x + LANE_WIDTH / 2 - laneLabel(session.lanes[lane]).length * 3,
-				),
-				307,
+				label,
+				Math.round(x + LANE_WIDTH / 2 - textWidth(label) / 2),
+				LANE_TOP + LANE_HEIGHT - LANE_LABEL_INSET,
 				8,
 				"#fff4d6",
 			);
@@ -734,10 +780,15 @@ export default class PlayState extends State {
 		);
 		context.save();
 		context.beginPath();
-		context.rect(laneLeft, LANE_TOP, LANE_WIDTH * this.laneCount, laneHeight);
+		context.rect(laneLeft, LANE_TOP, LANE_WIDTH * this.laneCount, LANE_HEIGHT);
 		context.clip();
 		context.fillStyle = "#ffffff";
-		context.fillRect(laneLeft, TARGET_Y - 2, LANE_WIDTH * this.laneCount, 4);
+		context.fillRect(
+			laneLeft,
+			TARGET_Y - TARGET_LINE_HEIGHT / 2,
+			LANE_WIDTH * this.laneCount,
+			TARGET_LINE_HEIGHT,
+		);
 		for (let lane = 0; lane < this.laneCount; lane++) {
 			renderNoteTarget(
 				context,
@@ -758,31 +809,44 @@ export default class PlayState extends State {
 			const y =
 				TARGET_Y -
 				((note.strumTime - session.conductor.songPosition) / NOTE_TRAVEL_TIME) *
-					(TARGET_Y - 45);
-			const endY = y - (note.duration / NOTE_TRAVEL_TIME) * (TARGET_Y - 45);
-			if (endY > TARGET_Y + 25 || y < 45) continue;
+					(TARGET_Y - NOTE_SPAWN_Y);
+			const endY =
+				y - (note.duration / NOTE_TRAVEL_TIME) * (TARGET_Y - NOTE_SPAWN_Y);
+			if (endY > TARGET_Y + NOTE_RENDER_MARGIN || y < NOTE_SPAWN_Y) continue;
 
 			context.fillStyle = NOTE_LANES[note.lane]?.color ?? "#ffffff";
 			if (note.duration > 0) {
-				const top = Math.max(45, endY);
+				const top = Math.max(NOTE_SPAWN_Y, endY);
 				const bottom = Math.min(TARGET_Y, y);
 				if (bottom > top) {
 					context.fillRect(
-						laneLeft + note.lane * LANE_WIDTH + LANE_WIDTH / 2 - 3,
+						laneLeft +
+							note.lane * LANE_WIDTH +
+							LANE_WIDTH / 2 -
+							NOTE_STEM_WIDTH / 2,
 						Math.round(top),
-						6,
+						NOTE_STEM_WIDTH,
 						Math.ceil(bottom - top),
 					);
 				}
 			}
-			if (note.status !== "pending" || y > TARGET_Y + 25) continue;
+			if (note.status !== "pending" || y > TARGET_Y + NOTE_RENDER_MARGIN)
+				continue;
 			const x = laneLeft + note.lane * LANE_WIDTH + LANE_WIDTH / 2;
 			if (note === session.boss?.specialNote) {
 				context.save();
 				context.strokeStyle =
-					Math.floor(bossTime / 120) % 2 ? "#ffffff" : "#ffd23f";
-				context.lineWidth = 2;
-				context.strokeRect(x - 19, Math.round(y) - 19, 38, 38);
+					Math.floor(bossTime / BOSS_NOTE_BLINK_INTERVAL) % 2
+						? "#ffffff"
+						: "#ffd23f";
+				context.lineWidth = GAMEPLAY_STROKE_WIDTH;
+				const outlineInset = BOSS_NOTE_OUTLINE_SIZE / 2;
+				context.strokeRect(
+					x - outlineInset,
+					Math.round(y) - outlineInset,
+					BOSS_NOTE_OUTLINE_SIZE,
+					BOSS_NOTE_OUTLINE_SIZE,
+				);
 				renderBossNote(
 					context,
 					getSprite(ImageName.BossNote),
@@ -807,17 +871,30 @@ export default class PlayState extends State {
 			const hit = session.recentHits[lane];
 			if (!hit) continue;
 			const age = session.conductor.songPosition - hit.time;
-			if (age < 0 || age >= 260) continue;
+			if (age < 0 || age >= HIT_EFFECT_DURATION) continue;
 			const x = laneLeft + lane * LANE_WIDTH + LANE_WIDTH / 2;
-			const spread = 22 + Math.floor(age / 30);
+			const spread =
+				HIT_EFFECT_SPREAD_START +
+				Math.floor(age / HIT_EFFECT_SPREAD_INTERVAL);
 			context.save();
-			context.globalAlpha = 1 - age / 260;
+			context.globalAlpha = 1 - age / HIT_EFFECT_DURATION;
 			context.strokeStyle = hit.judgement === "perfect" ? "#fff4a8" : "#ffffff";
-			context.lineWidth = 2;
+			context.lineWidth = GAMEPLAY_STROKE_WIDTH;
 			context.strokeRect(x - spread, TARGET_Y - spread, spread * 2, spread * 2);
 			context.fillStyle = hit.judgement === "perfect" ? "#fff4a8" : "#ffffff";
-			context.fillRect(x - spread - 2, TARGET_Y - 2, 4, 4);
-			context.fillRect(x + spread - 2, TARGET_Y - 2, 4, 4);
+			const markerInset = HIT_EFFECT_MARKER_SIZE / 2;
+			context.fillRect(
+				x - spread - markerInset,
+				TARGET_Y - markerInset,
+				HIT_EFFECT_MARKER_SIZE,
+				HIT_EFFECT_MARKER_SIZE,
+			);
+			context.fillRect(
+				x + spread - markerInset,
+				TARGET_Y - markerInset,
+				HIT_EFFECT_MARKER_SIZE,
+				HIT_EFFECT_MARKER_SIZE,
+			);
 			context.restore();
 		}
 		context.restore();
@@ -829,29 +906,44 @@ export default class PlayState extends State {
 			renderBossNote(
 				context,
 				getSprite(ImageName.BossNoteThrown),
-				(CANVAS_WIDTH - 56) * (1 - progress) + targetX * progress,
-				245 * (1 - progress) + 45 * progress,
+				(CANVAS_WIDTH - BOSS_NOTE_SPRITE_SIZE) * (1 - progress) +
+					targetX * progress,
+				BOSS_THROW_START_Y * (1 - progress) + NOTE_SPAWN_Y * progress,
 				bossTime,
 				true,
 			);
 		}
 		const attack = session.boss?.attack;
 		if (attack) {
-			const leftX = laneLeft - 24;
-			const rightX = laneLeft + LANE_WIDTH * this.laneCount + 24;
+			const leftX = laneLeft - BOSS_ATTACK_SIDE_OFFSET;
+			const rightX =
+				laneLeft + LANE_WIDTH * this.laneCount + BOSS_ATTACK_SIDE_OFFSET;
 			const x = attack.side === "left" ? leftX : rightX;
 			context.save();
 			context.strokeStyle = "#fff4a8";
-			context.lineWidth = 2;
-			context.strokeRect(x - 18, TARGET_Y - 18, 36, 36);
-			drawText(context, "SPACE", x - 15, 307, 6, "#fff4d6");
+			context.lineWidth = GAMEPLAY_STROKE_WIDTH;
+			const indicatorInset = BOSS_ATTACK_INDICATOR_SIZE / 2;
+			context.strokeRect(
+				x - indicatorInset,
+				TARGET_Y - indicatorInset,
+				BOSS_ATTACK_INDICATOR_SIZE,
+				BOSS_ATTACK_INDICATOR_SIZE,
+			);
+			drawText(
+				context,
+				"SPACE",
+				x - textWidth("SPACE") / 2,
+				LANE_TOP + LANE_HEIGHT - LANE_LABEL_INSET,
+				6,
+				"#fff4d6",
+			);
 			if (bossTime >= attack.start) {
 				const position = percussionPosition(
 					attack,
 					bossTime,
 					leftX,
 					rightX,
-					45,
+					NOTE_SPAWN_Y,
 					TARGET_Y,
 				);
 				if (position.jumping) {
@@ -862,7 +954,7 @@ export default class PlayState extends State {
 						position.y,
 						position.frame,
 					);
-				} else if (position.y <= TARGET_Y + 25) {
+				} else if (position.y <= TARGET_Y + NOTE_RENDER_MARGIN) {
 					renderPercussionNote(
 						context,
 						getSprite(ImageName.PercussionNote),
@@ -881,8 +973,8 @@ export default class PlayState extends State {
 				impact.side === "chart"
 					? laneLeft + impact.lane * LANE_WIDTH + LANE_WIDTH / 2
 					: impact.side === "left"
-						? laneLeft - 24
-						: laneLeft + LANE_WIDTH * this.laneCount + 24;
+						? laneLeft - BOSS_ATTACK_SIDE_OFFSET
+						: laneLeft + LANE_WIDTH * this.laneCount + BOSS_ATTACK_SIDE_OFFSET;
 			renderBossImpact(context, x, TARGET_Y, age, impact.count);
 			if (impact.side !== "chart") {
 				renderBossCombo(
@@ -894,7 +986,7 @@ export default class PlayState extends State {
 					impact.count,
 					age,
 				);
-			} else if (age >= 0 && age < 700) {
+			} else if (age >= 0 && age < BOSS_CHAIN_FEEDBACK_DURATION) {
 				context.fillStyle = "rgba(14, 42, 56, 0.9)";
 				context.fillRect(220, 48, 200, 20);
 				drawText(context, "BOUNCE CHAIN! SPACE!", 232, 62, 8, "#fff4a8");
