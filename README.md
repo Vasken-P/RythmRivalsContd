@@ -1,25 +1,45 @@
-# Final Project
+# Rhythm Rivals
 
-- [x] Read the [project requirements](http://game.singh.gg/docs/project/requirements).
-- [x] Replace the sample proposal below with the one for your game idea.
-- [x] Submit your proposal by November 17 @ 23:59 and get it greenlit by Vik.
-- [x] Place any assets in `assets/` and add them to `src/assets.js`.
-- [x] Decide on a width and height inside `src/config.js`. They will most likely be determined by the size of the assets you find. Pixel-art game? Set `PIXEL_ART` to `true`.
-- [x] Build one feature per branch, constantly referring to your contract to keep yourself on track.
-- [x] Keep the **Checks** workflow green: write JSDoc as you go, and put shared typedefs in `src/globals.d.ts`.
-- [ ] Push the `slice` tag before class on December 8.
-- [ ] Amend your contract and add the Playtest section by December 11.
-- [ ] Record your video in Teams and share it with Vik, fill in the Final evidence tab of the Contract Builder, download the itch.io build (see below), and upload to the game jam by December 17.
-- [ ] Good luck, you got this!
+> A Guitar Hero–style rhythm game for the browser: play community-made charts to 8-bit covers, survive a Boss Rush, or race a friend online.
 
-The checks cover the game, not editor history in `.history/` or the bundled
-third-party skills. New `.history/` files are ignored by Git; files already
-tracked there remain tracked until explicitly removed from the index.
-Biome-checked files use LF line endings, including on Windows. If an existing
-checkout still has CRLF endings, run `npx --yes @biomejs/biome@2.5.7 format --write .`
-and review the formatting changes before committing.
+## Who it's for
 
-Implementation tasks and ownership: [Project implementation plan](docs/implementation-plan.md).
+Anyone who likes rhythm games and wants to jump in from a browser, from beginners (there's a "beginner on easy" collection) to players chasing high scores on Hard.
+
+## Background
+
+Rhythm Rivals is our **Game Programming** final project at John Abbott College, built by a team of two. It runs on the course's JavaScript canvas engine, with a Node.js server for online play.
+
+## Features
+
+- **Singleplayer:** choose a song and difficulty from a tweened carousel, with hold notes, optional bonus notes, a health bar and a song progress bar.
+- **Charts:** songs use the `.chart` format from the Clone Hero community, so new songs need no code. The highway only draws the lanes a chart uses, up to eight.
+- **Boss Rush:** three shuffled songs in a row with score carried across them. A boss appears in the final song and throws notes you have to counter.
+- **Online multiplayer:** create a room, share the six-character code, and play the same song at the same moment as a friend while watching each other's stats.
+- **Leaderboards and options:** high scores per song and difficulty, rebindable keys, master volume, and song collections.
+
+## Built with
+
+JavaScript (ES modules) · HTML5 Canvas · Node.js · WebSockets (`ws`) · `node:test` · Biome
+
+## How to run
+
+```sh
+npm install
+npm start          # serves the game and the multiplayer rooms at http://localhost:3000
+npm test           # runs the automated tests
+```
+
+For singleplayer only, any local web server pointed at the repository root also works.
+
+## Team
+
+- **Vasken Poitras** ([@Vasken-P](https://github.com/Vasken-P)): song import and audio syncing, procedural lanes, song select with its tweened carousel, pause screen and volume, leaderboards, health and progress bars, song collections, the Boss Rush mode, and online multiplayer.
+- **Xavier Mohammed** ([@PolaricksX](https://github.com/PolaricksX)): the original proposal, the base game and `Conductor` timing, the layered visual style and note and lane sprites, note input and judging, optional notes, hold notes, rebindable keys and the countdown timer, and the Good Kid boss (sprites, throwing animation and the fight mechanic).
+
+See [`.devlog.md`](.devlog.md) for how each feature was built, including how AI tools were used.
+
+---
 
 ## Singleplayer gameplay
 
@@ -324,3 +344,15 @@ What our playtesters told us:
 What we're changing because of it:
 
 -
+
+
+## Development notes
+
+The checks cover the game, not editor history in `.history/` or the bundled
+third-party skills. New `.history/` files are ignored by Git; files already
+tracked there remain tracked until explicitly removed from the index.
+Biome-checked files use LF line endings, including on Windows. If an existing
+checkout still has CRLF endings, run `npx --yes @biomejs/biome@2.5.7 format --write .`
+and review the formatting changes before committing.
+
+Implementation tasks and ownership: [Project implementation plan](docs/implementation-plan.md).
